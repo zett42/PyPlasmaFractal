@@ -43,6 +43,7 @@ class PlasmaFractalParams(SerializableConfig):
         # FEEDBACK
         
         self.enable_feedback = False
+        self.show_only_warp_noise = False
 
         # Feedback blend function settings
         self.feedback_function = self._blend_function_registry.get_function_keys()[0]   # Default to first function

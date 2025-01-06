@@ -13,6 +13,8 @@ precision highp float;
 
 #define NOISE_MIN           <NOISE_MIN>            // Minimum noise value
 #define NOISE_MAX           <NOISE_MAX>            // Maximum noise value
+#define FB_WARP_NOISE_MIN      <FB_WARP_NOISE_MIN>    // Minimum warp noise value
+#define FB_WARP_NOISE_MAX      <FB_WARP_NOISE_MAX>    // Maximum warp noise value
 
 // General uniforms
 uniform float u_time;                   // Elapsed time in seconds
@@ -108,25 +110,42 @@ vec4 apply_feedback_disabled(vec4 noise_color) {
     return noise_color;
 }
 
-// Main shader function to process each fragment
-void main() {
-
-    // Compute fractal noise value and apply contrast adjustment
-
-    vec2 scaled_position = v_pos * u_scale;  // Scale position by provided scale factor
-
+// Function to render normal plasma fractal
+vec4 render_normal() {
+    
+    vec2 scaled_position = v_pos * u_scale;
     float grayscale = fractal_noise_single_<NOISE_FUNC>(scaled_position, u_octaves, u_gain, u_time_scale_factor, 
-                                                        u_position_scale_factor, u_rotation_angle_increment, u_time_offset_increment, u_time);
+                                                    u_position_scale_factor, u_rotation_angle_increment, u_time_offset_increment, u_time);
 
     // Normalize noise to 0..1 range
     grayscale = (grayscale - NOISE_MIN) / (NOISE_MAX - NOISE_MIN); 
+    grayscale = sigmoid_contrast(grayscale, u_contrast_steepness, u_contrast_midpoint);
+    grayscale = grayscale * u_brightness;
 
-    grayscale = sigmoid_contrast(grayscale, u_contrast_steepness, u_contrast_midpoint); // Apply contrast adjustment
-    grayscale = grayscale * u_brightness; // Apply brightness adjustment
-
-    // Apply colorization
     vec4 noise_color = colorize_<COLOR_FUNC>(grayscale, v_pos, u_time <COLOR_FUNC_ARGS>);
+    return apply_feedback_<FB_ENABLED>(noise_color);
+}
 
-    // Apply feedback to the noise color, if enabled
-    f_color = apply_feedback_<FB_ENABLED>(noise_color);
+// Function to render only warp noise as grayscale
+vec4 render_only_warp_noise() {
+
+    vec2 scaled_position = v_pos * u_warp_scale;
+    
+    vec4 noise_and_deriv = fractal_noise_deriv_<FB_WARP_NOISE_FUNC>(
+        scaled_position, u_warp_octaves, u_warp_gain, 
+        u_warp_time_scale_factor, u_warp_position_scale_factor, 
+        u_warp_rotation_angle_increment, u_warp_time_offset_increment, 
+        u_warp_time);
+
+    float grayscale = noise_and_deriv.x;
+
+    // Normalize noise to 0..1 range
+    grayscale = (grayscale - FB_WARP_NOISE_MIN) / (FB_WARP_NOISE_MAX - FB_WARP_NOISE_MIN);     
+
+    return vec4(vec3(grayscale), 1.0);
+}
+
+// Main shader function to process each fragment
+void main() {
+    f_color = render_<MAIN_RENDER_MODE>();
 }

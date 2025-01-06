@@ -28,6 +28,8 @@ class FeedbackTab:
 
         if params.enable_feedback:
             imgui.spacing()
+            ih.checkbox("Show Only Warp Noise", params, 'show_only_warp_noise')
+            imgui.spacing()
             with ih.resized_items(-160):
                 function_settings(self, header="Feedback Mix Settings", header_attr='general_settings_open', 
                                 registry=self.blend_function_registry, function_attr='feedback_function', 

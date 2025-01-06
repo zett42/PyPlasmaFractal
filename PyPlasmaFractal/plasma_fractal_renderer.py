@@ -103,9 +103,13 @@ class PlasmaFractalRenderer:
             view_scale = Vec2(1.0, 1.0 / aspect_ratio)  
        
         noise_function_info = self.noise_function_registry.get_function_info(params.noise.noise_algorithm)
+        warp_noise_function_info = self.noise_function_registry.get_function_info(params.warp_noise.noise_algorithm)
 
         # Parameters that define how the fragment shader is generated from templates
         fragment_template_params = {
+
+            'MAIN_RENDER_MODE': 'only_warp_noise' if params.show_only_warp_noise else 'normal',
+
             'NOISE_FUNC': params.noise.noise_algorithm,
             'NOISE_MIN': noise_function_info.min_value,
             'NOISE_MAX': noise_function_info.max_value,
@@ -118,6 +122,8 @@ class PlasmaFractalRenderer:
 
             'FB_WARP_FRACTAL_NOISE_VARIANT': params.get_current_warp_function_info().fractal_noise_variant,
             'FB_WARP_NOISE_FUNC': params.warp_noise.noise_algorithm,
+            'FB_WARP_NOISE_MIN': warp_noise_function_info.min_value,
+            'FB_WARP_NOISE_MAX': warp_noise_function_info.max_value,
             'FB_WARP_XFORM_FUNC': params.warp_function,
             'FB_WARP_FUNC_UNIFORMS': GlslGenerator.generate_function_params_uniforms(params.get_current_warp_function_info()),
             'FB_WARP_FUNC_ARGS': GlslGenerator.generate_function_args(params.get_current_warp_function_info(), initial_comma=True),
@@ -130,8 +136,6 @@ class PlasmaFractalRenderer:
         }
         self.program, _ = self.shader_cache.get_or_create_program(fragment_template_params=fragment_template_params)
         self.vao = self.shader_cache.get_or_create_vao(self.program, self.vbo, 'in_pos')
-
-        self.program['u_time'].value = noise_time
 
         attributes = [
             'brightness', 
@@ -148,40 +152,53 @@ class PlasmaFractalRenderer:
             'time_offset_increment',
         ]
 
-        for attr in attributes:
-            self.program[f'u_{attr}'] = getattr(params, attr)
+        if params.show_only_warp_noise:
+            # When showing only warp noise, we only need warp-related uniforms
+            self._set_warp_uniforms(params, noise_attributes, warp_time, view_scale)
 
-        # Set noise attributes
-        for attr in noise_attributes:
-            self.program[f'u_{attr}'] = getattr(params.noise, attr)
+        else:
+            # Normal mode needs all uniforms
+            
+            self.program['u_time'].value = noise_time          
+            
+            for attr in attributes:
+                self.program[f'u_{attr}'] = getattr(params, attr)
 
-        # Handling scale separately as it needs to be calculated based on aspect ratio
-        self.program['u_scale'] = (params.noise.scale * view_scale.x, params.noise.scale * view_scale.y)
-
-        if params.enable_feedback:
-            # Set warp noise attributes
+            # Set noise attributes
             for attr in noise_attributes:
-                self.program[f'u_warp_{attr}'] = getattr(params.warp_noise, attr)
+                self.program[f'u_{attr}'] = getattr(params.noise, attr)
 
-            self.program['u_warp_scale'] = (params.warp_noise.scale * view_scale.x, params.warp_noise.scale * view_scale.y)
+            # Handling scale separately as it needs to be calculated based on aspect ratio
+            self.program['u_scale'] = (params.noise.scale * view_scale.x, params.noise.scale * view_scale.y)
 
-            self.program['u_warp_time'] = warp_time  # Use the time directly from warp timer
+            if params.enable_feedback:
+                self._set_warp_uniforms(params, noise_attributes, warp_time, view_scale)
 
-            # Set directional warp uniforms
-            self.program['u_directional_warp'] = params.directional_warp
+                # Set directional warp uniforms
+                self.program['u_directional_warp'] = params.directional_warp
 
-            # Assign the function parameters to their respective shader uniforms
-            self.set_function_uniforms(params.get_current_warp_function_info(), params.get_current_warp_params())
-            self.set_function_uniforms(params.get_current_feedback_blend_function_info(), params.get_current_feedback_params())
+                # Assign the function parameters to their respective shader uniforms
+                self.set_function_uniforms(params.get_current_warp_function_info(), params.get_current_warp_params())
+                self.set_function_uniforms(params.get_current_feedback_blend_function_info(), params.get_current_feedback_params())
 
-            feedback_texture.use(location=0)
+                feedback_texture.use(location=0)
 
-            if params.enable_feedback_color_adjust:
-                self.program['u_feedback_hue_shift'] = params.feedback_hue_shift / 50.0
-                self.program['u_feedback_saturation'] = params.feedback_saturation / 50.0
+                if params.enable_feedback_color_adjust:
+                    self.program['u_feedback_hue_shift'] = params.feedback_hue_shift / 50.0
+                    self.program['u_feedback_saturation'] = params.feedback_saturation / 50.0
 
-        # Assign the color function parameters to their respective shader uniforms
-        self.set_function_uniforms(params.get_current_color_function_info(), params.get_current_color_params())
+            # Assign the color function parameters to their respective shader uniforms
+            self.set_function_uniforms(params.get_current_color_function_info(), params.get_current_color_params())
+
+
+    def _set_warp_uniforms(self, params: PlasmaFractalParams, noise_attributes: List[str], 
+                          warp_time: float, view_scale: Vec2) -> None:
+        """Sets all warp-related shader uniforms."""
+        for attr in noise_attributes:
+            self.program[f'u_warp_{attr}'] = getattr(params.warp_noise, attr)
+
+        self.program['u_warp_scale'] = (params.warp_noise.scale * view_scale.x, params.warp_noise.scale * view_scale.y)
+        self.program['u_warp_time'] = warp_time
 
         
     def set_function_uniforms(self, function_info: FunctionInfo, values: List[Any], uniform_prefix: str|None = None) -> None:
