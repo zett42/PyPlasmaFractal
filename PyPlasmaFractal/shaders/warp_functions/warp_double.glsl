@@ -11,12 +11,13 @@
 /// 
 /// @param tex_pos The original texture coordinates.
 /// @param noise A vec2 containing noise values that dictate the direction and magnitude of the offset.
+/// @param noise_color A vec4 containing the current noise color.
 /// @param time Current time in seconds.
 /// @param amplitude A scalar that scales the noise values to control the extent of the offset.
 ///
 /// @return vec2 The offset to apply to the texture coordinates.
 
-vec2 warp_offset(vec2 tex_pos, vec2 noise, float time, float amplitude) {
+vec2 warp_offset(vec2 tex_pos, vec2 noise, vec4 noise_color, float time, float amplitude) {
     return noise * amplitude / 20.0;
 }
 
@@ -32,6 +33,7 @@ vec2 warp_offset(vec2 tex_pos, vec2 noise, float time, float amplitude) {
 /// @param tex_pos The original texture coordinates.
 /// @param noise A vec2 representing noise input, where noise.x affects the angular displacement and noise.y
 ///   affects the radial displacement.
+/// @param noise_color A vec4 containing the current noise color.
 /// @param time Current time in seconds.
 /// @param radius_scale A float that scales the radial component of the offset. Affects how far from the original
 ///   position the warp can move, scaled by the noise's radial value.
@@ -40,7 +42,7 @@ vec2 warp_offset(vec2 tex_pos, vec2 noise, float time, float amplitude) {
 ///
 /// @return vec2 The offset to apply to the texture coordinates.
 
-vec2 warp_polar(vec2 tex_pos, vec2 noise, float time, float radius_scale, float angle_scale) {
+vec2 warp_polar(vec2 tex_pos, vec2 noise, vec4 noise_color, float time, float radius_scale, float angle_scale) {
 
     // Normalize noise.x values around zero and limit angle variations
     float angle = 2.0 * M_PI * noise.x * angle_scale * 10.0; 

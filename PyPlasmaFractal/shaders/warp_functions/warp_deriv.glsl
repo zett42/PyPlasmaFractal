@@ -12,12 +12,13 @@
 ///
 /// @param tex_pos The original texture coordinates.
 /// @param noise_with_deriv A vec4 containing the noise value and its derivatives in the xy-plane.
+/// @param noise_color A vec4 containing the current noise color.
 /// @param time Current time or frame number, used to animate or vary the effect over time (not used in this specific implementation).
 /// @param amplitude A scalar that scales the noise derivatives to control the extent of the offset.
 ///
 /// @return vec2 The offset to apply to the texture coordinates.
 
-vec2 warp_offset_deriv(vec2 tex_pos, vec4 noise_with_deriv, float time, float amplitude) {
+vec2 warp_offset_deriv(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float amplitude) {
 
     vec2 derivatives = noise_with_deriv.yz;
 
@@ -38,13 +39,14 @@ vec2 warp_offset_deriv(vec2 tex_pos, vec4 noise_with_deriv, float time, float am
 /// @param tex_pos The original texture coordinates.
 /// @param noise_with_deriv A vec4 containing the noise value and its derivatives. The x component 
 ///   is used for adjusting the swirl angleScale, and yz components determine the dynamic center offset.
+/// @param noise_color A vec4 containing the current noise color.
 /// @param radius_scale A scalar factor that adjusts the dynamic center based on noise derivatives.
 /// @param angle_scale Controls the angleScale of the swirling effect, influencing the angular distortion.
 /// @param isolation Represents the isolation of the effect, controlling how localized the effect appears.
 ///
 /// @return vec2 The new texture coordinates after applying the swirling effect.
 
-vec2 warp_swirl(vec2 tex_pos, vec4 noise_with_deriv, float time, float radius_scale, float angle_scale, float isolation) {
+vec2 warp_swirl(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float radius_scale, float angle_scale, float isolation) {
 
     // Scale the isolation input from [0, 1] to a more effective range [0, 10]
     float scaled_isolation_factor = 10.0 * isolation; // Amplify the input value
@@ -82,6 +84,7 @@ vec2 warp_swirl(vec2 tex_pos, vec4 noise_with_deriv, float time, float radius_sc
 ///
 /// @param tex_pos The original 2D position vector to be transformed.
 /// @param noise_with_deriv A 4D vector containing a noise value and its derivatives in the xy-plane.
+/// @param noise_color A vec4 containing the current noise color.
 /// @param time The current time or frame, used to animate or vary the effect over time (not used in this specific implementation).
 /// @param radius_scale Controls the scale of the radius from the center of the swirl.
 /// @param angle_scale Controls the scaling factor for the angle of rotation around the swirl center.
@@ -90,7 +93,7 @@ vec2 warp_swirl(vec2 tex_pos, vec4 noise_with_deriv, float time, float radius_sc
 ///
 /// @return vec2 The new texture coordinates after applying the swirling effect.
 
-vec2 warp_swirl_sigmoid(vec2 tex_pos, vec4 noise_with_deriv, float time, float radius_scale, float angle_scale, float isolation, float isolation_midpoint) {
+vec2 warp_swirl_sigmoid(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float radius_scale, float angle_scale, float isolation, float isolation_midpoint) {
 
     // Scale the isolation input from [0, 1] to a more effective range [0, 10]
     float steepness = 20.0 * isolation; // Amplify the input value for steepness
@@ -135,6 +138,7 @@ vec2 warp_swirl_sigmoid(vec2 tex_pos, vec4 noise_with_deriv, float time, float r
 /// @param tex_pos The original texture coordinates.
 /// @param noise_with_deriv A vec4 where the x component represents the noise value used for error adjustment, and yz components 
 ///   are the spatial derivatives used to determine the dynamic swirling center.
+/// @param noise_color A vec4 containing the current noise color.
 /// @param time Current time or frame number, used to add a temporal variation to the noise calculations for error adjustments.
 /// @param radius_scale Scales the radius around which texture coordinates are swirled.
 /// @param angle_scale Determines the angular displacement magnitude in the swirl effect.
@@ -148,7 +152,7 @@ vec2 warp_swirl_sigmoid(vec2 tex_pos, vec4 noise_with_deriv, float time, float r
 ///
 /// @return vec2 The new texture coordinates after applying the swirling and warping effects.
 
-vec2 warp_swirl_sigmoid_distorted(vec2 tex_pos, vec4 noise_with_deriv, float time, float radius_scale, float angle_scale, float isolation, float isolation_midpoint, float error_scale, float error_threshold, float error_midpoint, float error_strength, float error_speed) {
+vec2 warp_swirl_sigmoid_distorted(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float radius_scale, float angle_scale, float isolation, float isolation_midpoint, float error_scale, float error_threshold, float error_midpoint, float error_strength, float error_speed) {
  
     isolation = isolation * 20.0;
     error_scale = 1.0 + error_scale * 99.0; 
@@ -193,6 +197,7 @@ vec2 warp_swirl_sigmoid_distorted(vec2 tex_pos, vec4 noise_with_deriv, float tim
 /// @param tex_pos Original texture coordinates.
 /// @param noise_with_deriv A vec4 containing the noise value (x) and its derivatives (yz), influencing the duplication scale
 ///   and the dynamic centers.
+/// @param noise_color A vec4 containing the current noise color.
 /// @param time Current time or frame number, used to add a temporal variation to the noise calculations for error adjustments.
 /// @param duplication_scale Scales duplication, affecting spatial distribution.
 /// @param influence_radius Defines the focus area of the effect.
@@ -202,7 +207,7 @@ vec2 warp_swirl_sigmoid_distorted(vec2 tex_pos, vec4 noise_with_deriv, float tim
 /// @param frequency Controls the oscillation speed of time-based rotation.
 /// @return vec2 New texture coordinates after applying duplication and dynamic transformations.
 
-vec2 warp_infinite_mirror(vec2 tex_pos, vec4 noise_with_deriv, float time, float duplication_scale, float influence_radius, float non_linearity, float base_rotation_intensity, float time_modulation_intensity, float frequency) {
+vec2 warp_infinite_mirror(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float duplication_scale, float influence_radius, float non_linearity, float base_rotation_intensity, float time_modulation_intensity, float frequency) {
     
     duplication_scale = duplication_scale * 4.0; // Scaled duplication scale
     non_linearity = non_linearity * 10.0; // Scaled non-linearity

@@ -94,6 +94,7 @@ vec4 apply_feedback_enabled(vec4 noise_color) {
             scaled_position, u_warp_octaves, u_warp_gain, u_warp_time_scale_factor, 
             u_warp_position_scale_factor, u_warp_rotation_angle_increment, 
             u_warp_time_offset_increment, u_warp_time ),
+        noise_color,
         u_time
         <FB_WARP_FUNC_ARGS>);
     
