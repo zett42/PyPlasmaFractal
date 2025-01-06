@@ -40,6 +40,9 @@ uniform float u_warp_rotation_angle_increment; // Rotation angle increase for wa
 uniform float u_warp_time;              // Combined warp time
 uniform float u_warp_time_offset_increment;    // Time offset increase for warping noise
 
+// Parameters for feedback directional warp
+uniform vec2 u_directional_warp;         // Constant directional warp offset
+
 // Parameters for feedback color adjustment
 uniform float u_feedback_hue_shift;      // Amount to shift the hue of feedback
 uniform float u_feedback_saturation;     // Amount to adjust saturation of feedback
@@ -92,7 +95,7 @@ vec4 apply_feedback_enabled(vec4 noise_color) {
         u_time
         <FB_WARP_FUNC_ARGS>);
     
-    vec4 tex_color = texture(u_texture, v_tex + offset);
+    vec4 tex_color = texture(u_texture, v_tex + offset + u_directional_warp);
     
     // Apply color adjustments based on template parameter
     tex_color = apply_color_adjust_<FB_COLOR_ADJUST_ENABLED>(tex_color);

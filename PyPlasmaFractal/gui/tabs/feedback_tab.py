@@ -19,6 +19,7 @@ class FeedbackTab:
         self.blur_settings_open = True
         self.warp_noise_settings_open = True
         self.warp_effect_settings_open = True
+        self.directional_warp_settings_open = True
 
 
     def update(self, params: PlasmaFractalParams):
@@ -38,13 +39,17 @@ class FeedbackTab:
                         ih.slider_int("Blur Radius", params, 'feedback_blur_radius', min_value=1, max_value=16)
                         ih.slider_float("Blur Radius Power", params, 'feedback_blur_radius_power', 
                                       min_value=0.01, max_value=20, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
-        
+
+                if ih.collapsing_header("Directional Warp", self, attr='directional_warp_settings_open'):
+                    ih.slider_vec2("Offset", params, 'directional_warp', min_value=-0.01, max_value=0.01, format="%.4f")
+       
                 if ih.collapsing_header("Warp Noise Settings", self, attr='warp_noise_settings_open'):
                     noise_controls(params.warp_noise, 'warp_noise', self.noise_function_registry)
 
                 function_settings(self, header="Warp Function Settings", header_attr='warp_effect_settings_open', 
                                 registry=self.warp_function_registry, function_attr='warp_function', 
                                 params_attr='warp_params', params=params)
+
             return
 
         # Display a note when feedback is disabled                

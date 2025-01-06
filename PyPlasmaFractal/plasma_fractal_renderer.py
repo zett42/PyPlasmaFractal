@@ -167,6 +167,9 @@ class PlasmaFractalRenderer:
 
             self.program['u_warp_time'] = warp_time  # Use the time directly from warp timer
 
+            # Set directional warp uniforms
+            self.program['u_directional_warp'] = params.directional_warp
+
             # Assign the function parameters to their respective shader uniforms
             self.set_function_uniforms(params.get_current_warp_function_info(), params.get_current_warp_params())
             self.set_function_uniforms(params.get_current_feedback_blend_function_info(), params.get_current_feedback_params())

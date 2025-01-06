@@ -51,7 +51,7 @@ from PyPlasmaFractal.mylib.gfx.texture_render_manager import PingpongTextureRend
 from PyPlasmaFractal.mylib.gui.icons import Icons
 from PyPlasmaFractal.mylib.gui.window_config_manager import WindowConfigManager
 from PyPlasmaFractal.mylib.python_utils.format_exception import format_exception_ansi_colors
-from PyPlasmaFractal.mylib.named_tuples import Size
+from PyPlasmaFractal.mylib.named_tuples import Size2
 from PyPlasmaFractal.mylib.recording.video_recorder import VideoRecorder
 from PyPlasmaFractal.mylib.noise.fractal_noise_params import FractalNoiseParamsType, NoiseAlgorithmType
 
@@ -83,7 +83,7 @@ class PyPlasmaFractalApp:
         # Initialize variables for window management and resizing
         self.last_resize_time = 0
         self.resize_requested = False
-        self.requested_framebuffer_size = Size(0, 0)
+        self.requested_framebuffer_size = Size2(0, 0)
         self.resize_delay = 0.5  # Delay in seconds before applying resize changes
 
         # Initialize variables for double-click detection and fullscreen toggling
@@ -222,7 +222,7 @@ class PyPlasmaFractalApp:
         Mark that a resize has been requested and store the new dimensions.
         """
         self.resize_requested = True
-        self.requested_framebuffer_size = Size(width, height)
+        self.requested_framebuffer_size = Size2(width, height)
         self.last_resize_time = time.time()
 
 

@@ -251,6 +251,39 @@ def input_int(label: str, obj: object, attr: str = None, index: Optional[IndexTy
     )
 
 
+def slider_vec2(label: str, obj: object, attr: str = None, index: Optional[IndexType] = None, 
+                min_value: float = 0.0, max_value: float = 1.0, format: str = "%.3f") -> bool:
+    """
+    Creates and manages an ImGui Vec2 slider for modifying a Vec2D property.
+
+    Args:
+        label (str): The label for the slider in the ImGui interface.
+        obj (object): The object containing the Vec2D property.
+        attr (str, optional): The name of the attribute to modify.
+        index (IndexType, optional): The index within a collection attribute.
+        min_value (float): The minimum value for both x and y components.
+        max_value (float): The maximum value for both x and y components.
+        format (str): The format string for displaying the values.
+
+    Returns:
+        bool: True if either component changed, False otherwise.
+    """
+    def interaction(value, _):
+        
+        # Create a unique ID for each component by combining the label
+        x_changed, new_x = imgui.slider_float(f"{label} X", value[0], min_value, max_value, format=format)
+        y_changed, new_y = imgui.slider_float(f"{label} Y", value[1], min_value, max_value, format=format)
+                    
+        return x_changed or y_changed, (new_x, new_y)
+
+    return _manage_attribute_interaction(
+        obj,
+        attr=attr,
+        index=index,
+        interaction_func=interaction
+    )
+
+
 def _manage_attribute_interaction(obj: Any, 
                                   interaction_func: Callable[[Any, Any], Tuple[bool, Any]], 
                                   attr: Optional[str] = None, 
@@ -561,4 +594,3 @@ def plot_callable(title: str, func: Callable[[float], float], width: Optional[fl
     y_data = [func(x) for x in x_data]
     y_data = np.array(y_data, dtype=np.float32)
     imgui.plot_lines(title, y_data, graph_size=(width, height), scale_min=scale_min, scale_max=scale_max)
-    

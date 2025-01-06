@@ -1,9 +1,10 @@
 from typing import *
+
 from PyPlasmaFractal.mylib.config.serializable_config import SerializableConfig
 from PyPlasmaFractal.mylib.config.function_registry import *
 from PyPlasmaFractal.mylib.noise.fractal_noise_params import FractalNoiseParams
 from PyPlasmaFractal.plasma_fractal_types import ShaderFunctionType
-
+from PyPlasmaFractal.mylib.named_tuples import Vec2
 
 class PlasmaFractalParams(SerializableConfig):
     """
@@ -65,7 +66,10 @@ class PlasmaFractalParams(SerializableConfig):
         self.color_function = self._color_function_registry.get_function_keys()[0]  # Default to first function
         self.color_params = self._color_function_registry.get_all_param_defaults()
         
+        # Directional warp settings
+        self.directional_warp = Vec2(0.0, 0.0)
          
+        
     def get_current_feedback_blend_function_info(self) -> FunctionInfo:
         """ Return the current blend function info. """
         return self._blend_function_registry.get_function_info(self.feedback_function)
