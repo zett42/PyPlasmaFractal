@@ -76,6 +76,64 @@ vec2 warp_swirl(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float tim
     return new_pos - tex_pos;   
 }
 
+/// Applies a swirling effect to texture coordinates based on noise and its derivatives, with hue-based strength adjustment.
+/// 
+/// This function modifies texture coordinates by introducing a swirling motion centered dynamically
+/// using the derivatives of noise values. The strength of the swirl effect is adjusted based on the hue of the noise color.
+/// 
+/// @param tex_pos The original texture coordinates.
+/// @param noise_with_deriv A vec4 containing the noise value and its derivatives. The x component 
+///   is used for adjusting the swirl angleScale, and yz components determine the dynamic center offset.
+/// @param noise_color A vec4 containing the current noise color.
+/// @param radius_scale A scalar factor that adjusts the dynamic center based on noise derivatives.
+/// @param angle_scale Controls the angleScale of the swirling effect, influencing the angular distortion.
+/// @param isolation Represents the isolation of the effect, controlling how localized the effect appears.
+/// @param hue_color A vec4 containing the target hue to influence the swirl strength.
+/// @param hue_range The range within which the hue affects the swirl strength.
+/// @param hue_base_factor A base factor added to the final swirl strength factor.
+/// 
+/// @return vec2 The new texture coordinates after applying the swirling effect.
+
+vec2 warp_swirl_hue(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float radius_scale, float angle_scale, float isolation, vec4 hue_color, float hue_range, float hue_base_factor) {
+
+    // Calculate the hue of the noise color
+    float noise_color_hue = rgb2hsv(noise_color.rgb).x;
+
+    // Extract the hue from the vec4 color parameter
+    float hue = rgb2hsv(hue_color.rgb).x;    
+
+    // Calculate the hue-based factor
+    float hue_diff = abs(noise_color_hue - hue);
+    float hue_factor = max(0.0, 1.0 - smoothstep(0.0, hue_range, hue_diff)) + hue_base_factor;
+
+    // Scale the isolation input from [0, 1] to a more effective range [0, 10]
+    float scaled_isolation_factor = 10.0 * isolation; // Amplify the input value
+
+    // Extract noise value and derivatives from the input
+    float noise_value = noise_with_deriv.x * hue_factor;
+    vec2 derivatives = noise_with_deriv.yz;
+
+    // Determine a dynamic center for the swirl based on noise and its derivatives
+    vec2 center = tex_pos + radius_scale * derivatives;
+
+    // Calculate distance and angle from the center for the swirling effect
+    vec2 to_center = tex_pos - center;
+    float distance = length(to_center);
+    float angle = atan(to_center.y, to_center.x);
+
+    // Safe normalization of distance to avoid division by zero
+    float safe_radius_scale = radius_scale + 0.0001; // Adding a tiny value to avoid zero
+    float normalized_distance = distance / safe_radius_scale;
+
+    // Modify swirl decrease with distance, incorporating the scaled isolation factor
+    float new_angle = angle + angle_scale * exp(-scaled_isolation_factor * normalized_distance);
+
+    // Calculate new texture coordinates
+    vec2 new_pos = center + normalized_distance * radius_scale * vec2(cos(new_angle), sin(new_angle));
+
+    return new_pos - tex_pos; 
+}
+
 /// Transforms a position vector using noise-induced warping for procedural animation effects.
 ///
 /// This function applies a swirling distortion effect to a 2D position based on noise values and a set of parameters. 

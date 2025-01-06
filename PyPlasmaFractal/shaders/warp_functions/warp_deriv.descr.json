@@ -265,6 +265,73 @@
           "description": "Controls the oscillation speed of the time-based rotation."
         }
       ]
+    },
+    "swirl_hue": {
+      "display_name": "Swirl Hue",
+      "description": "Swirling effect with strength dependent on the hue of the noise color.",
+      "fractal_noise_variant": "deriv",
+      "params": [
+        {
+          "name": "radial_strength",
+          "param_type": "float",
+          "display_name": "Radial Strength",
+          "logarithmic": true,
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.02,
+          "description": "Controls the strength of the radial component of the swirl effect."
+        },
+        {
+          "name": "swirl_strength",
+          "param_type": "float",
+          "display_name": "Swirl Strength",
+          "logarithmic": true,
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.08,
+          "description": "Determines the intensity of the angular distortion in the swirl."
+        },
+        {
+          "name": "isolation_factor",
+          "param_type": "float",
+          "display_name": "Isolation Factor",
+          "logarithmic": true,
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.0,
+          "description": "Adjusts how localized the swirl effect is within the texture."
+        },
+        {
+          "name": "hue",
+          "param_type": "color",
+          "display_name": "Hue",
+          "logarithmic": false,
+          "min": 0.0,
+          "max": 1.0,
+          "default": [1.0, 0.0, 0.0, 1.0],
+          "description": "The target hue to influence the swirl strength."
+        },
+        {
+          "name": "hue_range",
+          "param_type": "float",
+          "display_name": "Hue Range",
+          "logarithmic": false,
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.2,
+          "description": "The range within which the hue affects the swirl strength."
+        },
+        {
+          "name": "hue_base_factor",
+          "param_type": "float",
+          "display_name": "Hue Base Factor",
+          "logarithmic": false,
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.1,
+          "description": "A base factor added to the final swirl strength factor."
+        }
+      ]
     }
   }
 }
