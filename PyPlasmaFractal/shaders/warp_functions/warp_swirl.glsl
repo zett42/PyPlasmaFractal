@@ -183,23 +183,27 @@ vec2 warp_swirl_sigmoid_distorted(vec2 tex_pos, vec4 noise_with_deriv, vec4 nois
 /// @return vec2 The new texture coordinates after applying the swirling effect.
 
 vec2 warp_swirl_hue(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float radius_scale, float angle_scale, float isolation, vec4 hue_color, float hue_range, float hue_base_factor) {
-
     // Calculate the hue of the noise color
     float noise_color_hue = rgb2hsv(noise_color.rgb).x;
 
     // Extract the hue from the vec4 color parameter
     float hue = rgb2hsv(hue_color.rgb).x;    
 
-    // Calculate the hue-based factor
+    // Calculate the shortest hue difference accounting for wrap-around
     float hue_diff = abs(noise_color_hue - hue);
-    float hue_factor = max(0.0, 1.0 - smoothstep(0.0, hue_range, hue_diff)) + hue_base_factor;
+    hue_diff = min(hue_diff, 1.0 - hue_diff);
+    
+    // Use sigmoid for smooth transition
+    float normalized_diff = hue_diff / hue_range;
+    float smooth_factor = sigmoid(normalized_diff, 8.0, 0.5);
+    float hue_factor = mix(1.0, hue_base_factor, smooth_factor);
 
     // Scale the isolation input from [0, 1] to a more effective range [0, 10]
     float scaled_isolation_factor = 10.0 * isolation; // Amplify the input value
 
     // Extract noise value and derivatives from the input
     float noise_value = noise_with_deriv.x * hue_factor;
-    vec2 derivatives = noise_with_deriv.yz;
+    vec2 derivatives = noise_with_deriv.yz * hue_factor;
 
     // Determine a dynamic center for the swirl based on noise and its derivatives
     vec2 center = tex_pos + radius_scale * derivatives;
