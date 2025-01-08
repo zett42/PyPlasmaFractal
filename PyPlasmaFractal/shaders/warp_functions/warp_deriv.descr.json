@@ -15,6 +15,26 @@
           "max": 1.0,
           "default": 0.02,
           "description": "Controls the scale of the offset applied to texture coordinates."
+        },
+        {
+          "name": "angle",
+          "param_type": "float",
+          "display_name": "Rotation Angle",
+          "logarithmic": false,
+          "min": 0.0,
+          "max": 6.28318530718,
+          "default": 1.570796326795,
+          "description": "Rotates the derivative vectors by this angle in radians."
+        },
+        {
+          "name": "noise_influence",
+          "param_type": "float",
+          "display_name": "Flow Variance",
+          "logarithmic": false,
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.5,
+          "description": "Controls how much the flow speed varies. At 0, the flow speed is more even, at 1 the flow speed has more variance."
         }
       ]
     },

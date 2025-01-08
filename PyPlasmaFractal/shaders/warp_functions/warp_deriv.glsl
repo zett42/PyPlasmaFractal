@@ -15,15 +15,25 @@
 /// @param noise_color A vec4 containing the current noise color.
 /// @param time Current time or frame number, used to animate or vary the effect over time (not used in this specific implementation).
 /// @param amplitude A scalar that scales the noise derivatives to control the extent of the offset.
+/// @param angle A scalar that represents the angle to rotate the derivatives.
+/// @param noise_influence A scalar that blends between pure derivative offset and noise-modulated offset.
 ///
 /// @return vec2 The offset to apply to the texture coordinates.
 
-vec2 warp_offset_deriv(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float amplitude) {
-
+vec2 warp_offset_deriv(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float amplitude, float angle, float noise_influence) {
+    
+    float noise = noise_with_deriv.x;
     vec2 derivatives = noise_with_deriv.yz;
+    
+    // Create rotation matrix
+    mat2 rotation = mat2(cos(angle), -sin(angle),
+                         sin(angle), cos(angle));
+    
+    // Rotate the derivatives
+    derivatives = rotation * derivatives * 0.02;
 
-    // Calculate the offset for the texture coordinates
-    vec2 offset = amplitude * derivatives;
+    // Use noise_influence to blend between pure derivative offset and noise-modulated offset
+    vec2 offset = amplitude * derivatives * mix(1.0, noise, noise_influence);
 
     return offset;    
 }
