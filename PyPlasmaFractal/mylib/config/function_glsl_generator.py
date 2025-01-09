@@ -14,7 +14,7 @@ class GlslTypeMapper:
         match param_type.name:
             case "int":
                 return "int"
-            case "float":
+            case "float" | "angle":
                 return "float"
             case "color":
                 return "vec4"

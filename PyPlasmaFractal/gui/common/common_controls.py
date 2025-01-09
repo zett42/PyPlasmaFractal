@@ -178,6 +178,23 @@ def param_control(param_info: FunctionParam, function_params: Dict, header: str)
             if changed:
                 function_params[param_name] = new_value
         
+        case 'angle':
+            # Convert stored radians to degrees for display
+            current_degrees = math.degrees(function_params[param_name])
+            min_degrees = math.degrees(getattr(param_info, 'min', 0))
+            max_degrees = math.degrees(getattr(param_info, 'max', 360))
+            
+            changed, new_degrees = imgui.slider_float(
+                f"{param_info.display_name}##{header}", 
+                current_degrees,
+                min_degrees,
+                max_degrees
+            )           
+           
+            if changed:
+                # Store value back in radians
+                function_params[param_name] = math.radians(new_degrees)
+        
         case 'color':
             changed, new_value = imgui.color_edit4(
                 f"{param_info.display_name}##{header}",

@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+import math
 from typing import List, Dict, Any, Set, Tuple, Union, TypeVar, Generic
 
 T = TypeVar('T')
@@ -130,6 +131,17 @@ class FloatParamType(ParamType):
             raise ValueError(f"Value {converted} outside range [{min_val}, {max_val}]")
         return converted
 
+
+class AngleParamType(FloatParamType):
+    """
+    A class for handling angle parameter types.
+    Stores values in radians internally.
+    """
+    
+    @property
+    def name(self) -> str:
+        return "angle"
+ 
 
 class ColorParamType(ParamType):
     """

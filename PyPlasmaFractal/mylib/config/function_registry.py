@@ -1,6 +1,6 @@
 from typing import List, Hashable, Dict, Any
 import fnmatch
-from PyPlasmaFractal.mylib.config.function_info import FunctionInfo, ParamType, ColorParamType, FloatParamType, IntParamType
+from PyPlasmaFractal.mylib.config.function_info import AngleParamType, FunctionInfo, ParamType, ColorParamType, FloatParamType, IntParamType
 from PyPlasmaFractal.mylib.config.storage import Storage
 
 class FunctionRegistry:
@@ -11,7 +11,8 @@ class FunctionRegistry:
     DEFAULT_PARAM_TYPES = [
         IntParamType(),
         FloatParamType(),
-        ColorParamType()
+        ColorParamType(),
+        AngleParamType()
     ]
     
     def __init__(self, storage: Storage, name_filter: str = "*", param_types: List[ParamType] = None, category: str = None):
