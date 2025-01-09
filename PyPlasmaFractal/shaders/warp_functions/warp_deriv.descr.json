@@ -18,13 +18,13 @@
         },
         {
           "name": "angle",
-          "param_type": "float",
+          "param_type": "angle",
           "display_name": "Rotation Angle",
           "logarithmic": false,
           "min": 0.0,
           "max": 6.28318530718,
           "default": 1.570796326795,
-          "description": "Rotates the derivative vectors by this angle in radians."
+          "description": "Rotates the derivative vectors by this angle."
         },
         {
           "name": "noise_influence",
