@@ -27,6 +27,16 @@
           "description": "Controls the isolation of the transformations around the noise centers."
         },
         {
+          "name": "isolation_midpoint",
+          "param_type": "float",
+          "display_name": "Isolation Midpoint",
+          "logarithmic": false,
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.5,
+          "description": "Sets the midpoint for the sigmoid function that controls noise isolation."
+        },
+        {
           "name": "angle",
           "param_type": "angle",
           "display_name": "Rotation Angle",
