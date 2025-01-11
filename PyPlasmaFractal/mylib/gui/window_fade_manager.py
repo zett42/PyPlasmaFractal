@@ -45,7 +45,8 @@ class WindowFadeManager:
         self.state = FadeState.Active
 
 
-    def update(self, mouse_pos: Tuple[float, float], is_focused: bool = False) -> float:
+    def update(self, mouse_pos: Tuple[float, float], is_focused: bool = False, 
+               window_pos: Tuple[float, float] = None, window_size: Tuple[float, float] = None) -> float:
         """
         Update the fading state based on the current mouse position and time elapsed since the last update.
         
@@ -57,13 +58,15 @@ class WindowFadeManager:
         Parameters:
             mouse_pos (Tuple[float, float]): The current position of the mouse, used to determine activity.
             is_focused (bool): Indicates if the window is currently focused (True) or not (False). 
+            window_pos (Tuple[float, float]): The position of the window (x, y).
+            window_size (Tuple[float, float]): The size of the window (width, height).
 
         Returns:
             float: The current alpha value of the window, ranging from 0.0 to 1.0.
         """
         current_time = time.time()
         
-        if is_focused:
+        if is_focused or self._is_mouse_over_window(mouse_pos, window_pos, window_size):
             activity_state = ActivityState.Active
         else:
             activity_state = self._get_mouse_state(current_time, mouse_pos)
@@ -175,3 +178,23 @@ class WindowFadeManager:
     def alpha(self) -> float:
         """Gets the current alpha value, ensuring it remains within valid bounds."""
         return max(0.0, min(1.0, self._alpha))
+
+    def _is_mouse_over_window(self, mouse_pos: Tuple[float, float], 
+                             window_pos: Tuple[float, float], 
+                             window_size: Tuple[float, float]) -> bool:
+        """
+        Check if the mouse cursor is over the window area.
+
+        Parameters:
+            mouse_pos (Tuple[float, float]): Current mouse position.
+            window_pos (Tuple[float, float]): Window position.
+            window_size (Tuple[float, float]): Window size.
+
+        Returns:
+            bool: True if mouse is over window, False otherwise.
+        """
+        if not all((mouse_pos, window_pos, window_size)):
+            return False
+            
+        return (window_pos[0] <= mouse_pos[0] <= window_pos[0] + window_size[0] and
+                window_pos[1] <= mouse_pos[1] <= window_pos[1] + window_size[1])

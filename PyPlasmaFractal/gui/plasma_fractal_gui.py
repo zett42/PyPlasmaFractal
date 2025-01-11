@@ -81,8 +81,10 @@ class PlasmaFractalGUI:
             imgui.set_next_window_size(400, 800, imgui.FIRST_USE_EVER)
             with imgui.begin("Control Panel"):
 
-                # Fade the control panel in or out based on mouse activity
-                self.fade_manager.update(imgui.get_mouse_pos(), imgui.is_window_focused(imgui.FOCUS_ANY_WINDOW))
+                # Fade the control panel in or out based on mouse activity and window state
+                self.fade_manager.update(imgui.get_mouse_pos(), 
+                                         imgui.is_window_focused(imgui.FOCUS_ANY_WINDOW),
+                                         imgui.get_window_position(), imgui.get_window_size())
 
                 self.update_main_controls(params)
 
