@@ -21,23 +21,27 @@
 ///
 /// @return vec2 The offset to apply to the texture coordinates.
 
-vec2 warp_offset_deriv(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float amplitude, float angle, float noise_influence, float angle_modulation) {
+vec2 warp_offset_deriv(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, float amplitude, float isolation_factor, float angle, float angle_modulation) {
     
     float noise = noise_with_deriv.x;
+
     vec2 derivatives = noise_with_deriv.yz;
     
-    // Modulate angle with noise
-    float modulated_angle = angle + (noise * angle_modulation * M_PI);
+    // Modulate angle with noise. Use the sign of the noise to ensure there is rotation in both directions.
+    float modulated_angle = angle * sign(noise) + (noise * angle_modulation * M_PI);
     
-    // Create rotation matrix with modulated angle
+    // Create rotation matrix
     mat2 rotation = mat2(cos(modulated_angle), -sin(modulated_angle),
-                        sin(modulated_angle), cos(modulated_angle));
+                         sin(modulated_angle), cos(modulated_angle));
     
     // Rotate the derivatives
     derivatives = rotation * derivatives * 0.02;
 
-    // Use noise_influence to blend between pure derivative offset and noise-modulated offset
-    vec2 offset = amplitude * derivatives * mix(1.0, noise, noise_influence);
+    // Apply non-linear transformation to the noise
+    float modified_noise = sign(noise) * pow(abs(noise), isolation_factor);
+
+    // Calculate offset
+    vec2 offset = amplitude * derivatives * modified_noise;
 
     return offset;    
 }
