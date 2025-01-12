@@ -22,7 +22,7 @@
                 "display_name": "Cell Sharpness",
                 "logarithmic": false,
                 "min": 0.1,
-                "max": 5.0,
+                "max": 10.0,
                 "default": 2.0,
                 "description": "Controls how sharply the effect transitions between cells."
               },
@@ -45,6 +45,16 @@
                 "max": 6.283185307179586,
                 "default": 0.0,
                 "description": "Rotates the cellular projection pattern"
+              },
+              {
+                "name": "noise_rotation",
+                "param_type": "float",
+                "display_name": "Noise Rotation",
+                "logarithmic": false,
+                "min": -2.0,
+                "max": 2.0,
+                "default": 0.0,
+                "description": "Controls how much the noise value influences the rotation"
               }
             ]
         },
@@ -117,4 +127,3 @@
       }
     }
   }
-  

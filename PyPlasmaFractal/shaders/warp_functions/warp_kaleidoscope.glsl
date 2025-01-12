@@ -4,6 +4,7 @@
 
 #include "common/math_constants.glsl"
 #include "common/transforms.glsl"
+#include "common/color_adjustment.glsl"
 
 /// Warps texture coordinates using a kaleidoscope-like effect based on noise patterns.
 ///
@@ -19,16 +20,19 @@
 /// @param sharpness Adjusts how sharply the effect transitions between cells.
 /// @param distortion Amount of additional distortion applied to the derivatives.
 /// @param rotation Rotation angle applied to the derivative vectors.
+/// @param noise_rotation Controls how much the noise value influences the rotation.
 /// @return vec2 Offset vector to be applied to the original texture coordinates.
 
 vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, 
-                       float strength, float sharpness, float distortion, float rotation) {
+                       float strength, float sharpness, float distortion, float rotation, float noise_rotation) {
+    
     float noise = noise_with_deriv.x;
     vec2 derivatives = noise_with_deriv.yz;
-    
-    // Create and apply rotation matrix
-    mat2 rot = mat2(cos(rotation), -sin(rotation),
-                    sin(rotation), cos(rotation));
+ 
+    // Create and apply rotation matrix with noise influence
+    float total_rotation = rotation + noise_rotation * noise * M_PI * 2.0;
+    mat2 rot = mat2(cos(total_rotation), -sin(total_rotation),
+                    sin(total_rotation), cos(total_rotation));
     derivatives = rot * derivatives;
     
     // The cellular noise derivatives point towards cell centers
