@@ -55,6 +55,26 @@
                 "max": 2.0,
                 "default": 0.0,
                 "description": "Controls how much the noise value influences the rotation"
+              },
+              {
+                "name": "border_size",
+                "param_type": "float",
+                "display_name": "Border Size",
+                "logarithmic": false,
+                "min": 0.0,
+                "max": 1.0,
+                "default": 0.0,
+                "description": "Controls the border effect strength (0.0 = no border effect, 1.0 = maximum border effect)"
+              },
+              {
+                "name": "border_fade",
+                "param_type": "float",
+                "display_name": "Border Fade Width",
+                "logarithmic": false,
+                "min": 0.01,
+                "max": 0.5,
+                "default": 0.1,
+                "description": "Width of the border fade transition"
               }
             ]
         },

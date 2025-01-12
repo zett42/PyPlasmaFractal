@@ -21,10 +21,13 @@
 /// @param distortion Amount of additional distortion applied to the derivatives.
 /// @param rotation Rotation angle applied to the derivative vectors.
 /// @param noise_rotation Controls how much the noise value influences the rotation.
+/// @param border_fade Controls the fade effect towards the border.
+/// @param border_size Defines where the border fade starts.
 /// @return vec2 Offset vector to be applied to the original texture coordinates.
 
 vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, 
-                       float strength, float sharpness, float distortion, float rotation, float noise_rotation) {
+                       float strength, float sharpness, float distortion, float rotation, 
+                       float noise_rotation, float border_size, float border_fade) {
     
     float noise = noise_with_deriv.x;
     vec2 derivatives = noise_with_deriv.yz;
@@ -44,7 +47,13 @@ vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, fl
     // Calculate offset that pulls texture coordinates towards cell centers
     vec2 offset = strength * distorted_derivatives * cell_influence;
     
-    return offset;
+    // Apply border effect: no offset in border area, smooth transition to full offset
+    float dist_from_center = length(tex_pos - 0.5);
+    float border_radius = 1.0 - border_size;
+    float transition_start = border_radius - border_fade;
+    float border_factor = smoothstep(border_radius, transition_start, dist_from_center);
+    
+    return offset * border_factor;
 }
 
 /// Modifies texture coordinates using noise and derivatives to create fractal-like patterns in feedback effects.
