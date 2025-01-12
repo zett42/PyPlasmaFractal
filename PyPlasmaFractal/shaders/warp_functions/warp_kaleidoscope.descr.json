@@ -75,8 +75,18 @@
                 "max": 0.5,
                 "default": 0.1,
                 "description": "Width of the border fade transition"
+              },
+              {
+                "name": "center_scale",
+                "param_type": "float",
+                "display_name": "Center Scale",
+                "logarithmic": false,
+                "min": -3.0,
+                "max": 3.0,
+                "default": 0.0,
+                "description": "Controls noise-based scaling from the center point. Positive values scale outward, negative values scale inward."
               }
             ]
         }
     }
-  }
+}
