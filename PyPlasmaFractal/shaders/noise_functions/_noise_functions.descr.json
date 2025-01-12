@@ -21,6 +21,13 @@
       "min_value": 0.0,
       "max_value": 1.0,
       "params": []
+    },
+    "value_3d": {
+      "display_name": "Value",
+      "description": "A simple noise algorithm that produces a grid-like pattern.",
+      "min_value": 0.0,
+      "max_value": 1.0,
+      "params": []
     }
   }
 }
