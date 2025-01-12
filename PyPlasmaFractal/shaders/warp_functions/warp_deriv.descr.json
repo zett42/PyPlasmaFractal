@@ -124,6 +124,53 @@
           "description": "Controls the oscillation speed of the time-based rotation."
         }
       ]
+    },    
+    "kaleidoscope": {
+      "display_name": "Kaleidoscope",
+      "description": "Creates a kaleidoscope-like effect by projecting the feedback texture into repeating cellular regions",
+      "fractal_noise_variant": "deriv",
+      "params": [
+        {
+          "name": "strength",
+          "param_type": "float",
+          "display_name": "Strength",
+          "logarithmic": true,
+          "min": 0.0,
+          "max": 2.0,
+          "default": 0.1,
+          "description": "Controls the strength of the cellular projection effect."
+        },
+        {
+          "name": "sharpness",
+          "param_type": "float",
+          "display_name": "Cell Sharpness",
+          "logarithmic": false,
+          "min": 0.1,
+          "max": 5.0,
+          "default": 2.0,
+          "description": "Controls how sharply the effect transitions between cells."
+        },
+        {
+          "name": "distortion",
+          "param_type": "float",
+          "display_name": "Cell Distortion",
+          "logarithmic": false,
+          "min": 0.0,
+          "max": 10.0,
+          "default": 0.2,
+          "description": "Adds variation to the projection effect within each cell."
+        },
+        {
+          "name": "rotation",
+          "param_type": "angle",
+          "display_name": "Rotation",
+          "logarithmic": false,
+          "min": 0.0,
+          "max": 6.283185307179586,
+          "default": 0.0,
+          "description": "Rotates the cellular projection pattern"
+        }
+      ]
     }
   }
 }

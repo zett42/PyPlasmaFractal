@@ -105,3 +105,25 @@ vec2 warp_infinite_mirror(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color,
 
     return new_pos - tex_pos;   
 }
+
+vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, 
+                       float strength, float sharpness, float distortion, float rotation) {
+    float noise = noise_with_deriv.x;
+    vec2 derivatives = noise_with_deriv.yz;
+    
+    // Create and apply rotation matrix
+    mat2 rot = mat2(cos(rotation), -sin(rotation),
+                    sin(rotation), cos(rotation));
+    derivatives = rot * derivatives;
+    
+    // The cellular noise derivatives point towards cell centers
+    float cell_influence = 1.0 - pow(noise, sharpness);
+    
+    // Create a distortion field that varies by cell
+    vec2 distorted_derivatives = derivatives * (1.0 + distortion * noise);
+    
+    // Calculate offset that pulls texture coordinates towards cell centers
+    vec2 offset = strength * distorted_derivatives * cell_influence;
+    
+    return offset;
+}
