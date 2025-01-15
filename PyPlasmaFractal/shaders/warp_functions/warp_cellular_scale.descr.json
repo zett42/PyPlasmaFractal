@@ -1,0 +1,22 @@
+{
+    "description": "Cellular noise-based warping functions",
+    "functions": {
+        "cellular_scale": {
+            "display_name": "Cellular Scale",
+            "description": "Scales and mirrors the texture around each cellular noise point",
+            "fractal_noise_variant": "deriv",
+            "params": [
+                {
+                    "name": "cellular_scale",
+                    "param_type": "float",
+                    "display_name": "Scale Factor",
+                    "logarithmic": true,
+                    "min": 0.1,
+                    "max": 2.0,
+                    "default": 1.0,
+                    "description": "Controls how much to scale the texture around cell centers"
+                }
+            ]
+        }
+    }
+}
