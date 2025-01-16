@@ -33,8 +33,7 @@ vec4 fractal_noise_deriv_<NOISE_FUNC>(vec2 position, int octaves, float gain, fl
 
         // Accumulate grayscale, x and y derivatives
         grayscale += noise_and_deriv.x * amplitude; // Weight noise by current amplitude
-        total_derivative.xy += noise_and_deriv.yz * amplitude * position_scale_per_octave; // Accumulate weighted derivatives scaled by position scale
-        total_derivative.z  += noise_and_deriv.w  * amplitude * time_scale_per_octave;    // Accumulate weighted derivatives scaled by time scale
+        total_derivative += noise_and_deriv.yzw * amplitude * position_scale_per_octave; // Accumulate weighted derivatives scaled by position scale
 
         total_amplitude += amplitude;  // Accumulate total amplitude for normalization
         amplitude *= gain;  // Decrease amplitude for next octave
