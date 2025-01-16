@@ -44,7 +44,7 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
     ih.show_tooltip("Adjust the position scale applied to each octave.\n"
                      "A typical value is 2.0, which allows each octave to contribute smaller details.")
     
-    ih.slider_float("Rotation/Octave##{unique_id}", noise_params, 'rotation_angle_increment', min_value=0.0, max_value=math.pi * 2, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
+    ih.slider_float("Rotation/Octave##{unique_id}", noise_params, 'rotation_angle_increment', min_value=-math.pi, max_value=math.pi, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
     ih.show_tooltip("Adjust the rotation angle increment applied to each octave.")
     
     ih.slider_float("Time Scale/Octave##{unique_id}", noise_params, 'time_scale_factor', min_value=0.1, max_value=2.0)
