@@ -33,10 +33,11 @@ vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, fl
     
     float noise = noise_with_deriv.x;
     vec2 derivative_xy = noise_with_deriv.yz;
+    float derivative_z = noise_with_deriv.w;
  
     // Create and apply rotation matrix with noise influence
 
-    float total_rotation = rotation + noise_rotation * noise * M_PI * 2.0;
+    float total_rotation = (rotation + noise_rotation * noise * M_PI * 2.0) * derivative_z;
 
     mat2 rot = mat2(cos(total_rotation), -sin(total_rotation),
                     sin(total_rotation), cos(total_rotation));
@@ -50,7 +51,7 @@ vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, fl
 
     // Calculate offset that pulls texture coordinates towards cell centers
     vec2 offset = strength * distorted_derivative_xy * cell_influence;
-    
+       
     // Apply center scaling effect based on noise value
     offset += (tex_pos - 0.5) * center_scale * noise;
     
