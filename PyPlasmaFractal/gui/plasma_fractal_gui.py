@@ -44,13 +44,13 @@ class PlasmaFractalGUI:
         self.desired_fps = 0.0
 
         # Initialize the fade manager for the control panel
-        self.fade_manager = WindowFadeManager()
+        self.fade_manager = WindowFadeManager(alpha_active=0.85)
 
         # Initialize the notification manager
         self.notifications = NotificationManager[GuiNotification]()
 
         # Initialize tab objects
-        
+                
         noise_function_registry = function_registries[ShaderFunctionType.NOISE]
         blend_function_registry = function_registries[ShaderFunctionType.BLEND]
         warp_function_registry  = function_registries[ShaderFunctionType.WARP]
