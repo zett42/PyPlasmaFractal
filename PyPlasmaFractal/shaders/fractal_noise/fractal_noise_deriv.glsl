@@ -7,7 +7,7 @@ vec4 fractal_noise_deriv_<NOISE_FUNC>(vec2 position, int octaves, float gain, fl
     float amplitude = 1.0;        // Initial amplitude for first octave
     float total_amplitude = 0.0;   // Total amplitude for normalizing final noise value
     float grayscale = 0.0;        // Accumulated grayscale value from noise
-    vec2 total_derivative = vec2(0.0); // Total derivative accumulation
+    vec3 total_derivative = vec3(0.0); // Total derivative accumulation
     float current_angle = 0.0;     // Current angle for incremental rotation
     float time_offset = 0.0;       // Current time offset for noise variation
 
@@ -33,7 +33,8 @@ vec4 fractal_noise_deriv_<NOISE_FUNC>(vec2 position, int octaves, float gain, fl
 
         // Accumulate grayscale, x and y derivatives
         grayscale += noise_and_deriv.x * amplitude; // Weight noise by current amplitude
-        total_derivative += noise_and_deriv.yz * amplitude * position_scale_per_octave; // Accumulate weighted derivatives scaled by position scale
+        total_derivative.xy += noise_and_deriv.yz * amplitude * position_scale_per_octave; // Accumulate weighted derivatives scaled by position scale
+        total_derivative.z  += noise_and_deriv.w  * amplitude * time_scale_per_octave;    // Accumulate weighted derivatives scaled by time scale
 
         total_amplitude += amplitude;  // Accumulate total amplitude for normalization
         amplitude *= gain;  // Decrease amplitude for next octave
@@ -45,5 +46,5 @@ vec4 fractal_noise_deriv_<NOISE_FUNC>(vec2 position, int octaves, float gain, fl
     total_derivative /= total_amplitude;
 
     // Return the noise value and the derivatives
-    return vec4(grayscale, total_derivative.x, total_derivative.y, 0.0); // The z derivative is set to 0.0 as it's not computed here
+    return vec4(grayscale, total_derivative.xyz);
 }
