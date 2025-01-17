@@ -29,7 +29,7 @@
 vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, float time, 
                        float strength, float sharpness, float distortion, float rotation, 
                        float noise_rotation, float border_size, float border_fade,
-                       float center_scale) {
+                       float tex_scale) {
     
     float noise = noise_with_deriv.x;
     vec2 derivative_xy = noise_with_deriv.yz;
@@ -52,8 +52,8 @@ vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, fl
     // Calculate offset that pulls texture coordinates towards cell centers
     vec2 offset = strength * distorted_derivative_xy * cell_influence;
        
-    // Apply center scaling effect based on noise value
-    offset += (tex_pos - 0.5) * center_scale * noise;
+    // Apply scaling
+    offset += (tex_pos - 0.5) * tex_scale;
     
     // Apply border effect: no offset in border area, smooth transition to full offset
     float dist_from_center = length(tex_pos - 0.5);
