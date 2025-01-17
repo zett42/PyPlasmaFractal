@@ -9,12 +9,12 @@
               {
                 "name": "strength",
                 "param_type": "float",
-                "display_name": "Strength",
+                "display_name": "Scale",
                 "logarithmic": true,
-                "min": 0.0,
-                "max": 2.0,
+                "min": -3.0,
+                "max": 3.0,
                 "default": 0.1,
-                "description": "Controls the strength of the cellular projection effect."
+                "description": "Controls the scale of the cellular projection effect."
               },
               {
                 "name": "sharpness",
@@ -75,16 +75,6 @@
                 "max": 0.5,
                 "default": 0.1,
                 "description": "Width of the border fade transition"
-              },
-              {
-                "name": "tex_scale",
-                "param_type": "float",
-                "display_name": "Scale",
-                "logarithmic": true,
-                "min": -3.0,
-                "max": 3.0,
-                "default": 0.0,
-                "description": "Controls scaling."
               }
             ]
         }
