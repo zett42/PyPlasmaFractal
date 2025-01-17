@@ -28,7 +28,7 @@
 //  Cellular Noise 3D Deriv
 //  Return value range of 0.0->1.0, with format vec4( value, xderiv, yderiv, zderiv )
 //
-vec4 cellular_3d_deriv( vec3 P )
+vec4 cellular_3d_deriv( vec3 P, float variance )
 {
     //  https://github.com/BrianSharpe/Wombat/blob/master/Cellular3D_Deriv.glsl
 
@@ -56,7 +56,8 @@ vec4 cellular_3d_deriv( vec3 P )
     vec4 hash_z1 = fract( Pt * highz_mod.zzzz ) * 2.0 - 1.0;
 
     //  generate the 8 point positions
-    const float JITTER_WINDOW = 0.166666666;	// 0.166666666 will guarentee no artifacts.
+    const float BASE_JITTER = 0.166666666;  // base jitter amount from original code
+    float JITTER_WINDOW = BASE_JITTER + variance * 0.5;  // scale variance to reasonable range
     hash_x0 = ( ( hash_x0 * hash_x0 * hash_x0 ) - sign( hash_x0 ) ) * JITTER_WINDOW + vec4( 0.0, 1.0, 0.0, 1.0 );
     hash_y0 = ( ( hash_y0 * hash_y0 * hash_y0 ) - sign( hash_y0 ) ) * JITTER_WINDOW + vec4( 0.0, 0.0, 1.0, 1.0 );
     hash_x1 = ( ( hash_x1 * hash_x1 * hash_x1 ) - sign( hash_x1 ) ) * JITTER_WINDOW + vec4( 0.0, 1.0, 0.0, 1.0 );
@@ -79,5 +80,5 @@ vec4 cellular_3d_deriv( vec3 P )
     vec4 r4 = d2.z < d2.w ? vec4( d2.z, dx2.z, dy2.z, dz2.z ) : vec4( d2.w, dx2.w, dy2.w, dz2.w );
     vec4 t1 = r1.x < r2.x ? r1 : r2;
     vec4 t2 = r3.x < r4.x ? r3 : r4;
-    return ( t1.x < t2.x ? t1 : t2 ) * vec4( 1.0, vec3( 2.0 ) ) * ( 9.0 / 12.0 ); // return a value scaled to 0.0->1.0
+    return (t1.x < t2.x ? t1 : t2) * vec4( 1.0, vec3( 2.0 ) ) * ( 9.0 / 12.0 );  // scale the value to 0.0->1.0
 }

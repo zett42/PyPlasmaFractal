@@ -19,7 +19,7 @@
 //  Perlin Noise 3D
 //  Return value range of -1.0->1.0
 //
-float perlin_3d_std( vec3 P )
+float perlin_3d_std( vec3 P, float variance )
 {
     //  https://github.com/BrianSharpe/Wombat/blob/master/perlin_3d.glsl
 

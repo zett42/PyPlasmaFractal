@@ -13,6 +13,7 @@ class FractalNoiseParams(SerializableConfig):
         self.noise_algorithm = 'perlin_3d'  # This is fine since it's defined in ALLOWED_ALGORITHMS
         self.octaves = 1
         self.gain = 0.5
+        self.variance = 0.0
         
         # Per-octave settings
         self.time_scale_factor = 1.0
@@ -55,6 +56,7 @@ class FractalNoiseParamsType(StructuredParamType):
             'noise_algorithm': NoiseAlgorithmType(),
             'octaves': IntParamType(min=1, max=12),
             'gain': FloatParamType(min=0.0, max=1.0),
+            'variance': FloatParamType(min=0.0, max=10.0),  # Add variance parameter type
             'time_scale_factor': FloatParamType(min=0.1, max=10.0),
             'position_scale_factor': FloatParamType(min=0.1, max=10.0),
             'rotation_angle_increment': FloatParamType(min=0.0, max=6.28318530718),  # 2 * pi

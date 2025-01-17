@@ -150,6 +150,7 @@ class PlasmaFractalRenderer:
             'position_scale_factor',
             'rotation_angle_increment',
             'time_offset_increment',
+            'variance',
         ]
 
         if params.show_only_warp_noise:

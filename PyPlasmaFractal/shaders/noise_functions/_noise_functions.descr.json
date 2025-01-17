@@ -18,7 +18,7 @@
     "cellular_3d": {
       "display_name": "Cellular",
       "description": "Produces a pattern based on cell-like structures.",
-      "min_value": 0.0,
+      "min_value": -1.0,
       "max_value": 1.0,
       "params": []
     },

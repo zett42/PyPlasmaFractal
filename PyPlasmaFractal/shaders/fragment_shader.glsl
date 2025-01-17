@@ -28,6 +28,7 @@ uniform float u_time_scale_factor;      // Time scaling per octave
 uniform float u_position_scale_factor;  // Position scaling per octave
 uniform float u_rotation_angle_increment; // Rotation angle increase per octave
 uniform float u_time_offset_increment;  // Time offset increase per octave
+uniform float u_variance;               // Variance parameter for noise
 uniform float u_brightness;             // Scales the noise output
 uniform float u_contrast_steepness;     // Sigmoid function steepness for contrast adjustment
 uniform float u_contrast_midpoint;      // Midpoint for sigmoid contrast function
@@ -41,6 +42,7 @@ uniform float u_warp_position_scale_factor; // Position scaling for warping nois
 uniform float u_warp_rotation_angle_increment; // Rotation angle increase for warping noise
 uniform float u_warp_time;              // Combined warp time
 uniform float u_warp_time_offset_increment;    // Time offset increase for warping noise
+uniform float u_warp_variance;          // Variance parameter for warping noise
 
 // Parameters for feedback directional warp
 uniform vec2 u_directional_warp;         // Constant directional warp offset
@@ -93,7 +95,7 @@ vec4 apply_feedback_enabled(vec4 noise_color) {
         fractal_noise_<FB_WARP_FRACTAL_NOISE_VARIANT>_<FB_WARP_NOISE_FUNC>( 
             scaled_position, u_warp_octaves, u_warp_gain, u_warp_time_scale_factor, 
             u_warp_position_scale_factor, u_warp_rotation_angle_increment, 
-            u_warp_time_offset_increment, u_warp_time ),
+            u_warp_time_offset_increment, u_warp_time, u_warp_variance),
         noise_color,
         u_time
         <FB_WARP_FUNC_ARGS>);
@@ -116,7 +118,7 @@ vec4 render_normal() {
     
     vec2 scaled_position = v_pos * u_scale;
     float grayscale = fractal_noise_single_<NOISE_FUNC>(scaled_position, u_octaves, u_gain, u_time_scale_factor, 
-                                                    u_position_scale_factor, u_rotation_angle_increment, u_time_offset_increment, u_time);
+                                                    u_position_scale_factor, u_rotation_angle_increment, u_time_offset_increment, u_time, u_variance);
 
     // Normalize noise to 0..1 range
     grayscale = (grayscale - NOISE_MIN) / (NOISE_MAX - NOISE_MIN); 
@@ -136,7 +138,7 @@ vec4 render_only_warp_noise() {
         scaled_position, u_warp_octaves, u_warp_gain, 
         u_warp_time_scale_factor, u_warp_position_scale_factor, 
         u_warp_rotation_angle_increment, u_warp_time_offset_increment, 
-        u_warp_time);
+        u_warp_time, u_warp_variance);
 
     float grayscale = noise_and_deriv.x;
 

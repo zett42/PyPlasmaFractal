@@ -4,10 +4,9 @@
 
 #include "noise_functions/simplex_perlin_3d_std.glsl"
 
-vec2 simplex_perlin_3d_double(vec3 P, float P2z) {
-
+vec2 simplex_perlin_3d_double(vec3 P, float P2z, float variance) {
     return vec2(
-        simplex_perlin_3d_std(P),
-        simplex_perlin_3d_std(P + vec3(0.0, 0.0, P2z))
+        simplex_perlin_3d_std(P, variance),
+        simplex_perlin_3d_std(P + vec3(0.0, 0.0, P2z), variance)
     );
 }

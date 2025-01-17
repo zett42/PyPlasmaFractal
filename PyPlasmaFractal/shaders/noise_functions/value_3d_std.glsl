@@ -19,7 +19,7 @@
 //  Value Noise 3D
 //  Return value range of 0.0->1.0
 //
-float value_3d_std( vec3 P )
+float value_3d_std( vec3 P, float variance )
 {
     //  https://github.com/BrianSharpe/Wombat/blob/master/Value3D.glsl
 

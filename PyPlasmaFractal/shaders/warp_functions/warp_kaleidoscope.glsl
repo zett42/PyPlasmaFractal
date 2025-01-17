@@ -51,9 +51,10 @@ vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, fl
 
     // Calculate offset that pulls texture coordinates towards cell centers
     vec2 offset = strength * distorted_derivative_xy * cell_influence;
-       
-    // Apply scaling
-    offset += (tex_pos - 0.5) * tex_scale;
+    
+    // Scale the offset directly - this makes the movement larger/smaller
+    // while maintaining the same direction and center of effect
+    offset *= (1.0 + tex_scale);
     
     // Apply border effect: no offset in border area, smooth transition to full offset
     float dist_from_center = length(tex_pos - 0.5);

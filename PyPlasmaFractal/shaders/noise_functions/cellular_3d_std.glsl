@@ -28,7 +28,7 @@
 //  Cellular Noise 3D
 //  produces a range of 0.0->1.0
 //
-float cellular_3d_std(vec3 P)
+float cellular_3d_std(vec3 P, float variance)
 {
     //	establish our grid cell and unit position
     vec3 Pi = floor(P);
@@ -54,7 +54,8 @@ float cellular_3d_std(vec3 P)
     vec4 hash_z1 = fract( Pt * highz_mod.zzzz ) * 2.0 - 1.0;
 
     //  generate the 8 point positions
-    const float JITTER_WINDOW = 0.166666666;	// 0.166666666 will guarentee no artifacts.
+    const float BASE_JITTER = 0.166666666;  // base jitter amount from original code
+    float JITTER_WINDOW = BASE_JITTER + variance * 0.5;  // scale variance to reasonable range
     hash_x0 = ( ( hash_x0 * hash_x0 * hash_x0 ) - sign( hash_x0 ) ) * JITTER_WINDOW + vec4( 0.0, 1.0, 0.0, 1.0 );
     hash_y0 = ( ( hash_y0 * hash_y0 * hash_y0 ) - sign( hash_y0 ) ) * JITTER_WINDOW + vec4( 0.0, 0.0, 1.0, 1.0 );
     hash_x1 = ( ( hash_x1 * hash_x1 * hash_x1 ) - sign( hash_x1 ) ) * JITTER_WINDOW + vec4( 0.0, 1.0, 0.0, 1.0 );

@@ -31,6 +31,10 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
     
     ih.slider_float("Scale##{unique_id}", noise_params, 'scale', min_value=0.01, max_value=100.0, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
     ih.show_tooltip("Adjust the scale of the noise.")
+
+    ih.slider_float("Variance##{unique_id}", noise_params, 'variance', min_value=0.0, max_value=1.0)
+    ih.show_tooltip("Adjust the variance of the noise.\n"
+                   "Higher values result in more variation in the noise pattern.")
   
     ih.slider_int("Num. Octaves##{unique_id}", noise_params, 'octaves', min_value=1, max_value=12)
     ih.show_tooltip("Set the number of noise octaves for fractal generation.\n"

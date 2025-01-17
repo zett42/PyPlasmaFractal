@@ -3,7 +3,8 @@
 // Computes two independent fractal noise values and return vec2
 vec2 fractal_noise_double_<NOISE_FUNC>(
         vec2 position, int octaves, float gain, float time_scale_factor,
-        float position_scale_factor, float rotation_angle_increment, float time_offset_increment, float time) {
+        float position_scale_factor, float rotation_angle_increment, 
+        float time_offset_increment, float time, float variance) {
 
     float amplitude = 1.0;        // Initial amplitude for first octave
     float total_amplitude = 0.0;   // Total amplitude for normalizing final noise values
@@ -30,8 +31,8 @@ vec2 fractal_noise_double_<NOISE_FUNC>(
         // Create final position vector for noise
         vec3 pos_x = vec3(rotated_position * position_scale_per_octave, effective_time_x);
   
-        // Compute noise value for x and y
-        vec2 noise_value = <NOISE_FUNC>_double(pos_x, effective_time_y);
+        // Pass variance parameter to noise function
+        vec2 noise_value = <NOISE_FUNC>_double(pos_x, effective_time_y, variance);
 
         // Accumulate
         grayscale += noise_value * amplitude; // Weight noise by current amplitude

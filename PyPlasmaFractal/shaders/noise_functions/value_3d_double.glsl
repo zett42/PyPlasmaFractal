@@ -4,10 +4,9 @@
 
 #include "noise_functions/value_3d_std.glsl"
 
-vec2 value_3d_double(vec3 P, float P2z) {
-
+vec2 value_3d_double(vec3 P, float P2z, float variance) {
     return vec2(
-        value_3d_std(P),
-        value_3d_std(P + vec3(0.0, 0.0, P2z))
+        value_3d_std(P, variance),
+        value_3d_std(P + vec3(0.0, 0.0, P2z), variance)
     );
 }

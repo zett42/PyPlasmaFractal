@@ -22,13 +22,15 @@
 // - rotationAngleIncrement: A float specifying the rotation angle increment applied to the position per octave, adding rotational variance.
 // - timeOffsetIncrement: A float that increments the time offset per octave, adding temporal variance to the noise.
 // - time: A float representing the initial time value, useful for generating time-varying noise patterns.
+// - variance: A float representing the variance to be passed to the noise function.
 //
 // Returns:
 // - float: The normalized grayscale noise value as a float, representing the combined effect of all octaves.
 
 float fractal_noise_single_<NOISE_FUNC>(
         vec2 position, int octaves, float gain, float time_scale_factor, 
-        float position_scale_factor, float rotation_angle_increment, float time_offset_increment, float time) {
+        float position_scale_factor, float rotation_angle_increment, 
+        float time_offset_increment, float time, float variance) {
 
     float amplitude = 1.0;        // Current amplitude for noise
     float total_amplitude = 0.0;   // Total amplitude for normalizing final noise value
@@ -53,8 +55,8 @@ float fractal_noise_single_<NOISE_FUNC>(
         // Create final position vector for noise
         vec3 pos = vec3(rotated_position * position_scale_per_octave, effective_time); 
 
-        // Retrieve noise value from noise function (template parameter)
-        float noise_value = <NOISE_FUNC>_std(pos);  
+        // Pass variance parameter to noise function
+        float noise_value = <NOISE_FUNC>_std(pos, variance);  
 
         // Accumulate
         grayscale += noise_value * amplitude; // Weight noise by current amplitude

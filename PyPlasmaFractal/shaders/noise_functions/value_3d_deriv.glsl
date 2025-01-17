@@ -19,7 +19,7 @@
 //  Value Noise 3D Deriv
 //  Return value range of 0.0->1.0, with format vec4( value, xderiv, yderiv, zderiv )
 //
-vec4 value_3d_deriv( vec3 P )
+vec4 value_3d_deriv( vec3 P, float variance )
 {
     //  https://github.com/BrianSharpe/Wombat/blob/master/Value3D_Deriv.glsl
 

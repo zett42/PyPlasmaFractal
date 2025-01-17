@@ -2,7 +2,7 @@
 
 // Function to compute fractal noise and its derivatives
 vec4 fractal_noise_deriv_<NOISE_FUNC>(vec2 position, int octaves, float gain, float time_scale_factor,
-                                      float position_scale_factor, float rotation_angle_increment, float time_offset_increment, float time) {
+                                      float position_scale_factor, float rotation_angle_increment, float time_offset_increment, float time, float variance) {
 
     float amplitude = 1.0;        // Initial amplitude for first octave
     float total_amplitude = 0.0;   // Total amplitude for normalizing final noise value
@@ -19,7 +19,7 @@ vec4 fractal_noise_deriv_<NOISE_FUNC>(vec2 position, int octaves, float gain, fl
         float position_scale_per_octave = pow(position_scale_factor, float(i));
 
         // Apply rotation
-        current_angle += rotation_angle_increment;
+        current_angle += rotation_angle_increment / position_scale_per_octave;
         vec2 rotated_position = rotate2D(position, current_angle);
 
         // Calculate effective time including time scaling and offset
@@ -28,8 +28,8 @@ vec4 fractal_noise_deriv_<NOISE_FUNC>(vec2 position, int octaves, float gain, fl
         // Create final position vector for noise
         vec3 pos = vec3(rotated_position * position_scale_per_octave, effective_time);
 
-        // Retrieve noise value and its derivatives from noise function (template parameter)
-        vec4 noise_and_deriv = <NOISE_FUNC>_deriv(pos);
+        // Pass variance parameter to noise function
+        vec4 noise_and_deriv = <NOISE_FUNC>_deriv(pos, variance);
 
         // Accumulate grayscale, x and y derivatives
         grayscale += noise_and_deriv.x * amplitude; // Weight noise by current amplitude
