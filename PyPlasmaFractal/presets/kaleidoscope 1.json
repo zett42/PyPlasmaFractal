@@ -1,0 +1,210 @@
+{
+    "speed": 0.2150000035762787,
+    "noise": {
+        "noise_algorithm": "simplex_perlin_3d",
+        "octaves": 1,
+        "gain": 0.5,
+        "time_scale_factor": 1.0,
+        "position_scale_factor": 2.0,
+        "rotation_angle_increment": 0.0,
+        "time_offset_increment": 12.0,
+        "scale": 2.1019999980926514,
+        "speed": 0.22499999403953552,
+        "time_offset": 0.0
+    },
+    "warp_noise": {
+        "noise_algorithm": "cellular_3d",
+        "octaves": 2,
+        "gain": 0.3,
+        "time_scale_factor": 1.0,
+        "position_scale_factor": 2.0,
+        "rotation_angle_increment": 0.0,
+        "time_offset_increment": 12.0,
+        "scale": 0.6200000047683716,
+        "speed": 0.3319999873638153,
+        "time_offset": 42.0
+    },
+    "brightness": 2.0,
+    "contrast_steepness": 16.30900001525879,
+    "contrast_midpoint": 0.5049999952316284,
+    "enable_feedback": true,
+    "show_only_warp_noise": false,
+    "feedback_function": "sigmoid",
+    "feedback_params": {
+        "linear": {
+            "alpha": 0.11299999803304672
+        },
+        "additive": {
+            "alpha": 0.008999999612569809
+        },
+        "sigmoid": {
+            "alpha": 0.296999990940094,
+            "steepness": 0.1679999977350235,
+            "midpoint": 0.4950000047683716
+        }
+    },
+    "enable_feedback_color_adjust": false,
+    "feedback_hue_shift": 0.0,
+    "feedback_saturation": 0.0,
+    "enable_feedback_blur": false,
+    "feedback_blur_radius": 2,
+    "feedback_blur_radius_power": 4.71999979019165,
+    "warp_function": "kaleidoscope",
+    "warp_params": {
+        "offset_deriv": {
+            "amplitude": 0.02,
+            "isolation_factor": 1.0,
+            "isolation_midpoint": 0.5,
+            "angle": 1.570796326795,
+            "angle_modulation": 0.0
+        },
+        "kaleidoscope": {
+            "strength": 0.10000000149011612,
+            "sharpness": 0.5040000081062317,
+            "distortion": 4.695000171661377,
+            "rotation": 1.4638251352896838
+        },
+        "offset": {
+            "amplitude": 0.05
+        },
+        "polar": {
+            "radial_strength": 0.02,
+            "rotation_factor": 0.1
+        },
+        "swirl": {
+            "radial_strength": 0.02,
+            "swirl_strength": 0.08,
+            "isolation_factor": 0.0
+        },
+        "swirl_sigmoid": {
+            "radial_strength": 0.02,
+            "swirl_strength": 0.08,
+            "transition_sharpness": 0.0,
+            "transition_point": 0.5
+        },
+        "swirl_sigmoid_distorted": {
+            "radial_strength": 0.02,
+            "swirl_strength": 0.08,
+            "transition_sharpness": 0.0,
+            "transition_point": 0.5,
+            "error_scale": 0.0,
+            "error_threshold": 0.0,
+            "error_midpoint": 0.5,
+            "error_strength": 0.3,
+            "error_speed": 0.3
+        },
+        "swirl_hue": {
+            "radial_strength": 0.02,
+            "swirl_strength": 0.08,
+            "isolation_factor": 0.0,
+            "hue": [
+                1.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "hue_range": 0.2,
+            "hue_base_factor": 0.1
+        }
+    },
+    "color_function": "gradient3_noise",
+    "color_params": {
+        "grayscale": {},
+        "gradient2": {
+            "start_color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "end_color": [
+                1.0,
+                0.8,
+                0.3,
+                1.0
+            ]
+        },
+        "gradient3": {
+            "start_color": [
+                0.01916692592203617,
+                0.0,
+                0.21115535497665405,
+                1.0
+            ],
+            "mid_color": [
+                0.5,
+                0.3,
+                1.0,
+                1.0
+            ],
+            "end_color": [
+                1.0,
+                0.8,
+                0.3,
+                1.0
+            ],
+            "mid_position": 0.3580000102519989
+        },
+        "gradient2_noise": {
+            "start_color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "end_color": [
+                0.3613545298576355,
+                0.30000001192092896,
+                1.0,
+                1.0
+            ],
+            "hue_shift_factor": 0.1,
+            "noise_speed": 1.0,
+            "noise_scale": 1.0,
+            "noise_octaves": 1,
+            "noise_gain": 0.5,
+            "noise_position_scale_factor": 2.0,
+            "noise_rotation_angle_increment": 0.1,
+            "noise_time_scale_factor": 1.0,
+            "noise_time_offset_increment": 0.1
+        },
+        "gradient3_noise": {
+            "start_color": [
+                0.021774614229798317,
+                0.0,
+                0.19521909952163696,
+                1.0
+            ],
+            "end_color1": [
+                1.0,
+                0.8,
+                0.3,
+                1.0
+            ],
+            "end_color2": [
+                0.0,
+                0.36658644676208496,
+                1.0,
+                1.0
+            ],
+            "end_color3": [
+                0.8,
+                0.3,
+                1.0,
+                1.0
+            ],
+            "noise_speed": 1.0,
+            "noise_scale": 1.0,
+            "noise_octaves": 1,
+            "noise_gain": 0.5,
+            "noise_position_scale_factor": 2.0,
+            "noise_rotation_angle_increment": 0.1,
+            "noise_time_scale_factor": 1.0,
+            "noise_time_offset_increment": 0.1
+        }
+    },
+    "directional_warp": [
+        0.0,
+        0.0
+    ]
+}
