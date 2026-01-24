@@ -34,9 +34,13 @@ vec2 warp_kaleidoscope(vec2 tex_pos, vec4 noise_with_deriv, vec4 noise_color, fl
     vec2 derivative_xy = noise_with_deriv.yz;
     float derivative_z = noise_with_deriv.w;
  
+    // Compress derivative using tanh to smooth transitions and prevent rotation flipping
+    // The scale factor (2.0) controls compression strength: higher = more compression
+    float compressed_deriv_z = tanh(derivative_z * 2.0);
+ 
     // Create and apply rotation matrix with noise influence
 
-    float total_rotation = (rotation + noise_rotation * noise * M_PI * 2.0) * derivative_z;
+    float total_rotation = (rotation + noise_rotation * noise * M_PI * 2.0) * compressed_deriv_z;
 
     mat2 rot = mat2(cos(total_rotation), -sin(total_rotation),
                     sin(total_rotation), cos(total_rotation));
