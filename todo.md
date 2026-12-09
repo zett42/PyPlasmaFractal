@@ -1,9 +1,13 @@
-* Add "randomize" button(s)
-* Add export to image
-* Add "step" while paused
-  * If possible, add step backwards
-* Add keyboard controls
-  * p: pause
-  * arrow left/right: step forward/backward
-  * s: save
-* implement variance in the other algorithms besides cellular_3d
+- [x] Add "randomize" button(s)
+- [ ] Add export to image 
+- [ ] Add "step" while paused 
+  - [ ] If possible, add step backwards 
+- [ ] Add keyboard controls 
+  - [ ] p: pause 
+  - [ ] arrow left/right: step forward/backward 
+  - [ ] s: save 
+- [ ] implement variance in the other algorithms besides cellular_3d
+- [ ] investigate debug shader template output -- seems to be including every file
+- [ ] add "randomization control" tab
+- [ ] add general settings tab (e.g. turn on/off debug output?)
+- [ ] determine if "show only warp feedback" should be accessible if warp noise is off

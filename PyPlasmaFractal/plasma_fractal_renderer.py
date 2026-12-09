@@ -119,7 +119,8 @@ class PlasmaFractalRenderer:
         # Parameters that define how the fragment shader is generated from templates
         fragment_template_params = {
 
-            'MAIN_RENDER_MODE': 'only_warp_noise' if params.show_only_warp_noise else 'normal',
+            'MAIN_RENDER_MODE': 'only_warp_noise' if params.show_only_warp_noise and params.enable_feedback else 'normal',
+            #'MAIN_RENDER_MODE': 'only_warp_noise' if params.show_only_warp_noise else 'normal',
 
             'NOISE_FUNC': params.noise.noise_algorithm,
             'NOISE_MIN': noise_function_info.min_value,
@@ -184,7 +185,7 @@ class PlasmaFractalRenderer:
         elif "variance" in noise_attributes:
             noise_attributes.remove("variance")
 
-        if params.show_only_warp_noise:
+        if params.show_only_warp_noise and params.enable_feedback:
             # When showing only warp noise, we only need warp-related uniforms
             self._set_warp_uniforms(params, noise_attributes, warp_time, view_scale)
 

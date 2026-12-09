@@ -185,7 +185,7 @@ class PlasmaFractalParams(SerializableConfig):
         self._randomize_noise(self.noise)
 
     def randomize_feedback(self):
-        self.show_only_warp_noise = _random_bool()
+        # self.show_only_warp_noise = _random_bool()
 
         self.feedback_function = random.choice(self._blend_function_registry.get_function_keys())
 

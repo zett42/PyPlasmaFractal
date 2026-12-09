@@ -84,9 +84,9 @@ class VariantShaderCache:
 
         logging.debug(f"Creating shaders for new variant with template params hash: {params_key}")
 
-        # is_debug = logging.getLogger().isEnabledFor(logging.DEBUG)
-        # template_resolver = ShaderTemplateResolver(self.shader_storage, extra_debug_info=is_debug)
-        template_resolver = ShaderTemplateResolver(self.shader_storage)
+        is_debug = logging.getLogger().isEnabledFor(logging.DEBUG)
+        template_resolver = ShaderTemplateResolver(self.shader_storage, extra_debug_info=is_debug)
+        #template_resolver = ShaderTemplateResolver(self.shader_storage)
 
         vertex_shader_source_info = []
         vertex_shader_source = template_resolver.resolve(
