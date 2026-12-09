@@ -15,6 +15,7 @@ from PyPlasmaFractal.mylib.config.function_info import (
     ParamType,
 )
 from PyPlasmaFractal.mylib.config.storage import Storage
+from PyPlasmaFractal.mylib.named_tuples import ParamRange
 
 
 class FunctionRegistry:
@@ -144,3 +145,11 @@ class FunctionRegistry:
         Returns: Dictionary mapping function names to parameter dictionaries.
         """
         return {key: {param.name: param.default for param in info.params} for key, info in self.functions.items()}
+
+    def get_all_param_ranges(self):
+        return {key: {param.name: ParamRange(
+            param.min,
+            param.max,
+            param.param_type
+        ) if param.param_type.name != "color" else ParamRange(0.0, 1.0, param.param_type) for param in info.params} for
+                key, info in self.functions.items()}

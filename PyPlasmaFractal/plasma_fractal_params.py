@@ -18,12 +18,22 @@ def _random_color():
 
 
 def _random_bool():
-    return random.choice(
-        [
-            False,
-            True,
-        ]
-    )
+    return bool(random.getrandbits(1))
+
+
+def _randomize_param(param_range):
+    # int, float, color, angle, noise_algorithm, fractal_noise_params
+    match param_range.type.name:
+        case "int":
+            return random.randint(param_range.min, param_range.max)
+        case "float":
+            return random.uniform(param_range.min, param_range.max)
+        case "color":
+            return _random_color()
+        case "angle":
+            return random.uniform(param_range.min, param_range.max)
+        case _:
+            raise TypeError(f"unexpected parameter type {param_range.type.name}")
 
 
 class PlasmaFractalParams(SerializableConfig):
@@ -175,6 +185,27 @@ class PlasmaFractalParams(SerializableConfig):
         self._randomize_noise(self.noise)
 
     def randomize_feedback(self):
+        self.show_only_warp_noise = _random_bool()
+
+        self.feedback_function = random.choice(self._blend_function_registry.get_function_keys())
+
+        self.enable_feedback_blur = _random_bool()
+        self.feedback_blur_radius = random.randint(1, 16)
+        self.feedback_blur_radius_power = random.uniform(0.01, 20.0)
+
+        self.directional_warp = Vec2(random.uniform(-0.01, 0.01), random.uniform(-0.01, 0.01))
+
+        for function, params in self._blend_function_registry.get_all_param_ranges().items():
+            for name, param_range in params.items():
+                self.feedback_params[function][name] = _randomize_param(param_range)
+
+        self._randomize_noise(self.warp_noise)
+
+        for function, params in self._warp_function_registry.get_all_param_ranges().items():
+            for name, param_range in params.items():
+                self.warp_params[function][name] = _randomize_param(param_range)
+
+    def randomize_feedback_old(self):
         # self.enable_feedback = _random_bool()
 
         # if self.enable_feedback:

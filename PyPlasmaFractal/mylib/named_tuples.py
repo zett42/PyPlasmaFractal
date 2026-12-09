@@ -13,3 +13,11 @@ Size2 = namedtuple(
         'height',
     ]
 )
+
+ParamRange = namedtuple(
+    "ParamRange", [
+        "min",
+        "max",
+        "type",
+    ]
+)
