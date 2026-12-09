@@ -134,6 +134,7 @@ class PlasmaFractalRenderer:
 
             'FB_COLOR_ADJUST_ENABLED': 'enabled' if params.enable_feedback_color_adjust else 'disabled',
         }
+
         self.program, _ = self.shader_cache.get_or_create_program(fragment_template_params=fragment_template_params)
         self.vao = self.shader_cache.get_or_create_vao(self.program, self.vbo, 'in_pos')
 
@@ -150,8 +151,15 @@ class PlasmaFractalRenderer:
             'position_scale_factor',
             'rotation_angle_increment',
             'time_offset_increment',
-            'variance',
         ]
+
+        # variance is only actually used as part of the number generation in the cellular_3d shaders,
+        # and so it gets optimized out of the other shaders, causing a KeyError.
+        # so, only make it available if the cellular_3d noise algorithm is being used
+        if params.noise.noise_algorithm == "cellular_3d":
+            noise_attributes.append("variance")
+        elif "variance" in noise_attributes:
+            noise_attributes.remove("variance")
 
         if params.show_only_warp_noise:
             # When showing only warp noise, we only need warp-related uniforms
@@ -167,7 +175,7 @@ class PlasmaFractalRenderer:
 
             # Set noise attributes
             for attr in noise_attributes:
-                self.program[f'u_{attr}'] = getattr(params.noise, attr)
+                self.program[f"u_{attr}"] = getattr(params.noise, attr)
 
             # Handling scale separately as it needs to be calculated based on aspect ratio
             self.program['u_scale'] = (params.noise.scale * view_scale.x, params.noise.scale * view_scale.y)
@@ -195,6 +203,15 @@ class PlasmaFractalRenderer:
     def _set_warp_uniforms(self, params: PlasmaFractalParams, noise_attributes: List[str], 
                           warp_time: float, view_scale: Vec2) -> None:
         """Sets all warp-related shader uniforms."""
+
+        # variance is only actually used as part of the number generation in the cellular_3d shaders,
+        # and so it gets optimized out of the other shaders, causing a KeyError.
+        # so, only make it available if the cellular_3d noise algorithm is being used
+        if params.warp_noise.noise_algorithm == "cellular_3d":
+            noise_attributes.append("variance")
+        elif "variance" in noise_attributes:
+                noise_attributes.remove("variance")
+
         for attr in noise_attributes:
             self.program[f'u_warp_{attr}'] = getattr(params.warp_noise, attr)
 
