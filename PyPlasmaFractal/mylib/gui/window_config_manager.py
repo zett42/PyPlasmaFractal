@@ -1,9 +1,11 @@
 import configparser
-from appdirs import user_config_dir
 from pathlib import Path
 
+from appdirs import user_config_dir
+
+
 class WindowConfigManager:
-    
+
     def __init__(self, app_name: str, app_author: str) -> None:
         config_dir = Path(user_config_dir(app_name, app_author))
         config_dir.mkdir(parents=True, exist_ok=True)
@@ -19,7 +21,7 @@ class WindowConfigManager:
                 'width': '800',  # default width
                 'height': '600',  # default height
                 'pos_x': '100',  # default x position
-                'pos_y': '100'   # default y position
+                'pos_y': '100',  # default y position
             }
 
     def save_config(self, width: int, height: int, pos_x: int, pos_y: int) -> None:
@@ -27,7 +29,7 @@ class WindowConfigManager:
             'width': str(width),
             'height': str(height),
             'pos_x': str(pos_x),
-            'pos_y': str(pos_y)
+            'pos_y': str(pos_y),
         }
         with open(self.config_file, 'w') as configfile:
             self.config.write(configfile)

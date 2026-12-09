@@ -1,5 +1,6 @@
 import traceback
 
+
 def format_exception_ansi_colors(e: Exception) -> str:
     """
     Formats the given exception with ANSI colors for better readability.
@@ -29,7 +30,7 @@ def format_exception_ansi_colors(e: Exception) -> str:
     formatted_lines = []
 
     for line in lines:
-        
+
         # Check if the line contains file path
         if "File" in line:
             # Color the path and line number in blue
@@ -49,7 +50,7 @@ def format_exception_ansi_colors(e: Exception) -> str:
         # Check if the line is pointing to an error in code
         elif "^" in line:
             line = YELLOW + line + RESET
-        
+
         formatted_lines.append(line)
 
     # Join the formatted lines back into a single string

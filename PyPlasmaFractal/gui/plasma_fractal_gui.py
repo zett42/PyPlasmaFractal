@@ -1,23 +1,25 @@
 ﻿import random
 from pathlib import Path
 from typing import *
+
 import imgui
- 
+
+import PyPlasmaFractal.mylib.gui.imgui_helper as ih
 from PyPlasmaFractal.gui.common.common_controls import confirm_dialog
+from PyPlasmaFractal.gui.common.common_types import GuiNotification
+from PyPlasmaFractal.gui.tabs.color_tab import ColorTab
+from PyPlasmaFractal.gui.tabs.feedback_tab import FeedbackTab
+from PyPlasmaFractal.gui.tabs.noise_tab import NoiseTab
+from PyPlasmaFractal.gui.tabs.presets_tab import PresetTab
+from PyPlasmaFractal.gui.tabs.recording_tab import RecordingTab
+from PyPlasmaFractal.mylib.color.adjust_color import modify_rgba_color_hsv
 from PyPlasmaFractal.mylib.config.config_path_manager import ConfigPathManager
 from PyPlasmaFractal.mylib.config.function_registry import FunctionRegistry
 from PyPlasmaFractal.mylib.gui.notification_manager import NotificationManager
 from PyPlasmaFractal.mylib.gui.window_fade_manager import WindowFadeManager
-import PyPlasmaFractal.mylib.gui.imgui_helper as ih
-from PyPlasmaFractal.mylib.color.adjust_color import modify_rgba_color_hsv
 from PyPlasmaFractal.plasma_fractal_types import ShaderFunctionType
 from ..plasma_fractal_params import PlasmaFractalParams
-from PyPlasmaFractal.gui.common.common_types import GuiNotification
-from PyPlasmaFractal.gui.tabs.noise_tab import NoiseTab
-from PyPlasmaFractal.gui.tabs.feedback_tab import FeedbackTab
-from PyPlasmaFractal.gui.tabs.color_tab import ColorTab
-from PyPlasmaFractal.gui.tabs.presets_tab import PresetTab
-from PyPlasmaFractal.gui.tabs.recording_tab import RecordingTab
+
 
 class PlasmaFractalGUI:
     """
@@ -33,15 +35,18 @@ class PlasmaFractalGUI:
 
     # Notification types for the notification manager
 
-    def __init__(self, path_manager: ConfigPathManager, 
-                 function_registries: Dict[ShaderFunctionType, FunctionRegistry],
-                 recording_directory: Union[Path, str], 
-                 default_recording_fps: int):
+    def __init__(
+            self,
+            path_manager: ConfigPathManager,
+            function_registries: Dict[ShaderFunctionType, FunctionRegistry],
+            recording_directory: Union[Path, str],
+            default_recording_fps: int
+    ):
 
         random.seed()
 
         self.animation_paused = False
-        
+
         # FPS display
         self.actual_fps = 0.0
         self.desired_fps = 0.0
@@ -53,18 +58,17 @@ class PlasmaFractalGUI:
         self.notifications = NotificationManager[GuiNotification]()
 
         # Initialize tab objects
-                
+
         noise_function_registry = function_registries[ShaderFunctionType.NOISE]
         blend_function_registry = function_registries[ShaderFunctionType.BLEND]
-        warp_function_registry  = function_registries[ShaderFunctionType.WARP]
-        color_function_registry = function_registries[ShaderFunctionType.COLOR]       
-        
+        warp_function_registry = function_registries[ShaderFunctionType.WARP]
+        color_function_registry = function_registries[ShaderFunctionType.COLOR]
+
         self.noise_tab = NoiseTab(noise_function_registry)
         self.feedback_tab = FeedbackTab(blend_function_registry, warp_function_registry, noise_function_registry)
         self.color_tab = ColorTab(color_function_registry)
         self.preset_tab = PresetTab(path_manager, self.notifications)
         self.recording_tab = RecordingTab(recording_directory, default_recording_fps, self.notifications)
-
 
     def update(self, params: PlasmaFractalParams):
         """
@@ -79,15 +83,20 @@ class PlasmaFractalGUI:
         style = imgui.get_style()
         new_hdr_color = modify_rgba_color_hsv(style.colors[imgui.COLOR_HEADER], -0.05, 1.0, 1.0)
 
-        with imgui.styled(imgui.STYLE_ALPHA, self.fade_manager.alpha), imgui.colored(imgui.COLOR_HEADER, *new_hdr_color):
+        with imgui.styled(imgui.STYLE_ALPHA, self.fade_manager.alpha), imgui.colored(
+                imgui.COLOR_HEADER, *new_hdr_color
+        ):
 
             imgui.set_next_window_size(400, 800, imgui.FIRST_USE_EVER)
             with imgui.begin("Control Panel"):
 
                 # Fade the control panel in or out based on mouse activity and window state
-                self.fade_manager.update(imgui.get_mouse_pos(), 
-                                         imgui.is_window_focused(imgui.FOCUS_ANY_WINDOW),
-                                         imgui.get_window_position(), imgui.get_window_size())
+                self.fade_manager.update(
+                    imgui.get_mouse_pos(),
+                    imgui.is_window_focused(imgui.FOCUS_ANY_WINDOW),
+                    imgui.get_window_position(),
+                    imgui.get_window_size()
+                )
 
                 self.update_main_controls(params)
 
@@ -112,7 +121,6 @@ class PlasmaFractalGUI:
                         with imgui.begin_tab_item("Recording") as recording_tab:
                             if recording_tab.selected:
                                 self.recording_tab.update()
-
 
     def update_main_controls(self, params: PlasmaFractalParams):
         """
@@ -157,15 +165,14 @@ class PlasmaFractalGUI:
             params (PlasmaFractalParams): The parameters of the plasma fractal.
         """
         confirm_dialog_title = "Confirm Reset"
-        
+
         if imgui.button("Reset"):
             imgui.open_popup(confirm_dialog_title)
 
         if confirm_dialog("Are you sure you want to reset all settings to their defaults?", confirm_dialog_title):
             params.apply_defaults()
             self.notifications.push_notification(GuiNotification.NEW_PRESET_LOADED)
-    
-    
+
     def display_fps_same_line(self):
         """
         Displays the current FPS in the same line as the "Reset to Defaults" button, right-aligned to the content area
@@ -173,24 +180,36 @@ class PlasmaFractalGUI:
         """
         if self.actual_fps:
             tolerance = 0.05 * self.desired_fps
-            color = (0.2, 1.0, 0.2) if abs(self.actual_fps - self.desired_fps) <= tolerance else (1.0, 0.9, 0.2)
+            color = (
+                0.2,
+                1.0,
+                0.2,
+            ) if abs(self.actual_fps - self.desired_fps) <= tolerance else (
+                1.0,
+                0.9,
+                0.2,
+            )
             fps_text = f"FPS: {self.actual_fps:.0f}"
         else:
-            color = (1.0, 0.9, 0.2)
+            color = (
+                1.0,
+                0.9,
+                0.2,
+            )
             fps_text = "FPS: N/A"
 
         content_width = imgui.get_content_region_available_width()
         fps_text_width = imgui.calc_text_size(fps_text)[0]
 
         width = imgui.get_window_width()
-        border_width = 1 # 1 pixel on each side
-        item_inset = 7 # 7 pixels from the border
+        border_width = 1  # 1 pixel on each side
+        item_inset = 7  # 7 pixels from the border
 
-        total_inset = fps_text_width + border_width + item_inset - 1 # it's off by 1, idk why
+        total_inset = fps_text_width + border_width + item_inset - 1  # it's off by 1, idk why
 
         # Add spacing to align FPS text to the right
         # imgui.same_line(content_width - fps_text_width)
         imgui.same_line(width - total_inset)
         imgui.text_colored(fps_text, *color)
-          
+
         imgui.spacing()

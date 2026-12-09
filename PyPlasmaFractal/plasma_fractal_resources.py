@@ -1,5 +1,6 @@
-from pathlib import Path
 import sys
+from pathlib import Path
+
 
 def resource_path(relative_path: str) -> Path:
     """ Get absolute path to resource, works for dev and for PyInstaller.
@@ -10,5 +11,5 @@ def resource_path(relative_path: str) -> Path:
     except AttributeError:
         # In development, the base path is the directory of the current script
         base_path = Path(__file__).resolve().parent
-        
+
     return base_path / relative_path

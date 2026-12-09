@@ -1,28 +1,37 @@
-import math
 import time
-from enum import Enum, auto
+from enum import (
+    Enum,
+    auto,
+)
 from typing import Tuple
+
 
 class ActivityState(Enum):
     """Defines the possible states of the user interaction."""
-    Active   = auto()  # User is currently active
+    Active = auto()  # User is currently active
     Inactive = auto()  # User is currently inactive
-    Idle     = auto()  # User is inactive for a certain period of time
+    Idle = auto()  # User is inactive for a certain period of time
+
 
 class FadeState(Enum):
     """Defines the states for window fade transitions."""
-    Active    = auto()  # Window is at maximum visibility
+    Active = auto()  # Window is at maximum visibility
     FadingOut = auto()  # Window is fading out
-    Inactive  = auto()  # Window is at minimum visibility
-    FadingIn  = auto()  # Window is fading in
+    Inactive = auto()  # Window is at minimum visibility
+    FadingIn = auto()  # Window is fading in
+
 
 class WindowFadeManager:
     """Manages the fading of a window based on mouse activity."""
 
-    def __init__(self, 
-                 fade_delay: float = 2.0, 
-                 fade_out_duration: float = 1.0, fade_in_duration: float = 0.25, 
-                 alpha_active: float = 1.0, alpha_inactive: float = 0.0):
+    def __init__(
+            self,
+            fade_delay: float = 2.0,
+            fade_out_duration: float = 1.0,
+            fade_in_duration: float = 0.25,
+            alpha_active: float = 1.0,
+            alpha_inactive: float = 0.0
+    ):
         """
         Initializes a new instance of the WindowFadeManager.
         
@@ -44,9 +53,13 @@ class WindowFadeManager:
         self._alpha = alpha_active
         self.state = FadeState.Active
 
-
-    def update(self, mouse_pos: Tuple[float, float], is_focused: bool = False, 
-               window_pos: Tuple[float, float] = None, window_size: Tuple[float, float] = None) -> float:
+    def update(
+            self,
+            mouse_pos: Tuple[float, float],
+            is_focused: bool = False,
+            window_pos: Tuple[float, float] = None,
+            window_size: Tuple[float, float] = None
+    ) -> float:
         """
         Update the fading state based on the current mouse position and time elapsed since the last update.
         
@@ -65,7 +78,7 @@ class WindowFadeManager:
             float: The current alpha value of the window, ranging from 0.0 to 1.0.
         """
         current_time = time.time()
-        
+
         if is_focused or self._is_mouse_over_window(mouse_pos, window_pos, window_size):
             activity_state = ActivityState.Active
         else:
@@ -82,39 +95,37 @@ class WindowFadeManager:
 
         return self.alpha
 
-
     def _handle_active(self, activity_state: ActivityState, current_time: float) -> None:
         """Handle the Active state of the window based on mouse activity."""
         if activity_state == ActivityState.Idle:
             self._start_fade(FadeState.FadingOut, current_time)
 
-
     def _handle_fading_in(self, current_time: float) -> None:
         """Handle the FadingIn state of the window based on time elapsed."""
-        if self._process_fade(current_time, self.start_alpha, self.alpha_active, self.start_time, self.fade_in_duration):
+        if self._process_fade(
+                current_time, self.start_alpha, self.alpha_active, self.start_time, self.fade_in_duration
+        ):
             self.state = FadeState.Active
-
 
     def _handle_fading_out(self, activity_state: ActivityState, current_time: float) -> None:
         """Handle the FadingOut state of the window based on mouse activity."""
         if activity_state == ActivityState.Active:
             self._start_fade(FadeState.FadingIn, current_time)
-        elif self._process_fade(current_time, self.start_alpha, self.alpha_inactive, self.start_time, self.fade_out_duration):
+        elif self._process_fade(
+                current_time, self.start_alpha, self.alpha_inactive, self.start_time, self.fade_out_duration
+        ):
             self.state = FadeState.Inactive
-
 
     def _handle_inactive(self, activity_state: ActivityState, current_time: float) -> None:
         """Handle the Inactive state of the window based on mouse activity."""
         if activity_state == ActivityState.Active:
             self._start_fade(FadeState.FadingIn, current_time)
 
-
     def _start_fade(self, new_state: FadeState, current_time: float) -> None:
         """Set new state and start a fade transition."""
         self.state = new_state
         self.start_time = current_time
         self.start_alpha = self._alpha
-
 
     def _get_mouse_state(self, current_time: float, mouse_pos: Tuple[float, float]) -> ActivityState:
         """
@@ -126,7 +137,7 @@ class WindowFadeManager:
 
         Returns:
         ActivityState: The current state of the mouse (Active, Inactive, Idle).
-        """       
+        """
         if mouse_pos != self.last_mouse_pos:
             self.last_mouse_pos = mouse_pos
             self.last_time_mouse_moved = current_time
@@ -136,8 +147,9 @@ class WindowFadeManager:
         else:
             return ActivityState.Inactive
 
-
-    def _process_fade(self, current_time: float, start_alpha: float, end_alpha: float, start_time: float, duration: float) -> bool:
+    def _process_fade(
+            self, current_time: float, start_alpha: float, end_alpha: float, start_time: float, duration: float
+    ) -> bool:
         """Process the fading transition over the specified duration.
 
         Parameters:
@@ -156,11 +168,11 @@ class WindowFadeManager:
             return True
         else:
             # Calculate smooth transition based on time elapsed
-            progress = self._ease_in_out_cubic( elapsed_time / duration )             
+            progress = self._ease_in_out_cubic(elapsed_time / duration)
             self._alpha = start_alpha + (end_alpha - start_alpha) * progress
             return False
 
-    @staticmethod    
+    @staticmethod
     def _ease_in_out_cubic(t: float) -> float:
         """
         Ease in/out function using a cubic polynomial formula.
@@ -172,16 +184,16 @@ class WindowFadeManager:
         Returns:
         - float: Calculated position based on ease in/out cubic formula.
         """
-        return 3 * t**2 - 2 * t**3      
+        return 3 * t ** 2 - 2 * t ** 3
 
     @property
     def alpha(self) -> float:
         """Gets the current alpha value, ensuring it remains within valid bounds."""
         return max(0.0, min(1.0, self._alpha))
 
-    def _is_mouse_over_window(self, mouse_pos: Tuple[float, float], 
-                             window_pos: Tuple[float, float], 
-                             window_size: Tuple[float, float]) -> bool:
+    def _is_mouse_over_window(
+            self, mouse_pos: Tuple[float, float], window_pos: Tuple[float, float], window_size: Tuple[float, float]
+    ) -> bool:
         """
         Check if the mouse cursor is over the window area.
 
@@ -193,8 +205,14 @@ class WindowFadeManager:
         Returns:
             bool: True if mouse is over window, False otherwise.
         """
-        if not all((mouse_pos, window_pos, window_size)):
+        if not all(
+                (
+                        mouse_pos,
+                        window_pos,
+                        window_size,
+                )
+        ):
             return False
-            
-        return (window_pos[0] <= mouse_pos[0] <= window_pos[0] + window_size[0] and
-                window_pos[1] <= mouse_pos[1] <= window_pos[1] + window_size[1])
+
+        return (window_pos[0] <= mouse_pos[0] <= window_pos[0] + window_size[0] and window_pos[1] <= mouse_pos[1] <=
+                window_pos[1] + window_size[1])

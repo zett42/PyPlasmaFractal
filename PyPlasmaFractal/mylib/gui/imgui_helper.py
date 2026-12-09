@@ -2,21 +2,23 @@
 This module provides wrapper functions for ImGui controls to update attributes of objects or elements in lists more directly, with less code. 
 """
 
+import re
 from contextlib import contextmanager
 from enum import Enum
 from pathlib import Path
-import re
-import imgui
 from typing import *
 
+import imgui
 import numpy as np
 
-from PyPlasmaFractal.mylib.gui.ansi_style import AnsiStyle
 from PyPlasmaFractal.mylib.gui.trim_string import trim_path_with_ellipsis
 
 IndexType = Union[int, Hashable]
 
-def collapsing_header(title: str, obj: Any, attr: str = None, index: Optional[IndexType] = None, flags: int = 0) -> bool:
+
+def collapsing_header(
+        title: str, obj: Any, attr: str = None, index: Optional[IndexType] = None, flags: int = 0
+) -> bool:
     """
     Create and manage an ImGui collapsing header that manages the "collapsed" state via a boolean attribute of an object or a specific index within a collection. 
     It can use a default value if the attribute or index does not exist.
@@ -31,7 +33,9 @@ def collapsing_header(title: str, obj: Any, attr: str = None, index: Optional[In
     Returns:
         bool: The updated value of the boolean attribute.
     """
-    current_state = [None]
+    current_state = [
+        None,
+    ]
 
     def interaction_func(display_value, _):
         open, _ = imgui.collapsing_header(title, flags=flags | (imgui.TREE_NODE_DEFAULT_OPEN if display_value else 0))
@@ -50,7 +54,15 @@ def collapsing_header(title: str, obj: Any, attr: str = None, index: Optional[In
     return current_state[0]
 
 
-def slider_int(label: str, obj: object, attr: str = None, index: Optional[int] = None, min_value: int = 0, max_value: int = 1, multiple: int = 1) -> bool:
+def slider_int(
+        label: str,
+        obj: object,
+        attr: str = None,
+        index: Optional[int] = None,
+        min_value: int = 0,
+        max_value: int = 1,
+        multiple: int = 1
+) -> bool:
     """
     Creates and manages an ImGui integer slider for modifying a property of an object or a specific index within a collection.
     Optionally rounds the slider value to the nearest multiple of a specified number.
@@ -77,7 +89,16 @@ def slider_int(label: str, obj: object, attr: str = None, index: Optional[int] =
     )
 
 
-def slider_float(label: str, obj: object, attr: str = None, index: Optional[IndexType] = None, min_value: float = 0.0, max_value: float = 1.0, flags: int = 0, format="%.3f") -> bool:
+def slider_float(
+        label: str,
+        obj: object,
+        attr: str = None,
+        index: Optional[IndexType] = None,
+        min_value: float = 0.0,
+        max_value: float = 1.0,
+        flags: int = 0,
+        format="%.3f"
+) -> bool:
     """
     Creates and manages an ImGui float slider for modifying a property of an object or a specific index within a collection.
 
@@ -94,10 +115,9 @@ def slider_float(label: str, obj: object, attr: str = None, index: Optional[Inde
         True if the value has changed, False otherwise.
     """
     return _manage_attribute_interaction(
-        obj, 
-        attr=attr,
-        index=index,
-        interaction_func=lambda display_value, current_value: imgui.slider_float(label, display_value, min_value, max_value, flags=flags, format=format)
+        obj, attr=attr, index=index, interaction_func=lambda display_value, current_value: imgui.slider_float(
+            label, display_value, min_value, max_value, flags=flags, format=format
+        )
     )
 
 
@@ -115,14 +135,14 @@ def checkbox(label: str, obj: object, attr: str = None, index: Optional[IndexTyp
         True if the value has changed, False otherwise.
     """
     return _manage_attribute_interaction(
-        obj, 
-        attr=attr, 
+        obj,
+        attr=attr,
         index=index,
         interaction_func=lambda display_value, current_value: imgui.checkbox(label, display_value)
     )
 
 
-def list_combo(label: str, obj: object, attr: str = None, index: int = None, items: list = [] ) -> bool:
+def list_combo(label: str, obj: object, attr: str = None, index: int = None, items: list = []) -> bool:
     """
     Creates an ImGui combo box for selecting a value from a provided list, modifying an attribute of an object directly or at a specified index within a collection using a centralized attribute management function.
 
@@ -182,13 +202,16 @@ def enum_combo(label: str, obj: object, attr: str = None, index: Optional[IndexT
     Note:
         The enum type is inferred from the current value of the attribute. This function is designed to be used with enum attributes.
     """
+
     def interaction(current_index, current_value):
         options = [e.name for e in type(current_value)]
         return imgui.combo(label, current_index, options)  # Return both change flag and new index
 
     def convert_to_display(current_value):
         if not isinstance(current_value, Enum):
-            raise TypeError(f"Expected an Enum type for attribute '{attr}', got {type(current_value).__name__} instead.")
+            raise TypeError(
+                f"Expected an Enum type for attribute '{attr}', got {type(current_value).__name__} instead."
+            )
         return [e.name for e in type(current_value)].index(current_value.name)
 
     def convert_from_display(index, current_value):
@@ -196,17 +219,19 @@ def enum_combo(label: str, obj: object, attr: str = None, index: Optional[IndexT
         options = [e.name for e in enum_type]
         return enum_type[options[index]]
 
-    return _manage_attribute_interaction( 
-        obj, 
-        attr=attr, 
+    return _manage_attribute_interaction(
+        obj,
+        attr=attr,
         index=index,
         interaction_func=interaction,
-        convert_to_display=convert_to_display, 
+        convert_to_display=convert_to_display,
         convert_from_display=convert_from_display
     )
 
 
-def input_text(label: str, obj: object, attr: str = None, index: Optional[IndexType] = None, buffer_size: int = 256) -> bool:
+def input_text(
+        label: str, obj: object, attr: str = None, index: Optional[IndexType] = None, buffer_size: int = 256
+) -> bool:
     """
     Creates and manages an ImGui text input for modifying a string property of an object or a specific index within a collection.
 
@@ -228,7 +253,14 @@ def input_text(label: str, obj: object, attr: str = None, index: Optional[IndexT
     )
 
 
-def input_int(label: str, obj: object, attr: str = None, index: Optional[IndexType] = None, step: int = 1, step_fast: int = 100) -> bool:
+def input_int(
+        label: str,
+        obj: object,
+        attr: str = None,
+        index: Optional[IndexType] = None,
+        step: int = 1,
+        step_fast: int = 100
+) -> bool:
     """
     Creates and manages an ImGui integer input for modifying an integer property of an object or a specific index within a collection.
 
@@ -251,8 +283,15 @@ def input_int(label: str, obj: object, attr: str = None, index: Optional[IndexTy
     )
 
 
-def slider_vec2(label: str, obj: object, attr: str = None, index: Optional[IndexType] = None, 
-                min_value: float = 0.0, max_value: float = 1.0, format: str = "%.3f") -> bool:
+def slider_vec2(
+        label: str,
+        obj: object,
+        attr: str = None,
+        index: Optional[IndexType] = None,
+        min_value: float = 0.0,
+        max_value: float = 1.0,
+        format: str = "%.3f"
+) -> bool:
     """
     Creates and manages an ImGui Vec2 slider for modifying a Vec2D property.
 
@@ -268,30 +307,31 @@ def slider_vec2(label: str, obj: object, attr: str = None, index: Optional[Index
     Returns:
         bool: True if either component changed, False otherwise.
     """
+
     def interaction(value, _):
-        
         # Create a unique ID for each component by combining the label
         x_changed, new_x = imgui.slider_float(f"{label} X", value[0], min_value, max_value, format=format)
         y_changed, new_y = imgui.slider_float(f"{label} Y", value[1], min_value, max_value, format=format)
-                    
-        return x_changed or y_changed, (new_x, new_y)
+
+        return x_changed or y_changed, (
+            new_x,
+            new_y,
+        )
 
     return _manage_attribute_interaction(
-        obj,
-        attr=attr,
-        index=index,
-        interaction_func=interaction
+        obj, attr=attr, index=index, interaction_func=interaction
     )
 
 
-def _manage_attribute_interaction(obj: Any, 
-                                  interaction_func: Callable[[Any, Any], Tuple[bool, Any]], 
-                                  attr: Optional[str] = None, 
-                                  index: Optional[IndexType] = None,
-                                  convert_to_display: Optional[Callable[[Any], Any]] = None, 
-                                  convert_from_display: Optional[Callable[[int, Any], Any]] = None,
-                                  default_value: Any = None
-                                  ) -> None:
+def _manage_attribute_interaction(
+        obj: Any,
+        interaction_func: Callable[[Any, Any], Tuple[bool, Any]],
+        attr: Optional[str] = None,
+        index: Optional[IndexType] = None,
+        convert_to_display: Optional[Callable[[Any], Any]] = None,
+        convert_from_display: Optional[Callable[[int, Any], Any]] = None,
+        default_value: Any = None
+) -> None:
     """
     Manages the updating of an object's attribute or a specific element based on user interactions.
 
@@ -318,11 +358,11 @@ def _manage_attribute_interaction(obj: Any,
         indexed element within the object. It is particularly useful for interacting with attributes that are 
         collections or the object itself when it is a collection.
     """
-    
+
     # Validate input combinations
     if not attr and index is None:
         raise ValueError("Either 'attr' or 'index' must be provided.")
-    
+
     if attr == '':
         raise ValueError("Attribute name cannot be an empty string.")
 
@@ -337,7 +377,10 @@ def _manage_attribute_interaction(obj: Any,
         elif hasattr(target, '__getitem__'):
             try:
                 current_value = target[index]
-            except (IndexError, KeyError):
+            except (
+                    IndexError,
+                    KeyError,
+            ):
                 current_value = default_value
         else:
             raise TypeError("Indexing is attempted on a non-subscriptable object.")
@@ -352,7 +395,9 @@ def _manage_attribute_interaction(obj: Any,
 
     # If changed, convert back and update the target
     if changed:
-        new_value = convert_from_display(new_display_value, current_value) if convert_from_display else new_display_value
+        new_value = convert_from_display(
+            new_display_value, current_value
+        ) if convert_from_display else new_display_value
         if new_value != current_value:
             if index is not None:
                 target[index] = new_value
@@ -361,7 +406,7 @@ def _manage_attribute_interaction(obj: Any,
                 setattr(obj, attr, new_value)
 
             return True  # Return True to indicate a change
-    
+
     return False  # Return False if no change occurred
 
 
@@ -394,7 +439,7 @@ def resized_items(width: float):
     try:
         yield width  # This value becomes available in the 'as' clause
     finally:
-        imgui.pop_item_width()        
+        imgui.pop_item_width()
 
 
 @contextmanager
@@ -425,7 +470,9 @@ def indented(amount: float = 20.0):
         imgui.unindent(amount)
 
 
-def display_trimmed_path_with_tooltip(path: Union[Path, str], available_width: int = 0, margin: int = 6, ellipsis: str = '...'):
+def display_trimmed_path_with_tooltip(
+        path: Union[Path, str], available_width: int = 0, margin: int = 6, ellipsis: str = '...'
+):
     """
     Display a trimmed path with a tooltip showing the full path.
 
@@ -437,12 +484,12 @@ def display_trimmed_path_with_tooltip(path: Union[Path, str], available_width: i
         None
     """
     available_width = available_width or imgui.get_content_region_available_width()
-    
+
     path = str(path)
     display_path = trim_path_with_ellipsis(path, available_width - margin, imgui_text_width, ellipsis)
 
     # Display the trimmed path and provide a tooltip with the full path
-    imgui.text(display_path)      
+    imgui.text(display_path)
     if imgui.is_item_hovered() and len(display_path) != len(path):
         imgui.set_tooltip(path)
 
@@ -474,40 +521,39 @@ def show_tooltip(text: str):
     if imgui.is_item_hovered():
         _, item_min_y = imgui.get_item_rect_min()
         _, item_height = imgui.get_item_rect_size()
-        
+
         window_pos_x, _ = imgui.get_window_position()
         window_size_x, _ = imgui.get_window_size()
-        
+
         viewport = imgui.get_main_viewport()
         viewport_x, viewport_width = viewport.pos.x, viewport.size.x
-        
+
         padding_x = imgui.get_style().window_padding.x
-        
+
         # Calculate the correct text width
         tooltip_text_width = calculate_markdown_max_width(text) + 2 * padding_x
-        
+
         tooltip_x = window_pos_x + window_size_x
         tooltip_y = item_min_y
-        
+
         if tooltip_x + tooltip_text_width > viewport_x + viewport_width:
             tooltip_x = window_pos_x - tooltip_text_width
             if tooltip_x < viewport_x:
                 tooltip_x = viewport_x
                 tooltip_y += item_height
-        
+
         imgui.set_next_window_position(tooltip_x, tooltip_y)
         imgui.set_next_window_size(tooltip_text_width, 0)
         imgui.begin_tooltip()
-        
+
         render_markdown(text)
-        
+
         imgui.end_tooltip()
-        
-        
+
+
 def render_glow_text(text: str, color: tuple, glow_alpha: float = 0.03, glow_strength: int = 4):
-    
     original_pos = imgui.get_cursor_pos()
-    
+
     max_offset = glow_strength * 2
     alpha_step = glow_alpha / max_offset
 
@@ -517,38 +563,72 @@ def render_glow_text(text: str, color: tuple, glow_alpha: float = 0.03, glow_str
             if dx != 0 or dy != 0:
                 offset = abs(dx) + abs(dy)
                 alpha = max(glow_alpha - offset * alpha_step, 0.0)
-                glow_color_with_alpha = (*color[:3], alpha)
-                imgui.set_cursor_pos((original_pos.x + dx, original_pos.y + dy))
+                glow_color_with_alpha = (
+                    *color[:3],
+                    alpha,
+                )
+                imgui.set_cursor_pos(
+                    (
+                        original_pos.x + dx,
+                        original_pos.y + dy,
+                    )
+                )
                 imgui.text_colored(text, *glow_color_with_alpha)
                 imgui.set_cursor_pos(original_pos)
 
     # Render the main text
     imgui.set_cursor_pos(original_pos)
     imgui.text_colored(text, *color)
-    
+
 
 def render_markdown(text: str):
-       
     for line in text.split('\n'):
         if line.strip() == '':
             imgui.spacing()
         elif line.startswith('# '):
-            render_glow_text(line[2:], color=(1.0, 1.0, 1.0, 1.0))
+            render_glow_text(
+                line[2:], color=(
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0,
+                )
+            )
         elif line.startswith('## '):
-            render_glow_text(line[3:], color=(0.5, 1.0, 1.0, 1.0))
+            render_glow_text(
+                line[3:], color=(
+                    0.5,
+                    1.0,
+                    1.0,
+                    1.0,
+                )
+            )
         elif line.startswith('- '):
             imgui.bullet()
             imgui.text_ansi(line[2:])
         elif line.startswith('**') and line.endswith('**'):
-            render_glow_text(line[2:-2], color=(1.0, 1.0, 1.0, 1.0))
+            render_glow_text(
+                line[2:-2], color=(
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0,
+                )
+            )
         elif line.startswith('*') and line.endswith('*'):
-            render_glow_text(line[1:-1], color=(0.0, 1.0, 0.0, 1.0))
+            render_glow_text(
+                line[1:-1], color=(
+                    0.0,
+                    1.0,
+                    0.0,
+                    1.0,
+                )
+            )
         else:
             imgui.text_ansi(line)
-            
-            
+
+
 def calculate_markdown_max_width(text: str):
-    
     lines = text.split('\n')
     max_width = 0
     bullet_margin = imgui.get_style().indent_spacing
@@ -559,10 +639,11 @@ def calculate_markdown_max_width(text: str):
         else:
             line_width = imgui.calc_text_size(stripped_line).x
         max_width = max(max_width, line_width)
-    return max_width      
-                    
-        
+    return max_width
+
+
 ansi_escape = re.compile(r'\x1B[@-_][0-?]*[ -/]*[@-~]')
+
 
 def strip_ansi_codes(text: str) -> str:
     """
@@ -571,7 +652,15 @@ def strip_ansi_codes(text: str) -> str:
     return ansi_escape.sub('', text)
 
 
-def plot_callable(title: str, func: Callable[[float], float], width: Optional[float] = None, height: float = 50.0, scale_min: float = 0.0, scale_max: float = 1.0, num_points: Optional[int] = None) -> None:
+def plot_callable(
+        title: str,
+        func: Callable[[float], float],
+        width: Optional[float] = None,
+        height: float = 50.0,
+        scale_min: float = 0.0,
+        scale_max: float = 1.0,
+        num_points: Optional[int] = None
+) -> None:
     """
     Plot a curve generated by a callable function.
 
@@ -586,11 +675,16 @@ def plot_callable(title: str, func: Callable[[float], float], width: Optional[fl
     """
     if width is None:
         width = imgui.get_content_region_available_width()
-    
+
     if num_points is None:
         num_points = int(width)
 
     x_data = np.linspace(0, 1, num_points)
     y_data = [func(x) for x in x_data]
     y_data = np.array(y_data, dtype=np.float32)
-    imgui.plot_lines(title, y_data, graph_size=(width, height), scale_min=scale_min, scale_max=scale_max)
+    imgui.plot_lines(
+        title, y_data, graph_size=(
+            width,
+            height,
+        ), scale_min=scale_min, scale_max=scale_max
+    )

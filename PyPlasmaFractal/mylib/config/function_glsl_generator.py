@@ -1,16 +1,20 @@
-from .function_info import FunctionInfo, FunctionParam, ParamType
+from .function_info import (
+    FunctionInfo,
+    FunctionParam,
+    ParamType,
+)
 
 
 class GlslTypeMapper:
     """
     A class used to map custom parameter types to their corresponding GLSL types.
-    """ 
-   
+    """
+
     @staticmethod
     def get_glsl_type(param_type: ParamType) -> str:
         """
         Gets the GLSL type corresponding to the given ParamType.
-        """        
+        """
         match param_type.name:
             case "int":
                 return "int"
@@ -26,7 +30,7 @@ class GlslGenerator:
     """
     A class used to generate GLSL code related to functions.   
     """
-    
+
     @staticmethod
     def get_uniform_name(param_name: str, category: str, prefix: str | None = None) -> str:
         """
@@ -35,7 +39,6 @@ class GlslGenerator:
         """
         base_name = f"{category}_{param_name}"
         return f"u_{prefix}_{base_name}" if prefix else f"u_{base_name}"
-    
 
     @staticmethod
     def get_function_params_uniform_names(function: FunctionInfo, prefix: str | None = None) -> list[str]:
@@ -44,7 +47,6 @@ class GlslGenerator:
         """
         return [GlslGenerator.get_uniform_name(p.name, function.category, prefix) for p in function.params]
 
-    
     @staticmethod
     def generate_param_uniform(param: FunctionParam, function: FunctionInfo, prefix: str | None = None) -> str:
         """
@@ -52,16 +54,14 @@ class GlslGenerator:
         """
         glsl_type = GlslTypeMapper.get_glsl_type(param.param_type)
         return f"uniform {glsl_type} {GlslGenerator.get_uniform_name(param.name, function.category, prefix)};"
-       
-   
+
     @staticmethod
     def generate_function_params_uniforms(function: FunctionInfo, prefix: str | None = None) -> str:
         """
         Generates GLSL uniform declarations from the given function's parameters.
         """
         return "\n".join(GlslGenerator.generate_param_uniform(p, function, prefix) for p in function.params)
-    
-    
+
     @staticmethod
     def generate_function_args(function: FunctionInfo, initial_comma: bool = False, prefix: str | None = None) -> str:
         """

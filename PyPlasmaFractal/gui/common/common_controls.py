@@ -1,17 +1,22 @@
-import imgui
-import math
-from typing import Any, Dict
-from pathlib import Path
-import platform
-import os
 import logging
+import math
+import os
+import platform
+from pathlib import Path
+from typing import (
+    Any,
+    Dict,
+)
 
+import imgui
+
+import PyPlasmaFractal.mylib.gui.imgui_helper as ih
 from PyPlasmaFractal.mylib.config.function_info import FunctionParam
 from PyPlasmaFractal.mylib.config.function_registry import FunctionRegistry
 from PyPlasmaFractal.mylib.gui.ansi_style import AnsiStyle
 from PyPlasmaFractal.mylib.gui.icons import Icons
-import PyPlasmaFractal.mylib.gui.imgui_helper as ih
 from PyPlasmaFractal.plasma_fractal_params import PlasmaFractalParams
+
 
 def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRegistry):
     """
@@ -25,39 +30,109 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
 
     function_combo(f"Noise Algorithm##{unique_id}", noise_params, 'noise_algorithm', noise_registry)
 
-    ih.slider_float("Speed##{unique_id}", noise_params, 'speed', min_value=PlasmaFractalParams.SPEED_MIN, max_value=PlasmaFractalParams.SPEED_MAX)
-    ih.show_tooltip("Adjust the speed of the noise.\n"
-                   "Higher values result in faster movement of the noise pattern.")
-    
-    ih.slider_float("Scale##{unique_id}", noise_params, 'scale', min_value=PlasmaFractalParams.SCALE_MIN, max_value=PlasmaFractalParams.SCALE_MAX, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
+    ih.slider_float(
+        "Speed##{unique_id}",
+        noise_params,
+        'speed',
+        min_value=PlasmaFractalParams.SPEED_MIN,
+        max_value=PlasmaFractalParams.SPEED_MAX
+    )
+    ih.show_tooltip(
+        "Adjust the speed of the noise.\n"
+        "Higher values result in faster movement of the noise pattern."
+    )
+
+    ih.slider_float(
+        "Scale##{unique_id}",
+        noise_params,
+        'scale',
+        min_value=PlasmaFractalParams.SCALE_MIN,
+        max_value=PlasmaFractalParams.SCALE_MAX,
+        flags=imgui.SLIDER_FLAGS_LOGARITHMIC
+    )
     ih.show_tooltip("Adjust the scale of the noise.")
 
-    ih.slider_float("Variance##{unique_id}", noise_params, 'variance', min_value=PlasmaFractalParams.VARIANCE_MIN, max_value=PlasmaFractalParams.VARIANCE_MAX)
-    ih.show_tooltip("Adjust the variance of the noise.\n"
-                   "Higher values result in more variation in the noise pattern.")
-  
-    ih.slider_int("Num. Octaves##{unique_id}", noise_params, 'octaves', min_value=PlasmaFractalParams.NUM_OCTAVES_MIN, max_value=PlasmaFractalParams.NUM_OCTAVES_MAX)
-    ih.show_tooltip("Set the number of noise octaves for fractal generation.\n"
-                     "Higher values increase detail but can be computationally intensive.")
-    
-    ih.slider_float("Gain/Octave##{unique_id}", noise_params, 'gain', min_value=PlasmaFractalParams.OCTAVE_GAIN_MIN, max_value=PlasmaFractalParams.OCTAVE_GAIN_MAX)
-    ih.show_tooltip("Adjust the gain applied to the noise value produced by each octave.\n"
-                     "A typical value is 0.5, which reduces the influence of higher octaves.")
-    
-    ih.slider_float("Pos. Scale/Octave##{unique_id}", noise_params, 'position_scale_factor', min_value=PlasmaFractalParams.OCTAVE_POSITION_SCALE_MIN, max_value=PlasmaFractalParams.OCTAVE_POSITION_SCALE_MAX)
-    ih.show_tooltip("Adjust the position scale applied to each octave.\n"
-                     "A typical value is 2.0, which allows each octave to contribute smaller details.")
-    
-    ih.slider_float("Rotation/Octave##{unique_id}", noise_params, 'rotation_angle_increment', min_value=PlasmaFractalParams.OCTAVE_ROTATION_MIN, max_value=PlasmaFractalParams.OCTAVE_ROTATION_MAX, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
+    ih.slider_float(
+        "Variance##{unique_id}",
+        noise_params,
+        'variance',
+        min_value=PlasmaFractalParams.VARIANCE_MIN,
+        max_value=PlasmaFractalParams.VARIANCE_MAX
+    )
+    ih.show_tooltip(
+        "Adjust the variance of the noise.\n"
+        "Higher values result in more variation in the noise pattern."
+    )
+
+    ih.slider_int(
+        "Num. Octaves##{unique_id}",
+        noise_params,
+        'octaves',
+        min_value=PlasmaFractalParams.NUM_OCTAVES_MIN,
+        max_value=PlasmaFractalParams.NUM_OCTAVES_MAX
+    )
+    ih.show_tooltip(
+        "Set the number of noise octaves for fractal generation.\n"
+        "Higher values increase detail but can be computationally intensive."
+    )
+
+    ih.slider_float(
+        "Gain/Octave##{unique_id}",
+        noise_params,
+        'gain',
+        min_value=PlasmaFractalParams.OCTAVE_GAIN_MIN,
+        max_value=PlasmaFractalParams.OCTAVE_GAIN_MAX
+    )
+    ih.show_tooltip(
+        "Adjust the gain applied to the noise value produced by each octave.\n"
+        "A typical value is 0.5, which reduces the influence of higher octaves."
+    )
+
+    ih.slider_float(
+        "Pos. Scale/Octave##{unique_id}",
+        noise_params,
+        'position_scale_factor',
+        min_value=PlasmaFractalParams.OCTAVE_POSITION_SCALE_MIN,
+        max_value=PlasmaFractalParams.OCTAVE_POSITION_SCALE_MAX
+    )
+    ih.show_tooltip(
+        "Adjust the position scale applied to each octave.\n"
+        "A typical value is 2.0, which allows each octave to contribute smaller details."
+    )
+
+    ih.slider_float(
+        "Rotation/Octave##{unique_id}",
+        noise_params,
+        'rotation_angle_increment',
+        min_value=PlasmaFractalParams.OCTAVE_ROTATION_MIN,
+        max_value=PlasmaFractalParams.OCTAVE_ROTATION_MAX,
+        flags=imgui.SLIDER_FLAGS_LOGARITHMIC
+    )
     ih.show_tooltip("Adjust the rotation angle increment applied to each octave.")
-    
-    ih.slider_float("Time Scale/Octave##{unique_id}", noise_params, 'time_scale_factor', min_value=PlasmaFractalParams.OCTAVE_TIME_SCALE_MIN, max_value=PlasmaFractalParams.OCTAVE_TIME_SCALE_MAX)
-    ih.show_tooltip("Adjust the time scale factor applied to each octave.\n"
-                     "Higher values speed up the temporal changes of each octave.")
-    
-    ih.slider_float("Time Offset/Octave##{unique_id}", noise_params, 'time_offset_increment', min_value=PlasmaFractalParams.OCTAVE_TIME_OFFSET_MIN, max_value=PlasmaFractalParams.OCTAVE_TIME_OFFSET_MAX)
-    ih.show_tooltip("Adjust the time offset increment applied to each octave,\n"
-                     "to increase noise variation.")
+
+    ih.slider_float(
+        "Time Scale/Octave##{unique_id}",
+        noise_params,
+        'time_scale_factor',
+        min_value=PlasmaFractalParams.OCTAVE_TIME_SCALE_MIN,
+        max_value=PlasmaFractalParams.OCTAVE_TIME_SCALE_MAX
+    )
+    ih.show_tooltip(
+        "Adjust the time scale factor applied to each octave.\n"
+        "Higher values speed up the temporal changes of each octave."
+    )
+
+    ih.slider_float(
+        "Time Offset/Octave##{unique_id}",
+        noise_params,
+        'time_offset_increment',
+        min_value=PlasmaFractalParams.OCTAVE_TIME_OFFSET_MIN,
+        max_value=PlasmaFractalParams.OCTAVE_TIME_OFFSET_MAX
+    )
+    ih.show_tooltip(
+        "Adjust the time offset increment applied to each octave,\n"
+        "to increase noise variation."
+    )
 
 
 def function_combo(combo_label: str, params: Any, params_attr: str, registry: FunctionRegistry):
@@ -92,7 +167,7 @@ def function_combo(combo_label: str, params: Any, params_attr: str, registry: Fu
 
     if changed:
         setattr(params, params_attr, sorted_keys[selected_index])
-        
+
     # Show a tooltip with details of all available functions in sorted order
     tooltip_text = f"# {registry.description}\n"
     for key in sorted_keys:
@@ -101,15 +176,17 @@ def function_combo(combo_label: str, params: Any, params_attr: str, registry: Fu
         tooltip_text += f"\n- {color}{func_info.display_name}{AnsiStyle.RESET} - {func_info.description}"
 
     ih.show_tooltip(tooltip_text)
-    
 
-def function_settings(ui_state: object, 
-                      header: str, 
-                      header_attr: str, 
-                      registry: FunctionRegistry,
-                      function_attr: str,
-                      params_attr: str,
-                      params: PlasmaFractalParams):
+
+def function_settings(
+        ui_state: object,
+        header: str,
+        header_attr: str,
+        registry: FunctionRegistry,
+        function_attr: str,
+        params_attr: str,
+        params: PlasmaFractalParams
+):
     """
     Display the setting controls for a specific function.
     
@@ -122,7 +199,7 @@ def function_settings(ui_state: object,
         params_attr: The attribute name for the function parameters dictionary.
         params: The PlasmaFractalParams object to update.    
     """
-    
+
     if ih.collapsing_header(header, ui_state, attr=header_attr):
 
         if header == "Colorization Settings":
@@ -130,79 +207,75 @@ def function_settings(ui_state: object,
                 params.randomize_color()
 
         # Dropdown for the available functions 
-        function_combo(f"Function##{function_attr}", params, function_attr, registry)        
-                    
+        function_combo(f"Function##{function_attr}", params, function_attr, registry)
+
         selected_function = getattr(params, function_attr)
         function_info = registry.get_function_info(selected_function)
         function_params_dict = getattr(params, params_attr)
         function_params = function_params_dict[selected_function]
-        
+
         # Create unique attribute names for each group's header state
         group_state_prefix = f"{header_attr}_group_"
-        
+
         # Display parameters by groups
         for i, group in enumerate(function_info.param_groups):
-            
+
             # If group name is empty, display parameters directly under the main header
             if not group.display_name:
                 for param_info in group.params:
                     param_control(param_info, function_params, header)
                 continue
-            
+
             group_state_attr = f"{group_state_prefix}{i}"
             if not hasattr(ui_state, group_state_attr):
                 setattr(ui_state, group_state_attr, True)  # Initialize group state if not exists
-            
+
             with ih.indented(20):
-                if ih.collapsing_header(group.display_name, ui_state, attr=group_state_attr, flags=imgui.TREE_NODE_DEFAULT_OPEN):
+                if ih.collapsing_header(
+                        group.display_name, ui_state, attr=group_state_attr, flags=imgui.TREE_NODE_DEFAULT_OPEN
+                ):
                     for param_info in group.params:
                         param_control(param_info, function_params, header)
 
 
 def param_control(param_info: FunctionParam, function_params: Dict, header: str):
     """Display the appropriate control for a parameter based on its type."""
-    
+
     param_name = param_info.name
-    
+
     match param_info.param_type.name:
         case 'int':
             changed, new_value = imgui.slider_int(
-                f"{param_info.display_name}##{header}", 
-                function_params[param_name], 
-                param_info.min, 
-                param_info.max
+                f"{param_info.display_name}##{header}", function_params[param_name], param_info.min, param_info.max
             )
             if changed:
                 function_params[param_name] = new_value
-        
+
         case 'float':
             changed, new_value = imgui.slider_float(
-                f"{param_info.display_name}##{header}", 
-                function_params[param_name], 
-                param_info.min, 
+                f"{param_info.display_name}##{header}",
+                function_params[param_name],
+                param_info.min,
                 param_info.max,
                 flags=imgui.SLIDER_FLAGS_LOGARITHMIC if getattr(param_info, 'logarithmic', False) else 0
             )
             if changed:
                 function_params[param_name] = new_value
-        
+
         case 'angle':
             # Convert stored radians to degrees for display
             current_degrees = math.degrees(function_params[param_name])
             min_degrees = math.degrees(getattr(param_info, 'min', 0))
             max_degrees = math.degrees(getattr(param_info, 'max', 360))
-            
+
             changed, new_degrees = imgui.slider_float(
-                f"{param_info.display_name}##{header}", 
-                current_degrees,
-                min_degrees,
-                max_degrees
-            )           
-           
+                f"{param_info.display_name}##{header}", current_degrees, min_degrees, max_degrees
+            )
+
             if changed:
                 # Store value back in radians
                 function_params[param_name] = math.radians(new_degrees)
-        
+
         case 'color':
             changed, new_value = imgui.color_edit4(
                 f"{param_info.display_name}##{header}",
@@ -211,10 +284,10 @@ def param_control(param_info: FunctionParam, function_params: Dict, header: str)
             )
             if changed:
                 function_params[param_name] = list(new_value)
-        
+
         case _:
             raise ValueError(f"Unsupported parameter type: {param_info.param_type}")
-    
+
     if (description := getattr(param_info, 'description', None)):
         ih.show_tooltip(description)
 

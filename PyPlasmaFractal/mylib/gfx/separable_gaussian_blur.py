@@ -1,6 +1,8 @@
 import moderngl
 import numpy as np
+
 from PyPlasmaFractal.mylib.gfx.texture_render_manager import PingpongTextureRenderManager
+
 
 class SeparableGaussianBlur:
     """
@@ -12,8 +14,10 @@ class SeparableGaussianBlur:
         texture_manager (PingpongTextureRenderManager): The texture manager for pingpong rendering.
         max_radius (int): The maximum blur radius.
     """
-    
-    def __init__(self, ctx: moderngl.Context, texture_manager: PingpongTextureRenderManager, max_radius: int = 16) -> None:
+
+    def __init__(
+            self, ctx: moderngl.Context, texture_manager: PingpongTextureRenderManager, max_radius: int = 16
+    ) -> None:
         """
         Initializes a SeparableGaussianBlur object.
 
@@ -25,14 +29,13 @@ class SeparableGaussianBlur:
         self.ctx = ctx
         self.texture_manager = texture_manager
         self.max_radius = max_radius
-        
+
         self.shader = self._create_shader()
         self.vbo = self._create_fullscreen_quad()
         self.vao = ctx.simple_vertex_array(self.shader, self.vbo, 'in_vert', 'in_tex')
-        
+
         self.precomputed_weights = {}
         self.weights_texture = self._create_weights_texture()
-
 
     def _create_shader(self) -> moderngl.Program:
         """
@@ -93,7 +96,6 @@ class SeparableGaussianBlur:
 
         return self.ctx.program(vertex_shader=vertex_shader_src, fragment_shader=fragment_shader_src)
 
-
     def _create_fullscreen_quad(self) -> moderngl.Buffer:
         """
         Creates a fullscreen quad for rendering.
@@ -101,17 +103,36 @@ class SeparableGaussianBlur:
         Returns:
             moderngl.Buffer: A buffer object containing the vertices of the fullscreen quad.
         """
-        vertices = np.array([
-            -1.0, -1.0, 0.0, 1.0,
-             1.0, -1.0, 1.0, 1.0,
-            -1.0,  1.0, 0.0, 0.0,
-             1.0, -1.0, 1.0, 1.0,
-             1.0,  1.0, 1.0, 0.0,
-            -1.0,  1.0, 0.0, 0.0
-        ], dtype='f4')
+        vertices = np.array(
+            [
+                -1.0,
+                -1.0,
+                0.0,
+                1.0,
+                1.0,
+                -1.0,
+                1.0,
+                1.0,
+                -1.0,
+                1.0,
+                0.0,
+                0.0,
+                1.0,
+                -1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                0.0,
+                -1.0,
+                1.0,
+                0.0,
+                0.0,
+            ], dtype='f4'
+        )
 
         return self.ctx.buffer(vertices.tobytes())
-
 
     def _create_weights_texture(self) -> moderngl.Texture:
         """
@@ -124,16 +145,23 @@ class SeparableGaussianBlur:
         for radius in range(self.max_radius + 1):
             weights = self._precompute_gaussian_weights(radius)
             all_weights.append(weights)
-            
-        all_weights = np.array(all_weights, dtype='f4')
-        
-        texture = self.ctx.texture((2 * self.max_radius + 1, self.max_radius + 1), 1, all_weights.tobytes(), dtype='f4')
-        
-        # Set NEAREST filter for more exact texture lookups
-        texture.filter = (moderngl.NEAREST, moderngl.NEAREST)
-               
-        return texture
 
+        all_weights = np.array(all_weights, dtype='f4')
+
+        texture = self.ctx.texture(
+            (
+                2 * self.max_radius + 1,
+                self.max_radius + 1,
+            ), 1, all_weights.tobytes(), dtype='f4'
+        )
+
+        # Set NEAREST filter for more exact texture lookups
+        texture.filter = (
+            moderngl.NEAREST,
+            moderngl.NEAREST,
+        )
+
+        return texture
 
     def _precompute_gaussian_weights(self, radius: float) -> np.ndarray:
         """
@@ -156,7 +184,10 @@ class SeparableGaussianBlur:
 
         sigma = radius / 3.0
         size = 2 * int(radius) + 1
-        weights = np.array([np.exp(-0.5 * (i / sigma)**2) / (sigma * np.sqrt(2 * np.pi)) for i in range(-int(radius), int(radius) + 1)])
+        weights = np.array(
+            [np.exp(-0.5 * (i / sigma) ** 2) / (sigma * np.sqrt(2 * np.pi)) for i in
+             range(-int(radius), int(radius) + 1)]
+        )
         weights /= weights.sum()  # Normalize weights
 
         # Pad weights to the fixed size
@@ -168,7 +199,6 @@ class SeparableGaussianBlur:
         self.precomputed_weights[radius] = padded_weights
 
         return padded_weights
-
 
     def apply_blur(self, radius: float, radius_power=1.0) -> None:
         """
@@ -189,7 +219,7 @@ class SeparableGaussianBlur:
         """
         if radius > self.max_radius:
             raise ValueError(f"Blur radius {radius} exceeds maximum radius MAX_RADIUS")
-        
+
         # Set the shader uniforms that are constant for the entire blur operation
         self.shader['radius'].value = radius
         self.shader['radiusPower'].value = radius_power
@@ -197,18 +227,25 @@ class SeparableGaussianBlur:
         # Bind the weights texture to the shader
         self.weights_texture.use(location=1)
 
-        directions = [(1.0 / self.texture_manager.width, 0.0),   # Horizontal offsets
-                      (0.0, 1.0 / self.texture_manager.height)]  # Vertical offsets
+        directions = [
+            (
+                1.0 / self.texture_manager.width,
+                0.0,
+            ),  # Horizontal offsets
+            (
+                0.0,
+                1.0 / self.texture_manager.height,
+            ),
+        ]  # Vertical offsets
 
         # Apply the blur in both directions
         for current_direction in directions:
-            
             # Bind the source texture to the shader
             self.texture_manager.previous_texture.use(location=0)
-            
+
             # Set the shader uniforms for the current direction
             self.shader['offset'].value = current_direction
-            
+
             # Render to the texture and swap the textures to apply the blur in both directions
             self.texture_manager.render_to_texture(self.vao)
             self.texture_manager.swap_textures()

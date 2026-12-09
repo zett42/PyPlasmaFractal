@@ -1,7 +1,11 @@
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import (
+    List,
+    Optional,
+)
 
 from PyPlasmaFractal.mylib.config.storage import Storage
+
 
 class StorageSourceManager:
     """
@@ -23,7 +27,6 @@ class StorageSourceManager:
         """
         name: str
         storage: Storage
-        
 
     def __init__(self, app_storage: Storage, user_storage: Storage) -> None:
         """
@@ -35,7 +38,6 @@ class StorageSourceManager:
         """
         self.app_storage = app_storage
         self.user_storage = user_storage
-        
 
     def list(self, storages: Optional[List[Storage]] = None) -> List['StorageSourceManager.Item']:
         """
@@ -48,10 +50,13 @@ class StorageSourceManager:
         Returns:
             List[StorageSourceManager.Item]: A list of items from the specified storages.
         """
-        storages = storages or [self.app_storage, self.user_storage]
+        storages = storages or [
+            self.app_storage,
+            self.user_storage,
+        ]
 
         items = []
         for storage in storages:
             items.extend(self.Item(name=name, storage=storage) for name in storage.list())
-        
+
         return items

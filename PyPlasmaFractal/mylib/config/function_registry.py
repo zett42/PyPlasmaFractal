@@ -1,21 +1,37 @@
-from typing import List, Hashable, Dict, Any
 import fnmatch
-from PyPlasmaFractal.mylib.config.function_info import AngleParamType, FunctionInfo, ParamType, ColorParamType, FloatParamType, IntParamType
+from typing import (
+    Any,
+    Dict,
+    Hashable,
+    List,
+)
+
+from PyPlasmaFractal.mylib.config.function_info import (
+    AngleParamType,
+    ColorParamType,
+    FloatParamType,
+    FunctionInfo,
+    IntParamType,
+    ParamType,
+)
 from PyPlasmaFractal.mylib.config.storage import Storage
+
 
 class FunctionRegistry:
     """
     A class for storing and managing function information.
     """
-    
+
     DEFAULT_PARAM_TYPES = [
         IntParamType(),
         FloatParamType(),
         ColorParamType(),
-        AngleParamType()
+        AngleParamType(),
     ]
-    
-    def __init__(self, storage: Storage, name_filter: str = "*", param_types: List[ParamType] = None, category: str = None):
+
+    def __init__(
+            self, storage: Storage, name_filter: str = "*", param_types: List[ParamType] = None, category: str = None
+    ):
         """
         Initialize the FunctionRegistry instance.
 
@@ -30,21 +46,20 @@ class FunctionRegistry:
         self.description = None
         self.functions = {}
         self.category = category
-        
+
         # Combine default and custom param types
         all_param_types = list(self.DEFAULT_PARAM_TYPES)
         if param_types:
             all_param_types.extend(param_types)
-        
+
         # Build type name to instance mapping
         self.param_types = {}
         for param_type in all_param_types:
             if param_type.name in self.param_types:
                 raise ValueError(f"Duplicate parameter type name: {param_type.name}")
             self.param_types[param_type.name] = param_type
-        
-        self.load(name_filter, merge=True)
 
+        self.load(name_filter, merge=True)
 
     def load(self, name_filter: str = None, merge: bool = False):
         """
@@ -53,24 +68,22 @@ class FunctionRegistry:
         Args:
             name_filter (str, optional): Pattern to match data names to load. Defaults to instance's name_filter.
             merge (bool, optional): Whether to merge with existing functions. Defaults to False.
-        """         
+        """
         if not merge:
             self.clear()
-            
+
         matched_data_names = fnmatch.filter(self.storage.list(), name_filter or self.name_filter)
-        
+
         for name in matched_data_names:
             data = self.storage.load(name)
             self.description = data.get("description", "Missing description!")
             self._merge_functions(data["functions"])
-
 
     def clear(self):
         """
         Clear the existing functions.
         """
         self.functions = {}
-
 
     def _merge_functions(self, new_functions: Dict[str, Dict]):
         """
@@ -83,16 +96,15 @@ class FunctionRegistry:
             KeyError: If a function key already exists in the registry.
         """
         for key, info in new_functions.items():
-            
+
             if key in self.functions:
                 raise KeyError(f"Function key '{key}' already exists in the registry.")
-            
+
             try:
                 self.functions[key] = FunctionInfo(info, self.param_types, self.category)
             except Exception as e:
                 raise RuntimeError(f"Error processing function key '{key}': {str(e)}") from e
 
-            
     def get_function_keys(self) -> List[str]:
         """
         Retrieve a list of all function names in the registry.
@@ -101,7 +113,6 @@ class FunctionRegistry:
             List[str]: List of all function keys.
         """
         return list(self.functions.keys())
-
 
     def has_function(self, key: Hashable) -> bool:
         """
@@ -115,7 +126,6 @@ class FunctionRegistry:
         """
         return key in self.functions
 
-
     def get_function_info(self, key: Hashable) -> FunctionInfo:
         """
         Retrieve the function info for a given function name.
@@ -128,13 +138,9 @@ class FunctionRegistry:
         """
         return self.functions[key]
 
-
     def get_all_param_defaults(self) -> Dict[str, Dict[str, Any]]:
         """
         Retrieve default parameters for all functions in the registry.
         Returns: Dictionary mapping function names to parameter dictionaries.
         """
-        return {
-            key: {param.name: param.default for param in info.params}
-            for key, info in self.functions.items()
-        }
+        return {key: {param.name: param.default for param in info.params} for key, info in self.functions.items()}

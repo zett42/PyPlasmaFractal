@@ -1,8 +1,21 @@
 import os
-from pathlib import Path, PurePath
-from typing import Callable, Union
+from pathlib import (
+    Path,
+    PurePath,
+)
+from typing import (
+    Callable,
+    Union,
+)
 
-def trim_text_with_ellipsis(text: str, max_width: int, calc_text_width: Callable[[str], int], ellipsis: str = '...', trim_start: bool = False) -> str:
+
+def trim_text_with_ellipsis(
+        text: str,
+        max_width: int,
+        calc_text_width: Callable[[str], int],
+        ellipsis: str = '...',
+        trim_start: bool = False
+) -> str:
     """
     Trims the given text to fit within the specified maximum width, adding an ellipsis if necessary.
 
@@ -63,7 +76,9 @@ def trim_text_with_ellipsis(text: str, max_width: int, calc_text_width: Callable
     return best_fit
 
 
-def trim_path_with_ellipsis(path: Union[Path, str], max_width: int, calc_text_width: Callable[[str], int], ellipsis: str = '...') -> str:
+def trim_path_with_ellipsis(
+        path: Union[Path, str], max_width: int, calc_text_width: Callable[[str], int], ellipsis: str = '...'
+) -> str:
     """
     Trims a given path to fit within a maximum width, replacing parts by an ellipsis if necessary.
 
@@ -78,7 +93,7 @@ def trim_path_with_ellipsis(path: Union[Path, str], max_width: int, calc_text_wi
 
     """
     path = str(path)
-    
+
     # Check if the original path is within the allowed width, if so return it directly
     if calc_text_width(path) <= max_width:
         return path
@@ -92,7 +107,7 @@ def trim_path_with_ellipsis(path: Union[Path, str], max_width: int, calc_text_wi
     # Calculate the display width of the ellipsis and the path separator
     ellipsis_width = calc_text_width(ellipsis)
     separator_width = calc_text_width(os.sep)
-    
+
     # Calculate the display width of the path anchor (e.g., drive letter or root directory)
     anchor = path_obj.anchor
     anchor_width = calc_text_width(anchor)
@@ -121,7 +136,7 @@ def trim_path_with_ellipsis(path: Union[Path, str], max_width: int, calc_text_wi
             break
 
         trimmed_path_obj = PurePath(part) / trimmed_path_obj
-        current_width += separator_width + part_width 
+        current_width += separator_width + part_width
 
     # Return the final trimmed path
     return str(PurePath(anchor) / ellipsis / trimmed_path_obj)

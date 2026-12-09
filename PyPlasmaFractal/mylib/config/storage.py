@@ -1,7 +1,11 @@
-from abc import ABC, abstractmethod
+from abc import (
+    ABC,
+    abstractmethod,
+)
 from typing import *
 
 DataType = TypeVar('DataType')
+
 
 class Storage(ABC, Generic[DataType]):
     """
@@ -11,6 +15,7 @@ class Storage(ABC, Generic[DataType]):
     data of a generic type. Implementations of this interface can handle various 
     types of data storage, such as files, databases, or cloud storage.
     """
+
     @abstractmethod
     def save(self, data: DataType, name: str) -> None:
         """
@@ -41,7 +46,7 @@ class Storage(ABC, Generic[DataType]):
             StorageItemLoadError: If there is an error loading the data.
         """
         pass
-    
+
     @abstractmethod
     def delete(self, name: str) -> None:
         """
@@ -68,7 +73,7 @@ class Storage(ABC, Generic[DataType]):
             StorageItemListingError: If there is an error listing the data.
         """
         pass
-    
+
     @abstractmethod
     def exists(self, name: str) -> bool:
         """
@@ -81,7 +86,7 @@ class Storage(ABC, Generic[DataType]):
             bool: True if the data exists, False otherwise.
         """
         pass
-    
+
     @abstractmethod
     def get_full_path(self, name: str) -> str:
         """
@@ -94,40 +99,53 @@ class Storage(ABC, Generic[DataType]):
             str: The full path of the data.
         """
         pass
-    
+
 
 class StorageError(Exception):
     """Base class for all storage-related exceptions."""
+
     def __init__(self, name: str, message: str) -> None:
         super().__init__(f"{message}: {name}")
         self.name = name
 
+
 class StorageCreateDirectoryError(StorageError):
     """Exception raised when a directory could not be created."""
+
     def __init__(self, directory: str, message: str) -> None:
         super().__init__(directory, message)
-        
+
+
 class StorageItemNotFoundError(StorageError):
     """Exception raised when an item is not found."""
+
     def __init__(self, name: str, message: str) -> None:
         super().__init__(name, message)
+
 
 class StorageItemDeletionError(StorageError):
     """Exception raised when there is an error deleting an item."""
+
     def __init__(self, name: str, message: str) -> None:
         super().__init__(name, message)
+
 
 class StorageItemSaveError(StorageError):
     """Exception raised when saving a file fails."""
+
     def __init__(self, name: str, message: str) -> None:
         super().__init__(name, message)
+
 
 class StorageItemLoadError(StorageError):
     """Exception raised when there is an error loading a file."""
+
     def __init__(self, name: str, message: str) -> None:
         super().__init__(name, message)
 
+
 class StorageItemListingError(StorageError):
     """Exception raised when listing files fails."""
+
     def __init__(self, directory: str, message: str) -> None:
         super().__init__(directory, message)

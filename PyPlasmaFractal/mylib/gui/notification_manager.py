@@ -1,8 +1,14 @@
-import logging
-from typing import TypeVar, Dict, Generic, Optional, Any
+from typing import (
+    Any,
+    Dict,
+    Generic,
+    Optional,
+    TypeVar,
+)
 
 # Define a type variable for the notification key
 Key = TypeVar('Key')
+
 
 class NotificationManager(Generic[Key]):
     """
@@ -17,7 +23,6 @@ class NotificationManager(Generic[Key]):
         # Initialize the dictionary to store notification data
         self.notifications: Dict[Key, Any] = {}
 
-
     def push_notification(self, notification: Key, data: Optional[Any] = None) -> None:
         """
         Add or update a notification with associated data.
@@ -28,7 +33,6 @@ class NotificationManager(Generic[Key]):
         """
         # To ensure pull_notification returns a value, we store a boolean True if no data is provided
         self.notifications[notification] = data if data is not None else True
-        
 
     def pull_notification(self, notification: Key) -> Optional[Any]:
         """
@@ -39,9 +43,8 @@ class NotificationManager(Generic[Key]):
 
         Returns:
             Optional[Any]: The data associated with the notification, or None if the notification does not exist.
-        """          
+        """
         return self.notifications.pop(notification, None)
-
 
     def peek_notification(self, notification: Key) -> Optional[Any]:
         """

@@ -23,6 +23,7 @@ import os
 import sys
 import time
 from pathlib import Path
+
 import imgui
 import moderngl
 from imgui.integrations.glfw import GlfwRenderer
@@ -53,7 +54,10 @@ from PyPlasmaFractal.mylib.gui.window_config_manager import WindowConfigManager
 from PyPlasmaFractal.mylib.python_utils.format_exception import format_exception_ansi_colors
 from PyPlasmaFractal.mylib.named_tuples import Size2
 from PyPlasmaFractal.mylib.recording.video_recorder import VideoRecorder
-from PyPlasmaFractal.mylib.noise.fractal_noise_params import FractalNoiseParamsType, NoiseAlgorithmType
+from PyPlasmaFractal.mylib.noise.fractal_noise_params import (
+    FractalNoiseParamsType,
+    NoiseAlgorithmType,
+)
 
 # Local modules - application
 from PyPlasmaFractal.gui.plasma_fractal_gui import PlasmaFractalGUI
@@ -67,7 +71,8 @@ glfw = None  # Global variable to store the GLFW module reference, which is impo
 
 CONFIG_FILE_NAME = 'fractal_config.json'
 
-#---------------------------------------------------------------------------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
 
 class PyPlasmaFractalApp:
 
@@ -92,7 +97,7 @@ class PyPlasmaFractalApp:
 
         # Setup paths
         self.path_manager = ConfigPathManager(self.app_name, self.app_author, app_specific_path=resource_path(''))
-        
+
         # Setup video recording
         self.user_videos_directory = self.path_manager.user_specific_path / 'videos'
         self.user_videos_directory.mkdir(parents=True, exist_ok=True)
@@ -102,53 +107,54 @@ class PyPlasmaFractalApp:
         self.timer = AnimationTimer()
         self.noise_timer = AnimationTimer(parent=self.timer)
         self.warp_timer = AnimationTimer(parent=self.timer)
-        self.fps_calculator = FpsCalculator() 
+        self.fps_calculator = FpsCalculator()
         self.desired_fps = 60.0
 
-        self.register_selectable_shader_functions()   
+        self.register_selectable_shader_functions()
 
         # Setup GUI
-        self.gui = PlasmaFractalGUI(self.path_manager, self.shader_function_registries, self.user_videos_directory, self.desired_fps) 
-        
+        self.gui = PlasmaFractalGUI(
+            self.path_manager, self.shader_function_registries, self.user_videos_directory, self.desired_fps
+        )
+
         # Initialized in run()
         self.params = None
-        
-        
+
     def setup_logging(self):
 
         logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
-    
+
         # Ignore debug messages from this module
         logger = logging.getLogger('.mylib.shader_template_system')
-        logger.setLevel(logging.INFO)        
-        
+        logger.setLevel(logging.INFO)
 
     def run(self):
         """
         Main entry point of the application which orchestrates the initialization,
         main loop execution, and finalization.
         """
-        logging.debug('App started.')   
+        logging.debug('App started.')
 
         self.load_config()
 
         self.initialize_glfw()
-        
+
         self.setup_render_context(self.window)
-        
+
         self.setup_imgui(self.window)
-        
+
         self.main_loop()
 
-        self.finalize()       
-
+        self.finalize()
 
     def load_config(self):
         """
         Loads or initializes the application's render configuration.
-        """  
-        
-        logging.info(f'Loading configuration from {CONFIG_FILE_NAME} in directory "{self.path_manager.user_specific_path}"')
+        """
+
+        logging.info(
+            f'Loading configuration from {CONFIG_FILE_NAME} in directory "{self.path_manager.user_specific_path}"'
+        )
 
         self.params = PlasmaFractalParams(self.shader_function_registries)
 
@@ -162,19 +168,21 @@ class PyPlasmaFractalApp:
         except Exception as e:
             # Handle unexpected exceptions
             logging.error(f"Failed to load configuration: {e}. Using default values.")
-            self.gui.notifications.push_notification(GuiNotification.LOAD_CONFIG_ERROR, f"Failed to load configuration: {e}")
-        
+            self.gui.notifications.push_notification(
+                GuiNotification.LOAD_CONFIG_ERROR, f"Failed to load configuration: {e}"
+            )
+
         logging.debug(f"PlasmaFractalParams:\n{self.params.to_dict()}")
 
-
     def save_config(self):
-        
-        logging.info(f'Saving configuration to "{CONFIG_FILE_NAME}" in directory "{self.path_manager.user_specific_path}"')
-        
+
+        logging.info(
+            f'Saving configuration to "{CONFIG_FILE_NAME}" in directory "{self.path_manager.user_specific_path}"'
+        )
+
         # TODO: exception handling
         storage = JsonFileStorage(self.path_manager.user_specific_path)
         storage.save(self.params.to_dict(), CONFIG_FILE_NAME)
-
 
     def initialize_glfw(self):
         """
@@ -190,7 +198,7 @@ class PyPlasmaFractalApp:
 
         if not glfw.init():
             raise Exception("Failed to initialize GLFW")
-        
+
         self.window_config_manager = WindowConfigManager(self.app_name, self.app_author)
 
         width, height, pos_x, pos_y = self.window_config_manager.get_config()
@@ -210,12 +218,16 @@ class PyPlasmaFractalApp:
         glfw.set_window_pos(self.window, pos_x, pos_y)
 
         # Store initial window dimensions and position for toggling fullscreen
-        self.windowed_size_pos = (width, height, pos_x, pos_y)
+        self.windowed_size_pos = (
+            width,
+            height,
+            pos_x,
+            pos_y,
+        )
 
         # Set up callbacks
         glfw.set_framebuffer_size_callback(self.window, self.framebuffer_size_callback)
         glfw.set_mouse_button_callback(self.window, self.mouse_button_callback)
-
 
     def framebuffer_size_callback(self, window, width, height):
         """
@@ -224,7 +236,6 @@ class PyPlasmaFractalApp:
         self.resize_requested = True
         self.requested_framebuffer_size = Size2(width, height)
         self.last_resize_time = time.time()
-
 
     def mouse_button_callback(self, window, button, action, mods):
         """
@@ -240,12 +251,11 @@ class PyPlasmaFractalApp:
 
                 self.last_click_time = current_time
 
-
     def toggle_fullscreen(self):
         """
         Toggles the window between fullscreen and windowed mode based on current state.
         """
-        window = self.window 
+        window = self.window
         current_monitor = glfw.get_window_monitor(window)
         if current_monitor:
             # Currently fullscreen, switch to windowed mode
@@ -259,7 +269,6 @@ class PyPlasmaFractalApp:
 
         self.is_fullscreen = not current_monitor
 
-
     def setup_render_context(self, window):
         """
         Creates and configures the ModernGL context and associated feedback texture manager.
@@ -268,8 +277,9 @@ class PyPlasmaFractalApp:
 
         width, height = glfw.get_framebuffer_size(window)
 
-        self.feedback_manager = PingpongTextureRenderManager(self.ctx, width=width, height=height, dtype='f4', filter_x=moderngl.LINEAR, filter_y=moderngl.LINEAR) # repeat_x=True, repeat_y=True)
-
+        self.feedback_manager = PingpongTextureRenderManager(
+            self.ctx, width=width, height=height, dtype='f4', filter_x=moderngl.LINEAR, filter_y=moderngl.LINEAR
+        )  # repeat_x=True, repeat_y=True)
 
     def setup_imgui(self, window):
         """
@@ -294,48 +304,51 @@ class PyPlasmaFractalApp:
         # Update the font texture to apply changes
         self.im_gui_renderer.refresh_font_texture()
 
-
     def register_selectable_shader_functions(self):
         """
         Registers user-selectable shader functions.
         """
         shaders_path = resource_path('shaders')
         descriptor_filter = '*.descr.json'
-        
+
         function_dirs = {
             ShaderFunctionType.NOISE: 'noise_functions',
             ShaderFunctionType.BLEND: 'blend_functions',
-            ShaderFunctionType.WARP : 'warp_functions',
-            ShaderFunctionType.COLOR : 'color_functions',
+            ShaderFunctionType.WARP: 'warp_functions',
+            ShaderFunctionType.COLOR: 'color_functions',
         }
-        
-        custom_param_types = [ NoiseAlgorithmType(), FractalNoiseParamsType() ]
-        
+
+        custom_param_types = [
+            NoiseAlgorithmType(),
+            FractalNoiseParamsType(),
+        ]
+
         self.shader_function_registries = {}
-        
+
         for func_type, dir_name in function_dirs.items():
             try:
                 storage = JsonFileStorage(shaders_path / dir_name)
-                self.shader_function_registries[func_type] = FunctionRegistry(storage, descriptor_filter, custom_param_types, category=func_type.value)
+                self.shader_function_registries[func_type] = FunctionRegistry(
+                    storage, descriptor_filter, custom_param_types, category=func_type.value
+                )
             except Exception as e:
                 raise RuntimeError(f"Failed to register shader functions for type {func_type}: {str(e)}") from e
-            
-        
+
     def main_loop(self):
         """
         Main rendering loop that continuously updates and displays the fractal visuals.
         """
         main_renderer = PlasmaFractalRenderer(self.ctx, self.shader_function_registries)
-        
+
         texture_to_screen = FullscreenTextureRenderer(self.ctx)
-        
+
         # The separable Gaussian blur uses the feedback manager's textures to blur the previous frame's texture. To efficiently use resources,
         # the current frame's texture is used as intermediate storage (before the noise visuals are rendered).
         gaussian_blur = SeparableGaussianBlur(self.ctx, self.feedback_manager)
-        
-        fps_limiter = FrameRateLimiter(self.desired_fps)     
-        
-        self.first_frame = True                
+
+        fps_limiter = FrameRateLimiter(self.desired_fps)
+
+        self.first_frame = True
 
         while not glfw.window_should_close(self.window):
 
@@ -362,12 +375,11 @@ class PyPlasmaFractalApp:
 
             if not self.recorder.is_recording:
                 fps_limiter.end_frame()
-                
+
             self.fps_calculator.update()
-            
+
             self.first_frame = False
-    
-    
+
     def render_frame(self, main_renderer: PlasmaFractalRenderer, gaussian_blur: SeparableGaussianBlur):
         """
         Render a single frame of the fractal visuals.
@@ -376,24 +388,27 @@ class PyPlasmaFractalApp:
         if not self.first_frame:
             # Swap the textures so the previous frame will be used for feedback  
             self.feedback_manager.swap_textures()
-        
+
             if self.params.enable_feedback_blur:
                 # Apply Gaussian blur to the previous frame, utilizing the (yet unused) destination texture as intermediate storage
                 gaussian_blur.apply_blur(self.params.feedback_blur_radius, self.params.feedback_blur_radius_power)
-            
+
         # Clear the feedback textures if a new preset has been loaded, to ensure we start with a clean state
         if self.gui.notifications.pull_notification(GuiNotification.NEW_PRESET_LOADED):
             self.feedback_manager.clear()
             self.first_frame = True
 
         # Update the main renderer with the current parameters and render to the destination texture
-        main_renderer.update_params(self.params, self.feedback_manager.previous_texture, 
-                                    self.noise_timer.accumulated_time, self.warp_timer.accumulated_time,
-                                    self.feedback_manager.aspect_ratio)
-        
+        main_renderer.update_params(
+            self.params,
+            self.feedback_manager.previous_texture,
+            self.noise_timer.accumulated_time,
+            self.warp_timer.accumulated_time,
+            self.feedback_manager.aspect_ratio
+        )
+
         # Render the fractal to the destination texture
         self.feedback_manager.render_to_texture(main_renderer.current_vao)
-        
 
     def handle_window_resize(self):
         """
@@ -402,23 +417,32 @@ class PyPlasmaFractalApp:
         """
 
         if self.resize_requested:
-    
+
             if time.time() - self.last_resize_time >= self.resize_delay:
-              
+
                 logging.debug(f"Handling framebuffer resize to {self.requested_framebuffer_size}")
 
-                self.ctx.viewport = (0, 0, self.requested_framebuffer_size.width, self.requested_framebuffer_size.height)
+                self.ctx.viewport = (
+                    0,
+                    0,
+                    self.requested_framebuffer_size.width,
+                    self.requested_framebuffer_size.height,
+                )
 
                 # During recording, the feedback textures should not be resized, since the video size is fixed
                 if not self.recorder.is_recording:
-                    self.feedback_manager.resize(self.requested_framebuffer_size.width, self.requested_framebuffer_size.height)
+                    self.feedback_manager.resize(
+                        self.requested_framebuffer_size.width, self.requested_framebuffer_size.height
+                    )
                     self.first_frame = True
-                
+
                 self.resize_requested = False
 
         if not self.is_fullscreen:
-            self.windowed_size_pos = (*glfw.get_window_size(self.window), *glfw.get_window_pos(self.window))
-
+            self.windowed_size_pos = (
+                *glfw.get_window_size(self.window),
+                *glfw.get_window_pos(self.window),
+            )
 
     def handle_gui(self):
         """
@@ -434,14 +458,12 @@ class PyPlasmaFractalApp:
         # Render GUI elements
         self.gui.update(self.params)
 
-
     def update_timers(self):
         """Update all timers."""
 
         self.timer.update(self.gui.animation_paused, self.params.speed)  # Pause state is propagated to child timers
         self.noise_timer.update(speed=self.params.noise.speed)
         self.warp_timer.update(speed=self.params.warp_noise.speed)
-
 
     def handle_recording(self):
         """
@@ -451,20 +473,29 @@ class PyPlasmaFractalApp:
 
         # If GUI recording state has changed, start or stop recording accordingly
         if (notifyData := self.gui.notifications.pull_notification(GuiNotification.RECORDING_STATE_CHANGED)):
-            
+
             logging.debug(f"Recording state changed to: {notifyData['is_recording']}")
 
             if notifyData['is_recording']:
-                
-                logging.debug(f"Starting recording with file name: {recording_tab.recording_file_name}, size: {recording_tab.recording_width}x{recording_tab.recording_height}, fps: {recording_tab.recording_fps}, quality: {recording_tab.recording_quality}")
+
+                logging.debug(
+                    f"Starting recording with file name: {recording_tab.recording_file_name}, size: {recording_tab.recording_width}x{recording_tab.recording_height}, fps: {recording_tab.recording_fps}, quality: {recording_tab.recording_quality}"
+                )
 
                 # Temporarily resize feedback texture to recording size  
-                self.feedback_manager.resize(*self.recorder.get_aligned_dimensions(recording_tab.recording_width, recording_tab.recording_height))
+                self.feedback_manager.resize(
+                    *self.recorder.get_aligned_dimensions(recording_tab.recording_width, recording_tab.recording_height)
+                )
 
                 video_path = recording_tab.recording_directory / recording_tab.recording_file_name
                 try:
-                    self.recorder.start_recording(video_path, self.feedback_manager.width, self.feedback_manager.height, 
-                                                  fps=recording_tab.recording_fps, quality=recording_tab.recording_quality)
+                    self.recorder.start_recording(
+                        video_path,
+                        self.feedback_manager.width,
+                        self.feedback_manager.height,
+                        fps=recording_tab.recording_fps,
+                        quality=recording_tab.recording_quality
+                    )
                 except Exception as e:
                     logging.error(f"The recording could not be started: {e}")
                     self.gui.notifications.push_notification(GuiNotification.RECORDING_ERROR, str(e))
@@ -502,7 +533,6 @@ class PyPlasmaFractalApp:
 
             recording_tab.recording_time = self.recorder.recording_time
 
-
     def finalize(self):
         """
         Save the fractal params and release resources.
@@ -522,9 +552,9 @@ class PyPlasmaFractalApp:
 
 
 if __name__ == "__main__":
-    
+
     try:
-        app = PyPlasmaFractalApp()  
+        app = PyPlasmaFractalApp()
         app.run()
     except Exception as e:
         logging.error(f"Unhandled exception occurred:\n{format_exception_ansi_colors(e)}")

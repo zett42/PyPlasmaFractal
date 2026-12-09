@@ -1,5 +1,9 @@
 import time
-from typing import List, Optional
+from typing import (
+    List,
+    Optional,
+)
+
 
 class AnimationTimer:
     """
@@ -65,9 +69,8 @@ class AnimationTimer:
             delta_time = current - self.last_time
             self.accumulated_time += delta_time * self.get_effective_speed()
             self.last_time = current
-        
-        return self.accumulated_time
 
+        return self.accumulated_time
 
     def get_effective_speed(self) -> float:
         """
@@ -83,18 +86,15 @@ class AnimationTimer:
             current = current.parent
         return speed if not current else 0.0  # Return 0 if any parent is paused
 
-
     @property
     def value(self) -> float:
         """Returns the current accumulated time."""
         return self.accumulated_time
 
-
     @property
     def speed(self) -> float:
         """Returns this timer's speed multiplier (not including parent's speed)."""
         return self._speed
-
 
     @speed.setter
     def speed(self, new_speed: float) -> None:
@@ -112,7 +112,6 @@ class AnimationTimer:
             raise ValueError("Speed cannot be negative")
         self._speed = new_speed
 
-
     @property
     def paused(self) -> bool:
         """Returns whether this timer or any parent timer is paused."""
@@ -122,7 +121,6 @@ class AnimationTimer:
                 return True
             current = current.parent
         return False
-
 
     @paused.setter
     def paused(self, pause: bool) -> None:
@@ -139,12 +137,10 @@ class AnimationTimer:
                 # Only reset last_time if we're truly unpausing (parent isn't paused)
                 self.last_time = time.perf_counter()
 
-
     def reset(self) -> None:
         """Resets the accumulated time to zero and updates the last recorded time to the current time."""
         self.accumulated_time = 0.0
         self.last_time = time.perf_counter()
-
 
     def step(self, frame_time: float) -> None:
         """
@@ -164,12 +160,10 @@ class AnimationTimer:
                 if child._step_mode:  # Only step children that are also in step mode
                     child.step(frame_time)
 
-
     @property
     def step_mode(self) -> bool:
         """Returns whether the timer is in step mode."""
         return self._step_mode
-
 
     @step_mode.setter
     def step_mode(self, enabled: bool) -> None:
@@ -185,7 +179,7 @@ class AnimationTimer:
             self._step_mode = enabled
             if not enabled:
                 self.last_time = time.perf_counter()
-            
+
             # Propagate step mode to children to maintain timing hierarchy
             for child in self._children:
                 child.step_mode = enabled

@@ -4,10 +4,11 @@ It checks for an existing installation and, if absent, fetches and builds PyInst
 Building locally mitigates AV detection issues commonly associated with pre-built binaries.
 """
 import os
-from pathlib import Path
 import subprocess
-from importlib import metadata
 import tarfile
+from importlib import metadata
+from pathlib import Path
+
 import requests
 
 PYINSTALLER_VERSION = '6.6.0'
@@ -15,7 +16,6 @@ PYINSTALLER_ARCHIVE_URL = f"https://github.com/pyinstaller/pyinstaller/archive/r
 
 
 def is_pyinstaller_installed():
-
     try:
         dist = metadata.distribution('pyinstaller')
         if dist:
@@ -27,7 +27,6 @@ def is_pyinstaller_installed():
 
 
 def fetch_and_build_pyinstaller(local_path):
-
     tar_path = local_path / f"pyinstaller-{PYINSTALLER_VERSION}.tar.gz"
     extracted_path = local_path / f"pyinstaller-{PYINSTALLER_VERSION}"
 
@@ -49,17 +48,25 @@ def fetch_and_build_pyinstaller(local_path):
     # Build and install PyInstaller
     setup_path = extracted_path / 'setup.py'
     if setup_path.exists():
-        subprocess.run([os.sys.executable, "-m", "pip", "install", "."], cwd=str(extracted_path), check=True)
+        subprocess.run(
+            [
+                os.sys.executable,
+                "-m",
+                "pip",
+                "install",
+                ".",
+            ], cwd=str(extracted_path), check=True
+        )
 
 
 def main():
     script_dir = Path(__file__).resolve().parent
     print(f"Using script directory: {script_dir}")
-    
+
     pyinstaller_src_path = Path(script_dir, "pyinstaller-src")
     pyinstaller_src_path.mkdir(exist_ok=True)
 
-    #if not is_pyinstaller_installed():
+    # if not is_pyinstaller_installed():
     fetch_and_build_pyinstaller(pyinstaller_src_path)
 
 

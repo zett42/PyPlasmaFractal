@@ -2,8 +2,10 @@ import colorsys
 import math
 from typing import Tuple
 
-def modify_rgba_color_hsv(color_rgba: Tuple[float, float, float, float], 
-                          hue_shift: float, saturation_factor: float, value_factor: float) -> Tuple[float, float, float, float]:
+
+def modify_rgba_color_hsv(
+        color_rgba: Tuple[float, float, float, float], hue_shift: float, saturation_factor: float, value_factor: float
+) -> Tuple[float, float, float, float]:
     """
     Modify the given RGBA color using HSV color space.
 
@@ -16,11 +18,11 @@ def modify_rgba_color_hsv(color_rgba: Tuple[float, float, float, float],
     Returns:
         tuple: The modified RGBA color, represented as a tuple of (r, g, b, a).
     """
-    
+
     # Convert RGB to HSV, assuming color_rgba is (r, g, b, a)
     r, g, b, a = color_rgba
     h, s, v = colorsys.rgb_to_hsv(r, g, b)
-    
+
     # Modify the HSV values
     h = (h + hue_shift) % 1.0  # Hue is a circular value
     s = min(1.0, max(0.0, s * saturation_factor))  # Clamp saturation to [0, 1]
@@ -30,7 +32,12 @@ def modify_rgba_color_hsv(color_rgba: Tuple[float, float, float, float],
     r, g, b = colorsys.hsv_to_rgb(h, s, v)
 
     # Return the modified color with the original alpha
-    return (r, g, b, a)
+    return (
+        r,
+        g,
+        b,
+        a,
+    )
 
 
 def sigmoid_contrast(x: float, contrast_steepness: float, contrast_midpoint: float) -> float:

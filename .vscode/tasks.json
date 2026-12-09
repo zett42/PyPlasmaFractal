@@ -1,34 +1,35 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "Build Executable",
-            "type": "shell",
-            "dependsOn": "Clean Build Directories",
-            "command": "pyinstaller",
-            "args": [
-                "--noconfirm",
-                "--log-level=INFO",
-                "--windowed",  // Change to --console if it's a console application
-                "--name=main",
-                "--paths=${workspaceFolder}",
-                "--paths=${workspaceFolder}\\PyPlasmaFractal",
-                "--add-binary=${workspaceFolder}\\.venv\\Lib\\site-packages\\glfw\\glfw3.dll:.",
-                "--add-data=${workspaceFolder}\\PyPlasmaFractal\\fonts:PyPlasmaFractal/fonts",
-                "--add-data=${workspaceFolder}\\PyPlasmaFractal\\presets:PyPlasmaFractal/presets",
-                "--add-data=${workspaceFolder}\\PyPlasmaFractal\\shaders:PyPlasmaFractal/shaders",
-                "--hidden-import=glcontext",
-                "${workspaceFolder}\\PyPlasmaFractal\\main.py"
-            ],
-            "problemMatcher": [],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "presentation": {
-                "reveal": "always",
-                "panel": "shared"
-            }
-        }
-    ]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Executable",
+      "type": "shell",
+      "dependsOn": "Clean Build Directories",
+      "command": "pyinstaller",
+      "args": [
+        "--noconfirm",
+        "--log-level=INFO",
+        "--windowed",
+        // Change to --console if it's a console application
+        "--name=main",
+        "--paths=${workspaceFolder}",
+        "--paths=${workspaceFolder}\\PyPlasmaFractal",
+        "--add-binary=${workspaceFolder}\\.venv\\Lib\\site-packages\\glfw\\glfw3.dll:.",
+        "--add-data=${workspaceFolder}\\PyPlasmaFractal\\fonts:PyPlasmaFractal/fonts",
+        "--add-data=${workspaceFolder}\\PyPlasmaFractal\\presets:PyPlasmaFractal/presets",
+        "--add-data=${workspaceFolder}\\PyPlasmaFractal\\shaders:PyPlasmaFractal/shaders",
+        "--hidden-import=glcontext",
+        "${workspaceFolder}\\PyPlasmaFractal\\main.py"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ]
 }

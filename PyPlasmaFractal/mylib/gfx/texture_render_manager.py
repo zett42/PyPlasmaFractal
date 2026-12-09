@@ -1,6 +1,7 @@
-import logging
 from typing import Tuple
+
 import moderngl
+
 
 class PingpongTextureRenderManager:
     """
@@ -8,14 +9,19 @@ class PingpongTextureRenderManager:
     This class automates the swapping of textures between frames, suitable for effects that 
     require previous frame data or iterative rendering processes (e.g., feedback effects, motion blur).
     """
-    
-    def __init__(self, 
-                 ctx: moderngl.Context, 
-                 width: int = 800, height: int = 600, 
-                 components: int = 4,
-                 dtype: str = 'f4', 
-                 repeat_x: bool = False, repeat_y: bool = False, 
-                 filter_x: int = moderngl.LINEAR, filter_y: int = moderngl.LINEAR) -> None:
+
+    def __init__(
+            self,
+            ctx: moderngl.Context,
+            width: int = 800,
+            height: int = 600,
+            components: int = 4,
+            dtype: str = 'f4',
+            repeat_x: bool = False,
+            repeat_y: bool = False,
+            filter_x: int = moderngl.LINEAR,
+            filter_y: int = moderngl.LINEAR
+    ) -> None:
         """
         Initializes two textures and their corresponding framebuffers.
 
@@ -32,19 +38,30 @@ class PingpongTextureRenderManager:
         self.ctx = ctx
         self.width = width
         self.height = height
-        
+
         # Create two textures and associated framebuffers
-        self.textures = [ctx.texture((width, height), components=components, dtype=dtype) for _ in range(2)]
-        self.framebuffers = [ctx.framebuffer(color_attachments=[tex]) for tex in self.textures]
-        
+        self.textures = [ctx.texture(
+            (
+                width,
+                height,
+            ), components=components, dtype=dtype
+        ) for _ in range(2)]
+        self.framebuffers = [ctx.framebuffer(
+            color_attachments=[
+                tex,
+            ]
+        ) for tex in self.textures]
+
         for texture in self.textures:
             texture.repeat_x = repeat_x
             texture.repeat_y = repeat_y
-            texture.filter = (filter_x, filter_y)
-        
+            texture.filter = (
+                filter_x,
+                filter_y,
+            )
+
         # Index to keep track of which texture/FBO is currently used for rendering
         self.current_render_index = 0
-
 
     @property
     def aspect_ratio(self) -> float:
@@ -56,7 +73,6 @@ class PingpongTextureRenderManager:
         """
         return self.width / self.height
 
-
     def render_to_texture(self, vao: moderngl.VertexArray) -> None:
         """
         Renders the given vertex array object to the current destination texture.
@@ -67,13 +83,11 @@ class PingpongTextureRenderManager:
         # Bind the framebuffer for rendering
         # Using the 'with' statement avoids manual restoration of the previous framebuffer
         with self.ctx.scope(self.framebuffers[self.current_render_index]):
-
             self.ctx.clear(0.0, 0.0, 0.0, 1.0)  # Clear with black color
 
             # Render the object
             vao.render(moderngl.TRIANGLES)
-        
-        
+
     def swap_textures(self) -> None:
         """
         Swaps the current destination texture with the texture of the previous frame.
@@ -82,7 +96,6 @@ class PingpongTextureRenderManager:
         - None
         """
         self.current_render_index = 1 - self.current_render_index
-
 
     def resize(self, new_width: int, new_height: int) -> None:
         """
@@ -117,8 +130,17 @@ class PingpongTextureRenderManager:
         self.height = new_height
 
         # Attempt to re-create the textures and framebuffers with the new dimensions
-        self.textures = [self.ctx.texture((self.width, self.height), components=components, dtype=dtype) for _ in range(2)]
-        self.framebuffers = [self.ctx.framebuffer(color_attachments=[tex]) for tex in self.textures]
+        self.textures = [self.ctx.texture(
+            (
+                self.width,
+                self.height,
+            ), components=components, dtype=dtype
+        ) for _ in range(2)]
+        self.framebuffers = [self.ctx.framebuffer(
+            color_attachments=[
+                tex,
+            ]
+        ) for tex in self.textures]
 
         # Reapply the stored texture settings
         for texture in self.textures:
@@ -129,8 +151,14 @@ class PingpongTextureRenderManager:
         # Clear each new texture to ensure it starts from a clean state
         self.clear()
 
-
-    def clear(self, color: Tuple[float, float, float, float] = (0.0, 0.0, 0.0, 1.0)) -> None:
+    def clear(
+            self, color: Tuple[float, float, float, float] = (
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+            )
+    ) -> None:
         """
         Clears all textures with the given color.
 
@@ -140,7 +168,6 @@ class PingpongTextureRenderManager:
         for fbo in self.framebuffers:
             with self.ctx.scope(fbo):
                 self.ctx.clear(*color)
-                
 
     @property
     def current_texture(self) -> moderngl.Texture:
@@ -152,7 +179,6 @@ class PingpongTextureRenderManager:
         """
         return self.textures[self.current_render_index]
 
-
     @property
     def previous_texture(self) -> moderngl.Texture:
         """
@@ -162,8 +188,7 @@ class PingpongTextureRenderManager:
         - moderngl.Texture: The previous destination texture.
         """
         return self.textures[1 - self.current_render_index]
-    
-        
+
     @property
     def current_framebuffer(self) -> moderngl.Framebuffer:
         """
@@ -173,7 +198,6 @@ class PingpongTextureRenderManager:
         - moderngl.Framebuffer: The current destination framebuffer.
         """
         return self.framebuffers[self.current_render_index]
-    
 
     @property
     def previous_framebuffer(self) -> moderngl.Framebuffer:
@@ -184,4 +208,3 @@ class PingpongTextureRenderManager:
         - moderngl.Framebuffer: The previous destination framebuffer.
         """
         return self.framebuffers[1 - self.current_render_index]
-    

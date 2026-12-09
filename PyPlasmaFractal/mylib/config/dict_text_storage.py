@@ -1,6 +1,8 @@
-from typing import List
 from pathlib import Path
+from typing import List
+
 from PyPlasmaFractal.mylib.config.storage import *
+
 
 class DictTextFileStorage(Storage[str]):
     """
@@ -90,7 +92,7 @@ class DictTextFileStorage(Storage[str]):
             bool: True if the file exists, False otherwise.
         """
         return filename in self.storage_dict
-    
+
     def get_full_path(self, filename: str) -> str:
         """
         Get the full path of a text file in the storage dictionary.
@@ -112,14 +114,13 @@ class DictTextFileStorage(Storage[str]):
             pattern (str): The wildcard pattern to filter files.
             recurse (bool, optional): Whether to load files recursively. Defaults to True.
         """
-        self.base_directory = Path( base_directory )
-        
+        self.base_directory = Path(base_directory)
+
         base_path = Path(base_directory)
         glob_method = base_path.rglob if recurse else base_path.glob
-        
+
         for file_path in glob_method(pattern):
-            
             relative_path = file_path.relative_to(base_path).as_posix()
-            
+
             with file_path.open('r') as file:
                 self.storage_dict[relative_path] = file.read()

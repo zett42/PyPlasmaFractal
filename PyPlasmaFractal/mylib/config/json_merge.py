@@ -1,21 +1,28 @@
-from enum import Enum, auto
 import logging
 import numbers
+from enum import (
+    Enum,
+    auto,
+)
 from typing import *
 
 logger = logging.getLogger(__name__)
-    
+
+
 class MergePolicy(Enum):
     MERGE_EXTEND = auto()
-    MERGE_EXISTING = auto()    
+    MERGE_EXISTING = auto()
     OVERWRITE = auto()
 
-def json_deep_merge(target: Any, 
-                    source: Any, 
-                    merge_policies: Dict[str, MergePolicy] = None,
-                    default_merge_policy: MergePolicy = MergePolicy.MERGE_EXTEND,
-                    handle_type_mismatch: Callable[[str, Any, Any], Any] = None,
-                    path: str = '') -> Any:
+
+def json_deep_merge(
+        target: Any,
+        source: Any,
+        merge_policies: Dict[str, MergePolicy] = None,
+        default_merge_policy: MergePolicy = MergePolicy.MERGE_EXTEND,
+        handle_type_mismatch: Callable[[str, Any, Any], Any] = None,
+        path: str = ''
+) -> Any:
     """
     Recursively merges two JSON-like structures (`target` and `source`) based on defined merging policies and 
     optional type mismatch handling. The function supports deep merging of nested dictionaries and lists, and 
@@ -56,12 +63,12 @@ def json_deep_merge(target: Any,
             the mismatch without raising an exception.
         ValueError: If an invalid merge policy is encountered.
     """
-    
+
     merge_policies = merge_policies or {}
-    
+
     policy = merge_policies.get(path, default_merge_policy)
     if not isinstance(policy, MergePolicy):
-        raise ValueError(f"Invalid merge policy: {policy}") 
+        raise ValueError(f"Invalid merge policy: {policy}")
 
     # Directly overwrite the target with source if specified, making sure root is never overwritten
     if path and policy == MergePolicy.OVERWRITE:
@@ -70,24 +77,28 @@ def json_deep_merge(target: Any,
     if isinstance(target, dict) and isinstance(source, dict):
         for key in source:
             new_path = f"{path}.{key}" if path else key
-            
+
             if key in target:
-                target[key] = json_deep_merge(target[key], source[key], merge_policies, default_merge_policy, handle_type_mismatch, new_path)
+                target[key] = json_deep_merge(
+                    target[key], source[key], merge_policies, default_merge_policy, handle_type_mismatch, new_path
+                )
             elif policy == MergePolicy.MERGE_EXTEND:
                 target[key] = source[key]
-                        
+
         return target
 
     elif isinstance(target, list) and isinstance(source, list):
         if policy == MergePolicy.MERGE_EXTEND:
             # Extend the target list with the source list
-            target.extend(source[len(target):])  
+            target.extend(source[len(target):])
 
         # Merge up to the minimum length of the two lists
         for i in range(min(len(target), len(source))):
             new_path = f"{path}[{i}]"
-            target[i] = json_deep_merge(target[i], source[i], merge_policies, default_merge_policy, handle_type_mismatch, new_path)
-            
+            target[i] = json_deep_merge(
+                target[i], source[i], merge_policies, default_merge_policy, handle_type_mismatch, new_path
+            )
+
         return target
 
     # At this point, target and source are either incompatible types or scalar values.
@@ -95,7 +106,7 @@ def json_deep_merge(target: Any,
     if type(target) == type(source):
         # Types are the same, so assume they are scalar values and return the source
         return source
-    
+
     # Use the type mismatch handler if supplied
     if handle_type_mismatch:
         try:
@@ -104,7 +115,7 @@ def json_deep_merge(target: Any,
             error_msg = f"JSON type mismatch cannot be handled at '{path}': {type(target).__name__} vs {type(source).__name__}"
             logger.error(error_msg)
             raise TypeError(f"{error_msg}: {e}") from e
-   
+
     error_msg = f"Unhandled JSON type mismatch at '{path}': {type(target).__name__} vs {type(source).__name__}"
     logger.error(error_msg)
     raise TypeError(error_msg)
@@ -130,7 +141,7 @@ def handle_type_mismatch_gracefully(path: str, target: Any, source: Any) -> Any:
         The function never raises an exception.
     """
     try:
-        
+
         if isinstance(target, Enum):
             if isinstance(source, str):
                 # Try to convert string to Enum, if the string is a valid Enum name
@@ -154,7 +165,7 @@ def handle_type_mismatch_gracefully(path: str, target: Any, source: Any) -> Any:
         elif isinstance(target, numbers.Number) and isinstance(source, str):
             # Convert string to a number if possible
             return type(target)(source)
-        
+
         elif isinstance(target, str) and isinstance(source, numbers.Number):
             # Convert number to string
             return str(source)

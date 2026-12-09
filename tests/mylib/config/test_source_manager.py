@@ -1,22 +1,28 @@
-import pytest
 from unittest.mock import MagicMock
-from PyPlasmaFractal.mylib.config.storage import Storage
+
+import pytest
+
 from PyPlasmaFractal.mylib.config.source_manager import StorageSourceManager
+from PyPlasmaFractal.mylib.config.storage import Storage
 
 
 @pytest.fixture
 def mock_app_storage():
-    
     mock_storage = MagicMock(spec=Storage)
-    mock_storage.list.return_value = ['app_item1', 'app_item2']
+    mock_storage.list.return_value = [
+        'app_item1',
+        'app_item2',
+    ]
     return mock_storage
 
 
 @pytest.fixture
 def mock_user_storage():
-    
     mock_storage = MagicMock(spec=Storage)
-    mock_storage.list.return_value = ['user_item1', 'user_item2']
+    mock_storage.list.return_value = [
+        'user_item1',
+        'user_item2',
+    ]
     return mock_storage
 
 
@@ -26,13 +32,11 @@ def storage_source_manager(mock_app_storage, mock_user_storage):
 
 
 def test_initialization(storage_source_manager, mock_app_storage, mock_user_storage):
-    
     assert storage_source_manager.app_storage == mock_app_storage
     assert storage_source_manager.user_storage == mock_user_storage
 
 
 def test_list_items(storage_source_manager, mock_app_storage, mock_user_storage):
-    
     items = storage_source_manager.list()
 
     assert len(items) == 4
@@ -43,7 +47,6 @@ def test_list_items(storage_source_manager, mock_app_storage, mock_user_storage)
 
 
 def test_list_items_empty_storage():
-    
     mock_app_storage = MagicMock(spec=Storage)
     mock_app_storage.list.return_value = []
 
@@ -57,9 +60,10 @@ def test_list_items_empty_storage():
 
 
 def test_list_items_only_app_storage():
-    
     mock_app_storage = MagicMock(spec=Storage)
-    mock_app_storage.list.return_value = ['app_item1']
+    mock_app_storage.list.return_value = [
+        'app_item1',
+    ]
 
     mock_user_storage = MagicMock(spec=Storage)
     mock_user_storage.list.return_value = []
@@ -72,12 +76,13 @@ def test_list_items_only_app_storage():
 
 
 def test_list_items_only_user_storage():
-    
     mock_app_storage = MagicMock(spec=Storage)
     mock_app_storage.list.return_value = []
 
     mock_user_storage = MagicMock(spec=Storage)
-    mock_user_storage.list.return_value = ['user_item1']
+    mock_user_storage.list.return_value = [
+        'user_item1',
+    ]
 
     storage_source_manager = StorageSourceManager(app_storage=mock_app_storage, user_storage=mock_user_storage)
     items = storage_source_manager.list()

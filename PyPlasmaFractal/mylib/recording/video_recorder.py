@@ -1,8 +1,10 @@
 import logging
 from typing import Tuple
+
+import imageio
 import moderngl
 import numpy as np
-import imageio
+
 
 class VideoRecorderException(Exception):
     """Custom exception class for VideoRecorder errors."""
@@ -35,11 +37,11 @@ class VideoRecorder:
             recorder.capture_frame(current_texture)
         recorder.stop_recording()
     """
-    
+
     def __init__(self) -> None:
         """
         Initializes a new instance of the VideoRecorder.
-        """        
+        """
         self.file_path = None
         self.width = None
         self.height = None
@@ -47,7 +49,6 @@ class VideoRecorder:
         self.codec = None
         self.writer = None
         self.frame_count = 0
-
 
     @property
     def is_recording(self) -> bool:
@@ -58,7 +59,7 @@ class VideoRecorder:
             bool: True if the recorder is currently recording, False otherwise.
         """
         return self.writer is not None
-    
+
     @property
     def recording_time(self) -> float:
         """
@@ -68,7 +69,6 @@ class VideoRecorder:
             float: The total recording time in seconds.
         """
         return self.frame_count / self.fps if self.fps else 0.0
-
 
     def start_recording(self, file_path: str, width: int, height: int, fps: int = 60, quality: int = 10) -> None:
         """
@@ -114,7 +114,6 @@ class VideoRecorder:
         except Exception as e:
             raise VideoRecorderException("Failed to initialize video writer.") from e
 
-
     def capture_frame(self, texture: moderngl.Texture) -> None:
         """
         Captures a single frame from the provided texture and writes it to the video.
@@ -136,7 +135,7 @@ class VideoRecorder:
             texture.use()
             data = texture.read()
             numpy_dtype = np.dtype(texture.dtype)  # Assuming texture.dtype is directly usable
-            
+
             image = np.frombuffer(data, dtype=numpy_dtype).reshape(self.height, self.width, 4)
             image_rgb = image[:, :, :3]  # Assuming the texture includes an alpha channel
             image_uint8 = np.clip(image_rgb * 255, 0, 255).astype(np.uint8)
@@ -153,7 +152,6 @@ class VideoRecorder:
 
             self.writer = None
             raise VideoRecorderException("Failed to capture frame.") from e
-
 
     def stop_recording(self) -> None:
         """
@@ -175,7 +173,6 @@ class VideoRecorder:
         finally:
             self.writer = None
 
-
     def __del__(self) -> None:
         """
         Ensures that resources are cleaned up when the VideoRecorder instance is destroyed.
@@ -191,7 +188,6 @@ class VideoRecorder:
             except Exception as e:
                 # Log and suppress exceptions (best practice in __del__ methods to avoid exceptions during cleanup)
                 logging.error(f"Unexpected error during object finalization: {e}")
-
 
     def get_aligned_dimensions(self, width: int, height: int) -> Tuple[int, int]:
         """

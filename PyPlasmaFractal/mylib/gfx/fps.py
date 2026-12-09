@@ -1,5 +1,6 @@
 import time
 
+
 class FpsCalculator:
     def __init__(self, smoothing: float = 0.1) -> None:
         """
@@ -21,12 +22,12 @@ class FpsCalculator:
         current_time = time.perf_counter()
         time_elapsed = current_time - self.last_time
         self.last_time = current_time
-        
+
         if time_elapsed <= 0:
             return  # To prevent nonsensical updates
-        
+
         current_fps = 1.0 / time_elapsed
-        
+
         if self.is_first_frame:
             self.ema_fps = current_fps
             self.is_first_frame = False

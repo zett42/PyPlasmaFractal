@@ -1,12 +1,13 @@
-from enum import Enum
 import json
+from enum import Enum
 from pathlib import Path
+
 from PyPlasmaFractal.mylib.config.storage import *
 
 
 class EnumJSONEncoder(json.JSONEncoder):
     """ Custom JSON encoder for Enum objects (which are not serializable by default)."""
-    
+
     def default(self, obj):
         if isinstance(obj, Enum):
             return obj.name
@@ -36,7 +37,6 @@ class JsonFileStorage(Storage[Dict[str, Any]]):
         except Exception as e:
             raise StorageCreateDirectoryError(str(self.directory), "Could not create directory") from e
 
-
     def load(self, filename: str) -> Dict[str, Any]:
         """
         Load a JSON file from the storage directory.
@@ -62,7 +62,6 @@ class JsonFileStorage(Storage[Dict[str, Any]]):
         except Exception as e:
             raise StorageItemLoadError(filename, "Could not load JSON file") from e
 
-
     def save(self, data: Dict[str, Any], filename: str) -> None:
         """
         Save JSON data to a file in the storage directory.
@@ -75,14 +74,13 @@ class JsonFileStorage(Storage[Dict[str, Any]]):
             StorageItemSaveError: If the JSON file cannot be saved.
         """
         # Add the .json extension to the filename, if missing
-        filename = self._ensure_extension(filename)        
+        filename = self._ensure_extension(filename)
         path = self.directory / filename
         try:
             with path.open('w') as file:
                 json.dump(data, file, indent=4, cls=EnumJSONEncoder)
         except Exception as e:
             raise StorageItemSaveError(filename, "Could not save JSON file") from e
-
 
     def delete(self, filename: str) -> None:
         """
@@ -104,7 +102,6 @@ class JsonFileStorage(Storage[Dict[str, Any]]):
         except Exception as e:
             raise StorageItemDeletionError(filename, "Could not delete file") from e
 
-
     def list(self) -> List[str]:
         """
         List all JSON files in the storage directory.
@@ -121,7 +118,6 @@ class JsonFileStorage(Storage[Dict[str, Any]]):
         except Exception as e:
             raise StorageItemListingError(str(self.directory), "Could not list files from directory") from e
 
-
     def exists(self, filename: str) -> bool:
         """
         Check if a JSON file exists in the storage directory.
@@ -134,8 +130,7 @@ class JsonFileStorage(Storage[Dict[str, Any]]):
         """
         filename = self._ensure_extension(filename)
         return (self.directory / filename).exists()
-    
-    
+
     def get_full_path(self, filename: str) -> str:
         """
         Get the full path of a JSON file in the storage directory.
@@ -148,8 +143,7 @@ class JsonFileStorage(Storage[Dict[str, Any]]):
         """
         filename = self._ensure_extension(filename)
         return str(self.directory / filename)
-    
-    
+
     @staticmethod
     def _ensure_extension(filename: str) -> str:
         """
@@ -163,4 +157,3 @@ class JsonFileStorage(Storage[Dict[str, Any]]):
         """
         filename = Path(filename)
         return str(filename if filename.suffix.lower() == '.json' else filename.with_suffix('.json'))
-    

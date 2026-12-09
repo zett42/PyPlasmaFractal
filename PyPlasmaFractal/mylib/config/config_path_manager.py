@@ -1,6 +1,8 @@
 from pathlib import Path
-import appdirs
 from typing import Optional
+
+import appdirs
+
 
 class ConfigPathManager:
     def __init__(self, app_name: str, app_author: str, app_specific_path: Optional[str] = None):

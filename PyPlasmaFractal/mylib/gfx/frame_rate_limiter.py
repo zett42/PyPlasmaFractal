@@ -1,7 +1,8 @@
 import time
 
+
 class FrameRateLimiter:
-    
+
     def __init__(self, fps: float = 60.0) -> None:
         """Initialize the FrameRateLimiter with a specific FPS (frames per second)."""
         self.fps = fps

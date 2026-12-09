@@ -1,5 +1,9 @@
-from typing import Any, Dict
-from PyPlasmaFractal.mylib.config.json_merge import MergePolicy, handle_type_mismatch_gracefully, json_deep_merge
+from PyPlasmaFractal.mylib.config.json_merge import (
+    MergePolicy,
+    handle_type_mismatch_gracefully,
+    json_deep_merge,
+)
+
 
 class SerializableConfig:
     """
@@ -14,11 +18,11 @@ class SerializableConfig:
     - If source list is longer: Extra elements are ignored
     This ensures data migration compatibility when list structures change between versions.
     """
-    
+
     def __init__(self):
         """Initialize the SerializableConfig base class."""
         pass
-        
+
     def to_dict(self) -> dict:
         """
         Convert the public attributes to a dictionary.
@@ -35,7 +39,7 @@ class SerializableConfig:
                 else:
                     result[key] = value
         return result
-             
+
     def merge_dict(self, source: dict) -> None:
         """
         Update the instance with the values from a dictionary.
@@ -47,16 +51,16 @@ class SerializableConfig:
             source (dict): Dictionary containing values to merge into this instance.
         """
         merged = json_deep_merge(
-            self.to_dict(), 
-            source, 
+            self.to_dict(),
+            source,
             default_merge_policy=MergePolicy.MERGE_EXISTING,
             handle_type_mismatch=handle_type_mismatch_gracefully
         )
-        
+
         for key, value in merged.items():
             if key.startswith('_'):
                 continue
-                
+
             current_value = getattr(self, key, None)
             if isinstance(current_value, SerializableConfig) and isinstance(value, dict):
                 # If we have a nested config object, merge into it instead of replacing it

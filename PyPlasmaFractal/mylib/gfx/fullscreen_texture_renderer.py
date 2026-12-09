@@ -1,6 +1,7 @@
 import moderngl
 import numpy as np
 
+
 class FullscreenTextureRenderer:
     """
     A class for rendering fullscreen textures using ModernGL.
@@ -18,7 +19,6 @@ class FullscreenTextureRenderer:
         self.program = self.create_shader_program()
         self.vao = ctx.simple_vertex_array(self.program, self.vbo, 'in_vert', 'in_tex')
 
-
     def create_fullscreen_quad(self) -> moderngl.Buffer:
         """
         Creates a VBO for a fullscreen quad with texture coordinates, covering the viewport.
@@ -26,17 +26,36 @@ class FullscreenTextureRenderer:
         Returns:
         - Vertex buffer object for a fullscreen quad.
         """
-        vertices = np.array([
-            -1.0, -1.0, 0.0, 1.0,
-             1.0, -1.0, 1.0, 1.0,
-            -1.0,  1.0, 0.0, 0.0,
-             1.0, -1.0, 1.0, 1.0,
-             1.0,  1.0, 1.0, 0.0,
-            -1.0,  1.0, 0.0, 0.0
-        ], dtype='f4')
-        
-        return self.ctx.buffer(vertices.tobytes())
+        vertices = np.array(
+            [
+                -1.0,
+                -1.0,
+                0.0,
+                1.0,
+                1.0,
+                -1.0,
+                1.0,
+                1.0,
+                -1.0,
+                1.0,
+                0.0,
+                0.0,
+                1.0,
+                -1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                0.0,
+                -1.0,
+                1.0,
+                0.0,
+                0.0,
+            ], dtype='f4'
+        )
 
+        return self.ctx.buffer(vertices.tobytes())
 
     def create_shader_program(self) -> moderngl.Program:
         """
@@ -66,7 +85,6 @@ class FullscreenTextureRenderer:
         '''
         return self.ctx.program(vertex_shader=vertex_shader_code, fragment_shader=fragment_shader_code)
 
-
     def render(self, texture: moderngl.Texture, destination: moderngl.Framebuffer) -> None:
         """
         Renders the texture to the screen using the prepared VBO and shader program.
@@ -75,11 +93,11 @@ class FullscreenTextureRenderer:
         - texture: The texture to render.
         - destination: The framebuffer to render to.
         """
-        with self.ctx.scope(destination):         # Use the destination framebuffer
+        with self.ctx.scope(destination):  # Use the destination framebuffer
 
             self.ctx.clear(0.0, 0.0, 0.0)
 
-            texture.use(location=0)               # Assign texture to texture unit 0
-            self.program['texture0'].value = 0    # Using texture unit 0 in shader
+            texture.use(location=0)  # Assign texture to texture unit 0
+            self.program['texture0'].value = 0  # Using texture unit 0 in shader
 
-            self.vao.render(moderngl.TRIANGLES)   # Draw using the shaders associated with the VAO
+            self.vao.render(moderngl.TRIANGLES)  # Draw using the shaders associated with the VAO
