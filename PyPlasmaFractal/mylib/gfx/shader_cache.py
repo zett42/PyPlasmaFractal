@@ -1,5 +1,6 @@
 import logging
 from typing import *
+from hashlib import sha256
 
 import moderngl
 
@@ -48,6 +49,17 @@ class VariantShaderCache:
         self.program_cache = {}
         self.vao_cache = {}
 
+    def make_template_key(self, vertex_template_params, fragment_template_params):
+        params = (
+            frozenset(vertex_template_params.items()),
+            frozenset(fragment_template_params.items()),
+        )
+
+        params_str = repr(params)
+        key = bytes(params_str, encoding="utf-8")
+
+        return sha256(key).hexdigest()
+
     def get_or_create_program(
             self,
             vertex_template_params: Optional[Dict[str, str]] = None,
@@ -63,19 +75,18 @@ class VariantShaderCache:
         """
         vertex_template_params = vertex_template_params or {}
         fragment_template_params = fragment_template_params or {}
-        params_key = (
-            frozenset(vertex_template_params.items()),
-            frozenset(fragment_template_params.items()),
-        )
+
+        params_key = self.make_template_key(vertex_template_params, fragment_template_params)
 
         if params_key in self.program_cache:
+            # logging.debug(f"Found existing shaders for template params hash: {params_key}")
             return self.program_cache[params_key], False
 
-        logging.debug(f"Creating shaders for new variant with template params hash: {hash(params_key)}")
+        logging.debug(f"Creating shaders for new variant with template params hash: {params_key}")
 
-        is_debug = logging.getLogger().isEnabledFor(logging.DEBUG)
-
-        template_resolver = ShaderTemplateResolver(self.shader_storage, extra_debug_info=is_debug)
+        # is_debug = logging.getLogger().isEnabledFor(logging.DEBUG)
+        # template_resolver = ShaderTemplateResolver(self.shader_storage, extra_debug_info=is_debug)
+        template_resolver = ShaderTemplateResolver(self.shader_storage)
 
         vertex_shader_source_info = []
         vertex_shader_source = template_resolver.resolve(
