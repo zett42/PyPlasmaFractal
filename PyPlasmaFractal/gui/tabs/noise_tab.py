@@ -1,3 +1,5 @@
+import imgui
+
 import PyPlasmaFractal.mylib.gui.imgui_helper as ih
 from PyPlasmaFractal.plasma_fractal_params import PlasmaFractalParams
 from PyPlasmaFractal.mylib.config.function_registry import FunctionRegistry
@@ -18,4 +20,7 @@ class NoiseTab:
 
         with ih.resized_items(-160):
             if ih.collapsing_header("Noise Settings", self, attr='noise_settings_open'):
+                if imgui.button("Randomize"):
+                    params.randomize_noise()
+
                 noise_controls(params.noise, 'NoiseTab', self.noise_function_registry)

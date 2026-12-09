@@ -24,6 +24,9 @@ class FeedbackTab:
 
     def update(self, params: PlasmaFractalParams):
 
+        if imgui.button("Randomize"):
+            params.randomize_feedback()
+
         ih.checkbox("Enable Feedback", params, 'enable_feedback')
 
         if params.enable_feedback:

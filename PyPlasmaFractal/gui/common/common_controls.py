@@ -13,7 +13,6 @@ from PyPlasmaFractal.mylib.gui.icons import Icons
 import PyPlasmaFractal.mylib.gui.imgui_helper as ih
 from PyPlasmaFractal.plasma_fractal_params import PlasmaFractalParams
 
-
 def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRegistry):
     """
     Creates the GUI controls for noise parameters.
@@ -23,39 +22,40 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         unique_id: Used to create unique control IDs
         noise_registry: The registry containing noise functions
     """
+
     function_combo(f"Noise Algorithm##{unique_id}", noise_params, 'noise_algorithm', noise_registry)
 
-    ih.slider_float("Speed##{unique_id}", noise_params, 'speed', min_value=0.01, max_value=10.0)
+    ih.slider_float("Speed##{unique_id}", noise_params, 'speed', min_value=PlasmaFractalParams.SPEED_MIN, max_value=PlasmaFractalParams.SPEED_MAX)
     ih.show_tooltip("Adjust the speed of the noise.\n"
                    "Higher values result in faster movement of the noise pattern.")
     
-    ih.slider_float("Scale##{unique_id}", noise_params, 'scale', min_value=0.01, max_value=100.0, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
+    ih.slider_float("Scale##{unique_id}", noise_params, 'scale', min_value=PlasmaFractalParams.SCALE_MIN, max_value=PlasmaFractalParams.SCALE_MAX, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
     ih.show_tooltip("Adjust the scale of the noise.")
 
-    ih.slider_float("Variance##{unique_id}", noise_params, 'variance', min_value=0.0, max_value=1.0)
+    ih.slider_float("Variance##{unique_id}", noise_params, 'variance', min_value=PlasmaFractalParams.VARIANCE_MIN, max_value=PlasmaFractalParams.VARIANCE_MAX)
     ih.show_tooltip("Adjust the variance of the noise.\n"
                    "Higher values result in more variation in the noise pattern.")
   
-    ih.slider_int("Num. Octaves##{unique_id}", noise_params, 'octaves', min_value=1, max_value=12)
+    ih.slider_int("Num. Octaves##{unique_id}", noise_params, 'octaves', min_value=PlasmaFractalParams.NUM_OCTAVES_MIN, max_value=PlasmaFractalParams.NUM_OCTAVES_MAX)
     ih.show_tooltip("Set the number of noise octaves for fractal generation.\n"
                      "Higher values increase detail but can be computationally intensive.")
     
-    ih.slider_float("Gain/Octave##{unique_id}", noise_params, 'gain', min_value=0.1, max_value=1.0)
+    ih.slider_float("Gain/Octave##{unique_id}", noise_params, 'gain', min_value=PlasmaFractalParams.OCTAVE_GAIN_MIN, max_value=PlasmaFractalParams.OCTAVE_GAIN_MAX)
     ih.show_tooltip("Adjust the gain applied to the noise value produced by each octave.\n"
                      "A typical value is 0.5, which reduces the influence of higher octaves.")
     
-    ih.slider_float("Pos. Scale/Octave##{unique_id}", noise_params, 'position_scale_factor', min_value=0.1, max_value=10.0)
+    ih.slider_float("Pos. Scale/Octave##{unique_id}", noise_params, 'position_scale_factor', min_value=PlasmaFractalParams.OCTAVE_POSITION_SCALE_MIN, max_value=PlasmaFractalParams.OCTAVE_POSITION_SCALE_MAX)
     ih.show_tooltip("Adjust the position scale applied to each octave.\n"
                      "A typical value is 2.0, which allows each octave to contribute smaller details.")
     
-    ih.slider_float("Rotation/Octave##{unique_id}", noise_params, 'rotation_angle_increment', min_value=-math.pi, max_value=math.pi, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
+    ih.slider_float("Rotation/Octave##{unique_id}", noise_params, 'rotation_angle_increment', min_value=PlasmaFractalParams.OCTAVE_ROTATION_MIN, max_value=PlasmaFractalParams.OCTAVE_ROTATION_MAX, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
     ih.show_tooltip("Adjust the rotation angle increment applied to each octave.")
     
-    ih.slider_float("Time Scale/Octave##{unique_id}", noise_params, 'time_scale_factor', min_value=0.1, max_value=2.0)
+    ih.slider_float("Time Scale/Octave##{unique_id}", noise_params, 'time_scale_factor', min_value=PlasmaFractalParams.OCTAVE_TIME_SCALE_MIN, max_value=PlasmaFractalParams.OCTAVE_TIME_SCALE_MAX)
     ih.show_tooltip("Adjust the time scale factor applied to each octave.\n"
                      "Higher values speed up the temporal changes of each octave.")
     
-    ih.slider_float("Time Offset/Octave##{unique_id}", noise_params, 'time_offset_increment', min_value=0.0, max_value=20.0)
+    ih.slider_float("Time Offset/Octave##{unique_id}", noise_params, 'time_offset_increment', min_value=PlasmaFractalParams.OCTAVE_TIME_OFFSET_MIN, max_value=PlasmaFractalParams.OCTAVE_TIME_OFFSET_MAX)
     ih.show_tooltip("Adjust the time offset increment applied to each octave,\n"
                      "to increase noise variation.")
 
@@ -124,7 +124,11 @@ def function_settings(ui_state: object,
     """
     
     if ih.collapsing_header(header, ui_state, attr=header_attr):
-        
+
+        if header == "Colorization Settings":
+            if imgui.button("Randomize"):
+                params.randomize_color()
+
         # Dropdown for the available functions 
         function_combo(f"Function##{function_attr}", params, function_attr, registry)        
                     

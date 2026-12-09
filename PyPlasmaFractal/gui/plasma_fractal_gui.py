@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+﻿import random
+from pathlib import Path
 from typing import *
 import imgui
  
@@ -36,7 +37,9 @@ class PlasmaFractalGUI:
                  function_registries: Dict[ShaderFunctionType, FunctionRegistry],
                  recording_directory: Union[Path, str], 
                  default_recording_fps: int):
-         
+
+        random.seed()
+
         self.animation_paused = False
         
         # FPS display
@@ -114,26 +117,38 @@ class PlasmaFractalGUI:
     def update_main_controls(self, params: PlasmaFractalParams):
         """
         Draws the main controls that appear above the tabs.
-        
+
         Args:
             params (PlasmaFractalParams): The current settings of the plasma fractal.
         """
-        # Display the "Reset to Defaults" button and handle the confirmation dialog
+
+        # line:
+        #   randomize button
+        if imgui.button("Randomize"):
+            params.randomize()
+
+        imgui.same_line()
+
         self.show_reset_button_and_confirm_dialog(params)
 
-        # Display the current FPS in the same line as the "Reset to Defaults" button
+        #   fps
         self.display_fps_same_line()
 
+        # speed slider
         width = imgui.get_content_region_available_width()
-
         imgui.set_next_item_width(width - 160)
         ih.slider_float("Speed", params, 'speed', min_value=0.01, max_value=10.0, flags=imgui.SLIDER_FLAGS_LOGARITHMIC)
 
+        # line:
+        #   step frame button
+        if imgui.button("Step"):
+            print("Stepping")
+
         imgui.same_line()
+        #   pause checkbox
         ih.checkbox("Paused", self, attr='animation_paused')
         imgui.spacing()
 
-    
     def show_reset_button_and_confirm_dialog(self, params: PlasmaFractalParams):
         """
         Displays the "Reset to Defaults" button and handles the confirmation dialog.
@@ -143,7 +158,7 @@ class PlasmaFractalGUI:
         """
         confirm_dialog_title = "Confirm Reset"
         
-        if imgui.button("Reset to Defaults"):
+        if imgui.button("Reset"):
             imgui.open_popup(confirm_dialog_title)
 
         if confirm_dialog("Are you sure you want to reset all settings to their defaults?", confirm_dialog_title):
@@ -163,12 +178,19 @@ class PlasmaFractalGUI:
         else:
             color = (1.0, 0.9, 0.2)
             fps_text = "FPS: N/A"
-        
+
         content_width = imgui.get_content_region_available_width()
         fps_text_width = imgui.calc_text_size(fps_text)[0]
 
+        width = imgui.get_window_width()
+        border_width = 1 # 1 pixel on each side
+        item_inset = 7 # 7 pixels from the border
+
+        total_inset = fps_text_width + border_width + item_inset - 1 # it's off by 1, idk why
+
         # Add spacing to align FPS text to the right
-        imgui.same_line(content_width - fps_text_width)
+        # imgui.same_line(content_width - fps_text_width)
+        imgui.same_line(width - total_inset)
         imgui.text_colored(fps_text, *color)
           
         imgui.spacing()
