@@ -1,4 +1,6 @@
 - [x] Add "randomize" button(s)
+- [x] The Great Refactoring
+- [ ] Fix the file searching and loading
 - [ ] Add export to image 
 - [ ] Add "step" while paused 
   - [ ] If possible, add step backwards 

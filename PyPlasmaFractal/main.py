@@ -17,55 +17,48 @@ Major dependencies:
 - glfw: Manages window creation, input processing, and system interactions.
 - imgui: Enables the creation and management of an interactive GUI.
 """
+import imgui
 # Standard library and third-party imports
 import logging
+import moderngl
 import os
 import sys
 import time
-from pathlib import Path
-
-import imgui
-import moderngl
 from imgui.integrations.glfw import GlfwRenderer
 
-# Ensure the package root is in sys.path so that the local modules can be imported when PyInstaller runs the script
-current_dir = Path(__file__).resolve().parent
-parent_dir = current_dir.parent
-sys.path.insert(0, str(parent_dir))  # Add parent directory to sys.path
-
-# Debug print statements
-print("Current directory:", current_dir)
-print("Parent directory:", parent_dir)
-print("sys.path:", sys.path)
-
-# Local modules - libraries
-from PyPlasmaFractal.mylib.config.config_path_manager import ConfigPathManager
-from PyPlasmaFractal.mylib.config.json_file_storage import JsonFileStorage
-from PyPlasmaFractal.mylib.config.storage import StorageItemNotFoundError
-from PyPlasmaFractal.mylib.config.function_registry import FunctionRegistry
-from PyPlasmaFractal.mylib.gfx.animation_timer import AnimationTimer
-from PyPlasmaFractal.mylib.gfx.fps import FpsCalculator
-from PyPlasmaFractal.mylib.gfx.frame_rate_limiter import FrameRateLimiter
-from PyPlasmaFractal.mylib.gfx.fullscreen_texture_renderer import FullscreenTextureRenderer
-from PyPlasmaFractal.mylib.gfx.separable_gaussian_blur import SeparableGaussianBlur
-from PyPlasmaFractal.mylib.gfx.texture_render_manager import PingpongTextureRenderManager
-from PyPlasmaFractal.mylib.gui.icons import Icons
-from PyPlasmaFractal.mylib.gui.window_config_manager import WindowConfigManager
-from PyPlasmaFractal.mylib.python_utils.format_exception import format_exception_ansi_colors
-from PyPlasmaFractal.mylib.named_tuples import Size2
-from PyPlasmaFractal.mylib.recording.video_recorder import VideoRecorder
-from PyPlasmaFractal.mylib.noise.fractal_noise_params import (
+from Gui import PlasmaFractalGui
+from Gui.Common import (
+    GuiNotification,
+    Icons,
+)
+from Gui.Managers import WindowConfigManager
+from Model.Config import ConfigPathManager
+from Model.Graphics import (
+    AnimationTimer,
+    FpsCalculator,
+    FrameRateLimiter,
+    FullscreenTextureRenderer,
+    PingpongTextureRenderManager,
+    PlasmaFractalRenderer,
+    SeparableGaussianBlur,
+    VideoRecorder,
+)
+from Model.Params import (
     FractalNoiseParamsType,
     NoiseAlgorithmType,
+    PlasmaFractalParams,
 )
-
-# Local modules - application
-from PyPlasmaFractal.gui.plasma_fractal_gui import PlasmaFractalGUI
-from PyPlasmaFractal.plasma_fractal_params import PlasmaFractalParams
-from PyPlasmaFractal.plasma_fractal_renderer import PlasmaFractalRenderer
-from PyPlasmaFractal.plasma_fractal_resources import resource_path
-from PyPlasmaFractal.plasma_fractal_types import ShaderFunctionType
-from PyPlasmaFractal.gui.common.common_types import GuiNotification
+from Model.Storage import (
+    FunctionRegistry,
+    JsonFileStorage,
+    StorageItemNotFoundError,
+    resource_path,
+)
+from Model.TypeModel import (
+    ShaderFunctionType,
+    Size2,
+)
+from Util import format_exception_ansi_colors
 
 glfw = None  # Global variable to store the GLFW module reference, which is imported later in the code
 
@@ -113,7 +106,7 @@ class PyPlasmaFractalApp:
         self.register_selectable_shader_functions()
 
         # Setup GUI
-        self.gui = PlasmaFractalGUI(
+        self.gui = PlasmaFractalGui(
             self.path_manager, self.shader_function_registries, self.user_videos_directory, self.desired_fps
         )
 
@@ -289,7 +282,7 @@ class PyPlasmaFractalApp:
 
         self.im_gui_renderer = GlfwRenderer(window)
 
-        fonts_dir = resource_path('fonts')
+        fonts_dir = resource_path('../resources/fonts')
 
         # Replace default font with custom font
         fonts = imgui.get_io().fonts
@@ -308,7 +301,7 @@ class PyPlasmaFractalApp:
         """
         Registers user-selectable shader functions.
         """
-        shaders_path = resource_path('shaders')
+        shaders_path = resource_path('../resources/shaders')
         descriptor_filter = '*.descr.json'
 
         function_dirs = {
@@ -552,7 +545,6 @@ class PyPlasmaFractalApp:
 
 
 if __name__ == "__main__":
-
     try:
         app = PyPlasmaFractalApp()
         app.run()

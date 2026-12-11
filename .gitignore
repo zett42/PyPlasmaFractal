@@ -2,7 +2,7 @@
 .pytest_cache
 .venv
 __pycache__
-imgui.ini
+resources/imgui.ini
 /_experiments
 /dist
 /build
