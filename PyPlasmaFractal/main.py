@@ -17,7 +17,7 @@ Major dependencies:
 - glfw: Manages window creation, input processing, and system interactions.
 - imgui: Enables the creation and management of an interactive GUI.
 """
-# Standard library and third-party imports
+
 import logging
 import os
 import sys
@@ -44,6 +44,7 @@ from Model.Graphics import (
     SeparableGaussianBlur,
     VideoRecorder,
 )
+from Model.Io import IoManager
 from Model.Params import (
     FractalNoiseParamsType,
     NoiseAlgorithmType,
@@ -90,11 +91,13 @@ class PyPlasmaFractalApp:
         self.is_fullscreen = False
 
         # Setup paths
+        ioman = IoManager()
+
         self.path_manager = ConfigPathManager(self.app_name, self.app_author, app_specific_path=resource_path(''))
 
         # Setup video recording
         self.user_videos_directory = self.path_manager.user_specific_path / 'videos'
-        self.user_videos_directory.mkdir(parents=True, exist_ok=True)
+        #self.user_videos_directory.mkdir(parents=True, exist_ok=True)
         self.recorder = VideoRecorder()
 
         # Initialize timing-related variables
