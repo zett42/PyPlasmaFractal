@@ -1,5 +1,9 @@
 import datetime
+from pathlib import Path
+from typing import Union
+
 import imgui
+
 from PyPlasmaFractal.Gui.Common import (
     GuiNotification,
     confirm_dialog,
@@ -7,8 +11,6 @@ from PyPlasmaFractal.Gui.Common import (
     open_folder_button,
 )
 from PyPlasmaFractal.Gui.Managers import NotificationManager
-from pathlib import Path
-from typing import Union
 
 
 class RecordingTab:

@@ -1,11 +1,12 @@
-from Model.TypeModel import (
-    FloatParamType,
-    ParamType,
-)
 from typing import (
     Any,
     Dict,
     List,
+)
+
+from Model.TypeModel import (
+    FloatParamType,
+    ParamType,
 )
 
 

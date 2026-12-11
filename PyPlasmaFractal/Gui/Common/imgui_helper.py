@@ -2,13 +2,14 @@
 This module provides wrapper functions for ImGui controls to update attributes of objects or elements in lists more directly, with less code. 
 """
 
-import imgui
-import numpy as np
 import re
 from contextlib import contextmanager
 from enum import Enum
 from pathlib import Path
 from typing import *
+
+import imgui
+import numpy as np
 
 from Util import trim_path_with_ellipsis
 

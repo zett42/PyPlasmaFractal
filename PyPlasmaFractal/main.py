@@ -17,13 +17,14 @@ Major dependencies:
 - glfw: Manages window creation, input processing, and system interactions.
 - imgui: Enables the creation and management of an interactive GUI.
 """
-import imgui
 # Standard library and third-party imports
 import logging
-import moderngl
 import os
 import sys
 import time
+
+import imgui
+import moderngl
 from imgui.integrations.glfw import GlfwRenderer
 
 from Gui import PlasmaFractalGui

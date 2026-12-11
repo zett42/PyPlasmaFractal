@@ -1,7 +1,8 @@
 import logging
-import moderngl
 from hashlib import sha256
 from typing import *
+
+import moderngl
 
 from .shader_template_system import (
     ShaderTemplateResolver,

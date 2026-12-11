@@ -1,13 +1,14 @@
-﻿import imgui
-import random
+﻿import random
+from pathlib import Path
+from typing import *
+
+import imgui
+
 from Model.Config import ConfigPathManager
 from Model.Params import PlasmaFractalParams
 from Model.Storage import FunctionRegistry
 from Model.TypeModel import ShaderFunctionType
 from Util import modify_rgba_color_hsv
-from pathlib import Path
-from typing import *
-
 from .Common import (
     GuiNotification,
     confirm_dialog,

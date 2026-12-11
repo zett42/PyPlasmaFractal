@@ -1,7 +1,8 @@
-import imgui
 import logging
 from pathlib import Path
 from typing import *
+
+import imgui
 
 
 class Icons:

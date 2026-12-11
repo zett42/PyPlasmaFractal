@@ -1,6 +1,7 @@
 import configparser
-from appdirs import user_config_dir
 from pathlib import Path
+
+from appdirs import user_config_dir
 
 
 class WindowConfigManager:

@@ -1,6 +1,7 @@
+from typing import Tuple
+
 import moderngl
 import numpy as np
-from typing import Tuple
 
 
 class PingpongTextureRenderManager:

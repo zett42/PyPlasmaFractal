@@ -1,5 +1,8 @@
-import imgui
 import logging
+from pathlib import Path
+
+import imgui
+
 from Model.Storage import resource_path
 from PyPlasmaFractal.Gui.Common import (
     GuiNotification,
@@ -14,7 +17,6 @@ from PyPlasmaFractal.Model.Storage import (
     JsonFileStorage,
     StorageSourceManager,
 )
-from pathlib import Path
 
 
 class PresetTab:

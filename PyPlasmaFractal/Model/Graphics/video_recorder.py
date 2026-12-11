@@ -1,8 +1,9 @@
-import imageio
 import logging
+from typing import Tuple
+
+import imageio
 import moderngl
 import numpy as np
-from typing import Tuple
 
 
 class VideoRecorderException(Exception):

@@ -1,6 +1,7 @@
+from typing import *
+
 import moderngl
 import numpy as np
-from typing import *
 
 from ..Config import GlslGenerator
 from ..Params import PlasmaFractalParams

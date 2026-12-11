@@ -1,3 +1,15 @@
 from .enums import ShaderFunctionType
-from .namedtuples import Vec2, Size2, ParamRange
-from .param_types import ParamType, StructuredParamType, IntParamType, FloatParamType, ColorParamType, AngleParamType, DynamicEnumType
+from .namedtuples import (
+    ParamRange,
+    Size2,
+    Vec2,
+)
+from .param_types import (
+    AngleParamType,
+    ColorParamType,
+    DynamicEnumType,
+    FloatParamType,
+    IntParamType,
+    ParamType,
+    StructuredParamType,
+)

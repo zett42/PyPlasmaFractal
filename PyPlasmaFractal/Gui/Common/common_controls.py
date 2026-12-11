@@ -1,17 +1,18 @@
-import imgui
 import logging
 import math
 import os
 import platform
+from pathlib import Path
+from typing import *
+
+import imgui
+
 from Gui.Common import imgui_helper as ih
 from Model.Params import PlasmaFractalParams
 from Model.Storage import (
     FunctionParam,
     FunctionRegistry,
 )
-from pathlib import Path
-from typing import *
-
 from .ansi_style import AnsiStyle
 from .icons import Icons
 
