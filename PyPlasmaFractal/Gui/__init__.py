@@ -1,1 +1,1 @@
-
+from .plasma_fractal_gui import PlasmaFractalGui

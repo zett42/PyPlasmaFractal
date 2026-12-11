@@ -26,8 +26,8 @@ class PresetTab:
 
         # self.app_storage = JsonFileStorage(Path(path_manager.app_specific_path) / 'presets', list_extension=False)
         # self.user_storage = JsonFileStorage(Path(path_manager.user_specific_path) / 'presets', list_extension=False)
-        self.app_storage = JsonFileStorage(resource_path("../resources/presets"))
-        self.user_storage = JsonFileStorage(resource_path("../resources/presets"))
+        self.app_storage = JsonFileStorage(resource_path("./resources/presets"))
+        self.user_storage = JsonFileStorage(resource_path("./resources/presets"))
         self.storage_manager = StorageSourceManager(self.app_storage, self.user_storage)
 
         self.notifications = notifications

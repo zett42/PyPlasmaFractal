@@ -5,11 +5,12 @@ This module provides wrapper functions for ImGui controls to update attributes o
 import imgui
 import numpy as np
 import re
-from PyPlasmaFractal.Util import trim_path_with_ellipsis
 from contextlib import contextmanager
 from enum import Enum
 from pathlib import Path
 from typing import *
+
+from Util import trim_path_with_ellipsis
 
 IndexType = Union[int, Hashable]
 

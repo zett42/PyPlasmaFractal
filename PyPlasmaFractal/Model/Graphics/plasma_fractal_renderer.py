@@ -49,7 +49,7 @@ class PlasmaFractalRenderer:
         self.warp_scale = Vec2(1.0, 1.0)
 
         # Get the shaders directory relative to the current script's directory
-        shader_base_directory = resource_path('../resources/shaders')
+        shader_base_directory = resource_path('./resources/shaders')
 
         # Load the shader sources into a dictionary to avoid repeated file system access, when a different shader variant is choosen
         shader_storage = DictTextFileStorage(shader_base_directory, '*.glsl')

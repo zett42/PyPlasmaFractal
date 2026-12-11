@@ -282,7 +282,7 @@ class PyPlasmaFractalApp:
 
         self.im_gui_renderer = GlfwRenderer(window)
 
-        fonts_dir = resource_path('../resources/fonts')
+        fonts_dir = resource_path('./resources/fonts')
 
         # Replace default font with custom font
         fonts = imgui.get_io().fonts
@@ -301,7 +301,7 @@ class PyPlasmaFractalApp:
         """
         Registers user-selectable shader functions.
         """
-        shaders_path = resource_path('../resources/shaders')
+        shaders_path = resource_path('./resources/shaders')
         descriptor_filter = '*.descr.json'
 
         function_dirs = {
