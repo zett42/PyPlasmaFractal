@@ -1,0 +1,254 @@
+{
+    "description": "Feedback warp functions",
+    "functions": {
+      "swirl": {
+        "display_name": "Swirl",
+        "description": "Applies a swirling effect, useful to simulate the flow effect of liquids or gases.",
+        "fractal_noise_variant": "deriv",
+        "params": [
+          {
+            "name": "radial_strength",
+            "param_type": "float",
+            "display_name": "Radial Strength",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.02,
+            "description": "Controls the strength of the radial component of the swirl effect."
+          },
+          {
+            "name": "swirl_strength",
+            "param_type": "float",
+            "display_name": "Swirl Strength",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.08,
+            "description": "Determines the intensity of the angular distortion in the swirl."
+          },
+          {
+            "name": "isolation_factor",
+            "param_type": "float",
+            "display_name": "Isolation Factor",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.0,
+            "description": "Adjusts how localized the swirl effect is within the texture."
+          }
+        ]
+      },
+      "swirl_sigmoid": {
+        "display_name": "Swirl Sigmoid",
+        "description": "Swirling effect with sigmoid transition for smooth blending.",
+        "fractal_noise_variant": "deriv",
+        "params": [
+          {
+            "name": "radial_strength",
+            "param_type": "float",
+            "display_name": "Radial Strength",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.02,
+            "description": "Controls the strength of the radial component of the swirl effect."
+          },
+          {
+            "name": "swirl_strength",
+            "param_type": "float",
+            "display_name": "Swirl Strength",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.08,
+            "description": "Determines the intensity of the angular distortion in the swirl."
+          },
+          {
+            "name": "transition_sharpness",
+            "param_type": "float",
+            "display_name": "Transition Sharpness",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.0,
+            "description": "Adjusts the sharpness of the transition effect."
+          },
+          {
+            "name": "transition_point",
+            "param_type": "float",
+            "display_name": "Transition Point",
+            "logarithmic": false,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.5,
+            "description": "Sets the midpoint for the sigmoid transition, controlling where the transition occurs."
+          }
+        ]
+      },
+      "swirl_sigmoid_distorted": {
+        "display_name": "Swirl Sigmoid Distorted",
+        "description": "Combines swirling with sigmoid transitions and additional noise distortions.",
+        "fractal_noise_variant": "deriv",
+        "params": [
+          {
+            "name": "radial_strength",
+            "param_type": "float",
+            "display_name": "Radial Strength",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.02,
+            "description": "Controls the strength of the radial component of the swirl effect."
+          },
+          {
+            "name": "swirl_strength",
+            "param_type": "float",
+            "display_name": "Swirl Strength",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.08,
+            "description": "Determines the intensity of the angular distortion in the swirl."
+          },
+          {
+            "name": "transition_sharpness",
+            "param_type": "float",
+            "display_name": "Transition Sharpness",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.0,
+            "description": "Adjusts the sharpness of the transition effect."
+          },
+          {
+            "name": "transition_point",
+            "param_type": "float",
+            "display_name": "Transition Point",
+            "logarithmic": false,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.5,
+            "description": "Sets the midpoint for the sigmoid transition, controlling where the transition occurs."
+          },
+          {
+            "name": "error_scale",
+            "param_type": "float",
+            "display_name": "Error Scale",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.0,
+            "description": "Scales the effect of noise-based error on the texture coordinates."
+          },
+          {
+            "name": "error_threshold",
+            "param_type": "float",
+            "display_name": "Error Threshold",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.0,
+            "description": "Defines the threshold at which the error effect begins to apply."
+          },
+          {
+            "name": "error_midpoint",
+            "param_type": "float",
+            "display_name": "Error Midpoint",
+            "logarithmic": false,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.5,
+            "description": "Sets the midpoint for the sigmoid function controlling error transitions."
+          },
+          {
+            "name": "error_strength",
+            "param_type": "float",
+            "display_name": "Error Strength",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.3,
+            "description": "Magnifies the impact of the noise-induced error on the angular displacement."
+          },
+          {
+            "name": "error_speed",
+            "param_type": "float",
+            "display_name": "Error Speed",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.3,
+            "description": "Modifies the speed at which the error pattern evolves over time."
+          }
+        ]
+      },
+      "swirl_hue": {
+        "display_name": "Swirl Hue",
+        "description": "Swirling effect with strength dependent on the hue of the noise color.",
+        "fractal_noise_variant": "deriv",
+        "params": [
+          {
+            "name": "radial_strength",
+            "param_type": "float",
+            "display_name": "Radial Strength",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.02,
+            "description": "Controls the strength of the radial component of the swirl effect."
+          },
+          {
+            "name": "swirl_strength",
+            "param_type": "float",
+            "display_name": "Swirl Strength",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.08,
+            "description": "Determines the intensity of the angular distortion in the swirl."
+          },
+          {
+            "name": "isolation_factor",
+            "param_type": "float",
+            "display_name": "Isolation Factor",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.0,
+            "description": "Adjusts how localized the swirl effect is within the texture."
+          },
+          {
+            "name": "hue",
+            "param_type": "color",
+            "display_name": "Hue",
+            "logarithmic": false,
+            "min": 0.0,
+            "max": 1.0,
+            "default": [1.0, 0.0, 0.0, 1.0],
+            "description": "The target hue to influence the swirl strength."
+          },
+          {
+            "name": "hue_range",
+            "param_type": "float",
+            "display_name": "Hue Range",
+            "logarithmic": false,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.2,
+            "description": "The range within which the hue affects the swirl strength."
+          },
+          {
+            "name": "hue_base_factor",
+            "param_type": "float",
+            "display_name": "Hue Base Factor",
+            "logarithmic": false,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.1,
+            "description": "A base factor added to the final swirl strength factor."
+          }
+        ]
+      }
+    }
+  }
+  

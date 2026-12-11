@@ -1,4 +1,4 @@
-![PyPlasmaFractal Header](images/screenshot2.png)
+![PyPlasmaFractal Header](resources/images/screenshot2.png)
 
 # PyPlasmaFractal
 
