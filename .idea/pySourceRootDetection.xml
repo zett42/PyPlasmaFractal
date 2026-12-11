@@ -5,6 +5,8 @@
       <set>
         <option value="$PROJECT_DIR$/PyPlasmaFractal/Gui" />
         <option value="$PROJECT_DIR$/PyPlasmaFractal/Model" />
+        <option value="$PROJECT_DIR$/PyPlasmaFractal" />
+        <option value="$PROJECT_DIR$" />
       </set>
     </option>
   </component>
