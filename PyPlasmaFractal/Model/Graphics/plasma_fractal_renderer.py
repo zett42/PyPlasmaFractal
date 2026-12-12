@@ -13,7 +13,7 @@ from ..Storage import (
     resource_path,
 )
 from ..TypeModel import (
-    ShaderFunctionType,
+    ShaderType,
     Vec2,
 )
 
@@ -30,7 +30,7 @@ class PlasmaFractalRenderer:
         shader_cache (VariantShaderCache): Caches and manages shader variants.
     """
 
-    def __init__(self, ctx: moderngl.Context, shader_function_registries: Dict[ShaderFunctionType, FunctionRegistry]):
+    def __init__(self, ctx: moderngl.Context, shader_function_registries: Dict[ShaderType, FunctionRegistry]):
         """
         Initializes a new instance of the PlasmaFractalRenderer class.
 
@@ -58,10 +58,10 @@ class PlasmaFractalRenderer:
         # Provide the shader sources to the cache.
         self.shader_cache = VariantShaderCache(ctx, 'vertex_shader.glsl', 'fragment_shader.glsl', shader_storage)
 
-        self.noise_function_registry = shader_function_registries[ShaderFunctionType.NOISE]
-        self.blend_function_registry = shader_function_registries[ShaderFunctionType.BLEND]
-        self.warp_function_registry = shader_function_registries[ShaderFunctionType.WARP]
-        self.color_function_registry = shader_function_registries[ShaderFunctionType.COLOR]
+        self.noise_function_registry = shader_function_registries[ShaderType.NOISE]
+        self.blend_function_registry = shader_function_registries[ShaderType.BLEND]
+        self.warp_function_registry = shader_function_registries[ShaderType.WARP]
+        self.color_function_registry = shader_function_registries[ShaderType.COLOR]
 
     def _create_fullscreen_quad(self) -> moderngl.Buffer:
         """

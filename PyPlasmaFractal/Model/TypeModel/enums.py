@@ -1,7 +1,7 @@
 from enum import Enum
 
 
-class ShaderFunctionType(Enum):
+class ShaderType(Enum):
     NOISE = 'noise'
     BLEND = 'blend'
     WARP = 'warp'

@@ -13,7 +13,7 @@ from ..Storage import (
     SerializableConfig,
 )
 from ..TypeModel import (
-    ShaderFunctionType,
+    ShaderType,
     Vec2,
 )
 
@@ -79,15 +79,15 @@ class PlasmaFractalParams(SerializableConfig):
     OCTAVE_TIME_OFFSET_MIN = 0.0
     OCTAVE_TIME_OFFSET_MAX = 20.0
 
-    def __init__(self, shader_function_registries: Dict[ShaderFunctionType, FunctionRegistry]):
+    def __init__(self, shader_function_registries: Dict[ShaderType, FunctionRegistry]):
         super().__init__()
 
         # Initialize private variables (not serialized)
         self._shader_function_registries = shader_function_registries
-        self._noise_function_registry = shader_function_registries[ShaderFunctionType.NOISE]
-        self._blend_function_registry = shader_function_registries[ShaderFunctionType.BLEND]
-        self._warp_function_registry = shader_function_registries[ShaderFunctionType.WARP]
-        self._color_function_registry = shader_function_registries[ShaderFunctionType.COLOR]
+        self._noise_function_registry = shader_function_registries[ShaderType.NOISE]
+        self._blend_function_registry = shader_function_registries[ShaderType.BLEND]
+        self._warp_function_registry = shader_function_registries[ShaderType.WARP]
+        self._color_function_registry = shader_function_registries[ShaderType.COLOR]
 
         # Initialize general settings
         self.speed = 1.0

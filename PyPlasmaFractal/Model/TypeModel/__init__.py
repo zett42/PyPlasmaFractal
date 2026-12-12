@@ -1,4 +1,4 @@
-from .enums import ShaderFunctionType
+from .enums import ShaderType
 from .namedtuples import (
     ParamRange,
     Size2,

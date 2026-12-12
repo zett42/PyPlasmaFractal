@@ -7,7 +7,7 @@ import imgui
 from Model.Config import ConfigPathManager
 from Model.Params import PlasmaFractalParams
 from Model.Storage import FunctionRegistry
-from Model.TypeModel import ShaderFunctionType
+from Model.TypeModel import ShaderType
 from Util import modify_rgba_color_hsv
 from .Common import (
     GuiNotification,
@@ -44,7 +44,7 @@ class PlasmaFractalGui:
     def __init__(
             self,
             path_manager: ConfigPathManager,
-            function_registries: Dict[ShaderFunctionType, FunctionRegistry],
+            function_registries: Dict[ShaderType, FunctionRegistry],
             recording_directory: Union[Path, str],
             default_recording_fps: int
     ):
@@ -65,10 +65,10 @@ class PlasmaFractalGui:
 
         # Initialize tab objects
 
-        noise_function_registry = function_registries[ShaderFunctionType.NOISE]
-        blend_function_registry = function_registries[ShaderFunctionType.BLEND]
-        warp_function_registry = function_registries[ShaderFunctionType.WARP]
-        color_function_registry = function_registries[ShaderFunctionType.COLOR]
+        noise_function_registry = function_registries[ShaderType.NOISE]
+        blend_function_registry = function_registries[ShaderType.BLEND]
+        warp_function_registry = function_registries[ShaderType.WARP]
+        color_function_registry = function_registries[ShaderType.COLOR]
 
         self.noise_tab = NoiseTab(noise_function_registry)
         self.feedback_tab = FeedbackTab(blend_function_registry, warp_function_registry, noise_function_registry)

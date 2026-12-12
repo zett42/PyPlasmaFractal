@@ -57,7 +57,7 @@ from Model.Storage import (
     resource_path,
 )
 from Model.TypeModel import (
-    ShaderFunctionType,
+    ShaderType,
     Size2,
 )
 from Util import format_exception_ansi_colors
@@ -309,10 +309,10 @@ class PyPlasmaFractalApp:
         descriptor_filter = '*.descr.json'
 
         function_dirs = {
-            ShaderFunctionType.NOISE: 'noise_functions',
-            ShaderFunctionType.BLEND: 'blend_functions',
-            ShaderFunctionType.WARP: 'warp_functions',
-            ShaderFunctionType.COLOR: 'color_functions',
+            ShaderType.NOISE: 'noise_functions',
+            ShaderType.BLEND: 'blend_functions',
+            ShaderType.WARP: 'warp_functions',
+            ShaderType.COLOR: 'color_functions',
         }
 
         custom_param_types = [

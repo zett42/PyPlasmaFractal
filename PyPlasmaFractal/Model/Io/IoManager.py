@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from .ShaderRegistry import ShaderRegistry
-from Model.TypeModel import ShaderFunctionType
+from Model.TypeModel import ShaderType
 
 
 class IoManager:
@@ -27,7 +27,7 @@ class IoManager:
         self.builtin_presets_dir = self.resources_dir / "presets"
         self.shaders_dir = self.resources_dir / "shaders"
 
-        self._data = {e: ShaderRegistry(e, self.shaders_dir) for e in ShaderFunctionType}
+        self._data = {e: ShaderRegistry(e, self.shaders_dir) for e in ShaderType}
 
         for s_type, func in self._data.items():
             print(s_type)
