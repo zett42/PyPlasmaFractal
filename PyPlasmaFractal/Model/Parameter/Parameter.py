@@ -159,7 +159,7 @@ class FloatParameter(Parameter, SupportsFloat):
             obj["name"],
             obj["display_name"],
             obj["description"],
-            obj["logarithmic"],
+            obj["logarithmic"] if "logarithmic" in obj else False,
             obj["min"],
             obj["max"],
             obj["default"],
@@ -383,10 +383,10 @@ class ColorParameter(Parameter, Color):
             description: str,
             default: Tuple[float, float, float, float],
             value: Tuple[float, float, float, float] = (
-                    0,
-                    0,
-                    0,
-                    1,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
             )
     ):
         self._name = name
@@ -395,7 +395,8 @@ class ColorParameter(Parameter, Color):
         self._default = Color(*default)
 
         # todo: this is currently calling Parameter.__init__ instead of Color.__init__
-        super().__init__(*value)
+        #super(Color).__init__(*value)
+        Color.__init__(self, *value)
 
     @property
     def value(self) -> T:

@@ -181,7 +181,11 @@ class ColorShader(Shader):
             name = k
             display_name = v["display_name"]
             description = v["description"]
-            parameter_groups = v["param_groups"]
+            if "param_groups" in v:
+                parameter_groups = v["param_groups"]
+            else:
+                parameter_groups = {}
+
             parameters = Shader._process_parameters(v["params"])
 
             s = ColorShader(name, display_name, description, parameter_groups, parameters)
