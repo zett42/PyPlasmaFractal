@@ -96,16 +96,16 @@ class IntParameter(Parameter, SupportsInt):
             description: str,
             minimum: int,
             maximum: int,
-            default: int,
-            value: int = 0
+            default: int
     ):
-        self._value = value
+
         self._name = name
         self._display_name = display_name
         self._description = description
         self._minimum = minimum
         self._maximum = maximum
         self._default = default
+        self._value = default
 
     def __int__(self) -> int:
         return int(self._value)
@@ -137,6 +137,7 @@ class IntParameter(Parameter, SupportsInt):
     @value.setter
     def value(self, value: int):
         assert_type(value, int)
+        self._value = value
 
     @property
     def type_name(self) -> str:
@@ -175,17 +176,29 @@ class FloatParameter(Parameter, SupportsFloat):
             logarithmic: bool,
             minimum: float | int,
             maximum: float | int,
-            default: float | int,
-            value: float | int = 0.0
+            default: float | int
     ):
-        self._value = value
+
         self._name = name
         self._display_name = display_name
         self._description = description
         self._logarithmic = logarithmic
+
+        # if not minimum <= maximum:
+        #     raise ValueError(f"Minimum must be less than or equal to maximum ({minimum=}, {maximum=})")
+
         self._minimum = minimum
         self._maximum = maximum
+
+        # if default < minimum:
+        #     self._default = minimum
+        # elif maximum < default:
+        #     self._default = maximum
+        # else:
+        #     self._default = default
         self._default = default
+
+        self._value = default
 
     def __float__(self) -> float:
         return self._value
@@ -267,9 +280,10 @@ class AngleParameter(FloatParameter):
             logarithmic: bool,
             minimum: float | int,
             maximum: float | int,
-            default: float | int,
-            value: float | int = 0.0
+            default: float | int
     ):
+        normalized_default = AngleParameter.normalize_angle(default)
+
         super().__init__(
             name,
             display_name,
@@ -277,9 +291,10 @@ class AngleParameter(FloatParameter):
             logarithmic,
             AngleParameter.normalize_angle(minimum),
             AngleParameter.normalize_angle(maximum),
-            AngleParameter.normalize_angle(default),
-            AngleParameter.normalize_angle(value)
+            normalized_default
         )
+
+        self.value = normalized_default
 
     def __repr__(self) -> str:
         # args = [
@@ -394,8 +409,6 @@ class ColorParameter(Parameter, Color):
         self._description = description
         self._default = Color(*default)
 
-        # todo: this is currently calling Parameter.__init__ instead of Color.__init__
-        #super(Color).__init__(*value)
         Color.__init__(self, *value)
 
     @property

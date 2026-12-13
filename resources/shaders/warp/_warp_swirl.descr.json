@@ -1,7 +1,11 @@
 {
-    "description": "Feedback warp functions",
-    "functions": {
-      "swirl": {
+  "description": {
+    "warp": "Feedback warp functions"
+  },
+  "functions": {
+    "warp": [
+      {
+        "name": "swirl",
         "display_name": "Swirl",
         "description": "Applies a swirling effect, useful to simulate the flow effect of liquids or gases.",
         "fractal_noise_variant": "deriv",
@@ -38,7 +42,8 @@
           }
         ]
       },
-      "swirl_sigmoid": {
+      {
+        "name": "swirl_sigmoid",
         "display_name": "Swirl Sigmoid",
         "description": "Swirling effect with sigmoid transition for smooth blending.",
         "fractal_noise_variant": "deriv",
@@ -85,7 +90,8 @@
           }
         ]
       },
-      "swirl_sigmoid_distorted": {
+      {
+        "name": "swirl_sigmoid_distorted",
         "display_name": "Swirl Sigmoid Distorted",
         "description": "Combines swirling with sigmoid transitions and additional noise distortions.",
         "fractal_noise_variant": "deriv",
@@ -182,7 +188,8 @@
           }
         ]
       },
-      "swirl_hue": {
+      {
+        "name": "swirl_hue",
         "display_name": "Swirl Hue",
         "description": "Swirling effect with strength dependent on the hue of the noise color.",
         "fractal_noise_variant": "deriv",
@@ -221,10 +228,12 @@
             "name": "hue",
             "param_type": "color",
             "display_name": "Hue",
-            "logarithmic": false,
-            "min": 0.0,
-            "max": 1.0,
-            "default": [1.0, 0.0, 0.0, 1.0],
+            "default": [
+              1.0,
+              0.0,
+              0.0,
+              1.0
+            ],
             "description": "The target hue to influence the swirl strength."
           },
           {
@@ -249,6 +258,7 @@
           }
         ]
       }
-    }
+    ]
   }
+}
   

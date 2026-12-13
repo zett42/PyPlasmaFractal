@@ -1,0 +1,475 @@
+{
+  "title": "ShaderDefinition",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "object",
+      "properties": {
+        "blend": {
+          "type": "string",
+          "description": "The description of blend functions."
+        },
+        "color": {
+          "type": "string",
+          "description": "The description of color functions."
+        },
+        "noise": {
+          "type": "string",
+          "description": "The description of noise functions."
+        },
+        "warp": {
+          "type": "string",
+          "description": "The description of warp functions."
+        }
+      },
+      "description": "The description of one or more function types.  Keys may be repeated across files, but it is nondeterministic which one will be used if they are different.",
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "blend"
+          ]
+        },
+        {
+          "required": [
+            "color"
+          ]
+        },
+        {
+          "required": [
+            "noise"
+          ]
+        },
+        {
+          "required": [
+            "warp"
+          ]
+        }
+      ]
+    },
+    "functions": {
+      "type": "object",
+      "properties": {
+        "blend": {
+          "type": "array",
+          "description": "The collection of defined blend functions.  Can be split across multiple files.",
+          "items": {
+            "$ref": "#/$defs/BlendFunction"
+          }
+        },
+        "warp": {
+          "type": "array",
+          "description": "The collection of defined warp functions.  Can be split across multiple files.",
+          "items": {
+            "$ref": "#/$defs/WarpFunction"
+          }
+        },
+        "noise": {
+          "type": "array",
+          "description": "The collection of defined noise functions.  Can be split across multiple files.",
+          "items": {
+            "$ref": "#/$defs/NoiseFunction"
+          }
+        },
+        "color": {
+          "type": "array",
+          "description": "The collection of defined color functions.  Can be split across multiple files.",
+          "items": {
+            "$ref": "#/$defs/ColorFunction"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "blend"
+          ]
+        },
+        {
+          "required": [
+            "warp"
+          ]
+        },
+        {
+          "required": [
+            "noise"
+          ]
+        },
+        {
+          "required": [
+            "color"
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "description",
+    "functions"
+  ],
+  "$defs": {
+    "NoiseFunction": {
+      "type": "object",
+      "description": "The definition of a noise function shader.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/FunctionName"
+        },
+        "display_name": {
+          "$ref": "#/$defs/FunctionDisplayName"
+        },
+        "description": {
+          "$ref": "#/$defs/FunctionDescription"
+        },
+        "params": {
+          "$ref": "#/$defs/FunctionParameters"
+        },
+        "min_value": {
+          "type": "number"
+        },
+        "max_value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "display_name",
+        "description",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "ColorFunction": {
+      "type": "object",
+      "description": "The definition of a color function shader.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/FunctionName"
+        },
+        "display_name": {
+          "$ref": "#/$defs/FunctionDisplayName"
+        },
+        "description": {
+          "$ref": "#/$defs/FunctionDescription"
+        },
+        "params": {
+          "$ref": "#/$defs/FunctionParameters"
+        }
+      },
+      "required": [
+        "name",
+        "display_name",
+        "description",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "WarpFunction": {
+      "type": "object",
+      "description": "The definition of a warp function shader.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/FunctionName"
+        },
+        "display_name": {
+          "$ref": "#/$defs/FunctionDisplayName"
+        },
+        "description": {
+          "$ref": "#/$defs/FunctionDescription"
+        },
+        "params": {
+          "$ref": "#/$defs/FunctionParameters"
+        },
+        "fractal_noise_variant": {
+          "description": "TODO: figure out what this actually does!",
+          "enum": [
+            "deriv",
+            "double"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "display_name",
+        "description",
+        "params",
+        "fractal_noise_variant"
+      ],
+      "additionalProperties": false
+    },
+    "BlendFunction": {
+      "type": "object",
+      "description": "The definition of a blend function shader.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/FunctionName"
+        },
+        "display_name": {
+          "$ref": "#/$defs/FunctionDisplayName"
+        },
+        "description": {
+          "$ref": "#/$defs/FunctionDescription"
+        },
+        "params": {
+          "$ref": "#/$defs/FunctionParameters"
+        }
+      },
+      "required": [
+        "name",
+        "display_name",
+        "description",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "FunctionName": {
+      "type": "string",
+      "description": "The function's internal name."
+    },
+    "FunctionDisplayName": {
+      "type": "string",
+      "description": "The name of the function displayed in the GUI."
+    },
+    "FunctionDescription": {
+      "type": "string",
+      "description": "The function's description."
+    },
+    "FunctionParameters": {
+      "type": "array",
+      "description": "The (possibly empty) collection of parameters that the function takes.  Used to create GUI controls for the function.",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Parameter"
+          },
+          {
+            "$ref": "#/$defs/ParameterGroup"
+          }
+        ]
+      }
+    },
+    "ParameterGroup": {
+      "type": "object",
+      "description": "A collection of parameters grouped under a collapsable header in the GUI.",
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "description": "The name used for the collapsable header."
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "description": "The collection of parameters."
+        }
+      },
+      "required": [
+        "display_name",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "Parameter": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IntParameter"
+        },
+        {
+          "$ref": "#/$defs/FloatParameter"
+        },
+        {
+          "$ref": "#/$defs/AngleParameter"
+        },
+        {
+          "$ref": "#/$defs/ColorParameter"
+        }
+      ]
+    },
+    "ParameterName": {
+      "type": "string",
+      "description": "The parameter's internal name."
+    },
+    "ParameterDisplayName": {
+      "type": "string",
+      "description": "The parameter's name used in the GUI."
+    },
+    "ParameterDescription": {
+      "type": "string",
+      "description": "The parameter's description used in the GUI."
+    },
+    "IntParameter": {
+      "type": "object",
+      "description": "A parameter that takes an integer value.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ParameterName"
+        },
+        "display_name": {
+          "$ref": "#/$defs/ParameterDisplayName"
+        },
+        "param_type": {
+          "type": "string",
+          "const": "int",
+          "description": "The datatype of the parameter.  Used to select the appropriate GUI control."
+        },
+        "min": {
+          "type": "number",
+          "description": "The minimum value selectable in the GUI control."
+        },
+        "max": {
+          "type": "number",
+          "description": "The maximum value selectable in the GUI control."
+        },
+        "default": {
+          "type": "number",
+          "description": "The default value of the GUI control (and thus the parameter)."
+        },
+        "description": {
+          "$ref": "#/$defs/ParameterDescription"
+        }
+      },
+      "required": [
+        "name",
+        "display_name",
+        "param_type",
+        "min",
+        "max",
+        "default",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "FloatParameter": {
+      "type": "object",
+      "description": "A parameter that takes a floating point value.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ParameterName"
+        },
+        "display_name": {
+          "$ref": "#/$defs/ParameterDisplayName"
+        },
+        "param_type": {
+          "type": "string",
+          "const": "float",
+          "description": "The datatype of the parameter.  Used to select the appropriate GUI control."
+        },
+        "logarithmic": {
+          "type": "boolean",
+          "description": "If true, use a logarithmically-scaled GUI control.  Otherwise, don't.",
+          "default": false
+        },
+        "min": {
+          "type": "number",
+          "description": "The minimum value selectable in the GUI control."
+        },
+        "max": {
+          "type": "number",
+          "description": "The maximum value selectable in the GUI control."
+        },
+        "default": {
+          "type": "number",
+          "description": "The default value of the GUI control (and thus the parameter)."
+        },
+        "description": {
+          "$ref": "#/$defs/ParameterDescription"
+        }
+      },
+      "required": [
+        "name",
+        "display_name",
+        "param_type",
+        "min",
+        "max",
+        "default",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "AngleParameter": {
+      "type": "object",
+      "description": "A parameter that takes a floating point value, interpreted as radians.  Normalized to the range [-pi, pi].",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ParameterName"
+        },
+        "display_name": {
+          "$ref": "#/$defs/ParameterDisplayName"
+        },
+        "param_type": {
+          "type": "string",
+          "const": "angle",
+          "description": "The datatype of the parameter.  Used to select the appropriate GUI control."
+        },
+        "logarithmic": {
+          "type": "boolean",
+          "description": "If true, use a logarithmically-scaled GUI control.  Otherwise, don't.",
+          "default": false
+        },
+        "min": {
+          "type": "number",
+          "description": "The minimum value selectable in the GUI control. Note: internally normalized to the range [-pi, pi]."
+        },
+        "max": {
+          "type": "number",
+          "description": "The maximum value selectable in the GUI control. Note: internally normalized to the range [-pi, pi]."
+        },
+        "default": {
+          "type": "number",
+          "description": "The default value of the GUI control (and thus the parameter). Note: internally normalized to the range [-pi, pi]."
+        },
+        "description": {
+          "$ref": "#/$defs/ParameterDescription"
+        }
+      },
+      "required": [
+        "name",
+        "display_name",
+        "param_type",
+        "min",
+        "max",
+        "default",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "ColorParameter": {
+      "type": "object",
+      "description": "A parameter that takes a color value.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ParameterName"
+        },
+        "display_name": {
+          "$ref": "#/$defs/ParameterDisplayName"
+        },
+        "param_type": {
+          "type": "string",
+          "const": "color",
+          "description": "The datatype of the parameter.  Used to select the appropriate GUI control."
+        },
+        "default": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "The default value of the GUI control (and thus the parameter).  The default value must be specified as an array of [red, green, blue, alpha] channel values, where 0 is no strength and 1 is full strength in the channel.  Any number may be specified but numbers less than 0 will be set to 0 and numbers greater than 1 will be set to 1."
+        },
+        "description": {
+          "$ref": "#/$defs/ParameterDescription"
+        }
+      },
+      "required": [
+        "name",
+        "display_name",
+        "param_type",
+        "default",
+        "description"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

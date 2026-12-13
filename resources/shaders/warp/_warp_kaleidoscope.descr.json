@@ -1,0 +1,87 @@
+{
+  "description": {
+    "warp": "Feedback warp functions"
+  },
+  "functions": {
+    "warp": [
+      {
+        "name": "kaleidoscope",
+        "display_name": "Kaleidoscope",
+        "description": "Creates a kaleidoscope-like effect by projecting the feedback texture into repeating cellular regions",
+        "fractal_noise_variant": "deriv",
+        "params": [
+          {
+            "name": "strength",
+            "param_type": "float",
+            "display_name": "Scale",
+            "logarithmic": true,
+            "min": -3.0,
+            "max": 3.0,
+            "default": 0.1,
+            "description": "Controls the scale of the cellular projection effect."
+          },
+          {
+            "name": "sharpness",
+            "param_type": "float",
+            "display_name": "Cell Sharpness",
+            "logarithmic": true,
+            "min": 0.01,
+            "max": 10.0,
+            "default": 2.0,
+            "description": "Controls how sharply the effect transitions between cells."
+          },
+          {
+            "name": "distortion",
+            "param_type": "float",
+            "display_name": "Cell Distortion",
+            "logarithmic": true,
+            "min": 0.0,
+            "max": 10.0,
+            "default": 0.2,
+            "description": "Adds variation to the projection effect within each cell."
+          },
+          {
+            "name": "rotation",
+            "param_type": "angle",
+            "display_name": "Rotation",
+            "logarithmic": true,
+            "min": -3.141592654,
+            "max": 3.141592653,
+            "default": 0.0,
+            "description": "Rotates the cellular projection pattern"
+          },
+          {
+            "name": "noise_rotation",
+            "param_type": "angle",
+            "display_name": "Noise Rotation",
+            "logarithmic": true,
+            "min": -3.141592654,
+            "max": 3.141592653,
+            "default": 0.0,
+            "description": "Controls how much the noise value influences the rotation"
+          },
+          {
+            "name": "border_size",
+            "param_type": "float",
+            "display_name": "Border Size",
+            "logarithmic": false,
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.0,
+            "description": "Controls the border effect strength (0.0 = no border effect, 1.0 = maximum border effect)"
+          },
+          {
+            "name": "border_fade",
+            "param_type": "float",
+            "display_name": "Border Fade Width",
+            "logarithmic": false,
+            "min": 0.01,
+            "max": 0.5,
+            "default": 0.1,
+            "description": "Width of the border fade transition"
+          }
+        ]
+      }
+    ]
+  }
+}
