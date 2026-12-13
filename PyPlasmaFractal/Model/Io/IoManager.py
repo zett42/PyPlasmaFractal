@@ -26,15 +26,4 @@ class IoManager:
         self.fonts_dir = self.resources_dir / "fonts"
         self.builtin_presets_dir = self.resources_dir / "presets"
         self.shaders_dir = self.resources_dir / "shaders"
-
-        self._data = {e: ShaderRegistry(e, self.shaders_dir) for e in ShaderType}
-
-        for s_type, func in self._data.items():
-            print(s_type)
-            for func_name, params in func._data.items():
-                print("  ", func_name)
-                print("    ", params)
-
-            print()
-
-        print()
+        self.shaders = ShaderRegistry(self.shaders_dir)

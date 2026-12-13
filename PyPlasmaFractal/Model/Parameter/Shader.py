@@ -19,33 +19,79 @@ from Model.Parameter.Parameter import (
     FloatParameter,
     IntParameter,
 )
+from Model.TypeModel import ShaderType
+
+
+class ParameterGroup:
+    def __init__(self, name, parameters):
+        self._name = name
+        self._parameters = parameters
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def parameters(self):
+        return self._parameters
+
+    def __len__(self):
+        return len(self._parameters)
+
+    def __repr__(self):
+        return f"ParameterGroup({self.name}: {len(self)})"
 
 
 class Shader(ABC):
+
+    @staticmethod
+    def _process_parameter(parameter_dict):
+        match parameter_dict["param_type"]:
+            case "int":
+                return IntParameter.from_dict(parameter_dict)
+            case "float":
+                return FloatParameter.from_dict(parameter_dict)
+            case "angle":
+                return AngleParameter.from_dict(parameter_dict)
+            case "color":
+                return ColorParameter.from_dict(parameter_dict)
+            case _ as unreachable:
+                assert_never(unreachable)
 
     @staticmethod
     def _process_parameters(params):
         parameters = []
 
         for x in params:
-            match x["param_type"]:
-                case "int":
-                    parameters.append(IntParameter.from_dict(x))
-                case "float":
-                    parameters.append(FloatParameter.from_dict(x))
-                case "angle":
-                    parameters.append(AngleParameter.from_dict(x))
-                case "color":
-                    parameters.append(ColorParameter.from_dict(x))
-                case _ as unreachable:
-                    assert_never(unreachable)
+            if "params" in x:
+                # handle param_group
+                group_name = x["display_name"]
+                group_params = Shader._process_parameters(x["params"])
+                parameters.append(ParameterGroup(group_name, group_params))
+            else:
+                param = Shader._process_parameter(x)
+                parameters.append(param)
 
         return parameters
 
 
     @classmethod
+    def __class_getitem__(cls, item):
+        match item:
+            case ShaderType.BLEND:
+                return BlendShader
+            case ShaderType.COLOR:
+                return ColorShader
+            case ShaderType.NOISE:
+                return NoiseShader
+            case ShaderType.WARP:
+                return WarpShader
+            case _:
+                raise KeyError
+
+    @classmethod
     @abstractmethod
-    def collection_from_dict(cls, obj):
+    def from_dict(cls, obj):
         pass
 
     @abstractmethod
@@ -79,18 +125,13 @@ class Shader(ABC):
 class NoiseShader(Shader):
 
     @classmethod
-    def collection_from_dict(cls, obj):
-        shaders = []
-        for k,v in obj.items():
-            name = k
-            display_name = v["display_name"]
-            description = v["description"]
-            parameters = Shader._process_parameters(v["params"])
+    def from_dict(cls, obj):
+        name = obj["name"]
+        display_name = obj["display_name"]
+        description = obj["description"]
+        parameters = Shader._process_parameters(obj["params"])
+        return NoiseShader(name, display_name, description, parameters)
 
-            s = NoiseShader(name, display_name, description, parameters)
-            shaders.append(s)
-
-        return shaders
 
     def __init__(self, name, display_name, description, parameters):
         self._name = name
@@ -105,23 +146,20 @@ class NoiseShader(Shader):
 
     def __repr__(self) -> str:
         name = self.name
-        return f"NoiseShader({name=})"
+        return f"NoiseShader({name})"
 
 class BlendShader(Shader):
 
     @classmethod
-    def collection_from_dict(cls, obj):
-        shaders = []
-        for k, v in obj.items():
-            name = k
-            display_name = v["display_name"]
-            description = v["description"]
-            parameters = Shader._process_parameters(v["params"])
+    def from_dict(cls, obj):
 
-            s = BlendShader(name, display_name, description, parameters)
-            shaders.append(s)
+        name = obj["name"]
+        display_name = obj["display_name"]
+        description = obj["description"]
+        parameters = Shader._process_parameters(obj["params"])
 
-        return shaders
+        return BlendShader(name, display_name, description, parameters)
+
 
     def __init__(self, name, display_name, description, parameters):
         self._name = name
@@ -140,19 +178,14 @@ class BlendShader(Shader):
 class WarpShader(Shader):
 
     @classmethod
-    def collection_from_dict(cls, obj):
-        shaders = []
-        for k, v in obj.items():
-            name = k
-            display_name = v["display_name"]
-            description = v["description"]
-            noise_variant = v["fractal_noise_variant"]
-            parameters = Shader._process_parameters(v["params"])
+    def from_dict(cls, obj):
+        name = obj["name"]
+        display_name = obj["display_name"]
+        description = obj["description"]
+        noise_variant = obj["fractal_noise_variant"]
+        parameters = Shader._process_parameters(obj["params"])
 
-            s = WarpShader(name, display_name, description, noise_variant, parameters)
-            shaders.append(s)
-
-        return shaders
+        return WarpShader(name, display_name, description, noise_variant, parameters)
 
     def __init__(self, name, display_name, description, noise_variant, parameters):
         self._name = name
@@ -163,7 +196,7 @@ class WarpShader(Shader):
 
     def __repr__(self) -> str:
         name = self.name
-        return f"WarpShader({name=})"
+        return f"WarpShader({name})"
 
     @property
     def parameters(self):
@@ -174,35 +207,26 @@ class WarpShader(Shader):
         return self._noise_variant
 
 class ColorShader(Shader):
+
     @classmethod
-    def collection_from_dict(cls, obj):
-        shaders = []
-        for k, v in obj.items():
-            name = k
-            display_name = v["display_name"]
-            description = v["description"]
-            if "param_groups" in v:
-                parameter_groups = v["param_groups"]
-            else:
-                parameter_groups = {}
+    def from_dict(cls, obj):
 
-            parameters = Shader._process_parameters(v["params"])
+        name = obj["name"]
+        display_name = obj["display_name"]
+        description = obj["description"]
+        parameters = Shader._process_parameters(obj["params"])
 
-            s = ColorShader(name, display_name, description, parameter_groups, parameters)
-            shaders.append(s)
+        return ColorShader(name, display_name, description, parameters)
 
-        return shaders
-
-    def __init__(self, name, display_name, description, parameter_groups, parameters):
+    def __init__(self, name, display_name, description, parameters):
         self._name = name
         self._display_name = display_name
         self._description = description
-        self._parameter_groups = parameter_groups
         self._parameters = parameters
 
     def __repr__(self) -> str:
         name = self.name
-        return f"ColorShader({name=})"
+        return f"ColorShader({name})"
 
     @property
     def parameters(self):

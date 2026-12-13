@@ -294,7 +294,7 @@ class AngleParameter(FloatParameter):
             normalized_default
         )
 
-        self.value = normalized_default
+        #self.value = normalized_default
 
     def __repr__(self) -> str:
         # args = [
@@ -320,7 +320,8 @@ class AngleParameter(FloatParameter):
 
     @value.setter
     def value(self, value):
-        super().value = AngleParameter.normalize_angle(value)
+        cls = super()
+        cls.value = AngleParameter.normalize_angle(value)
 
     @property
     def type_name(self) -> str:

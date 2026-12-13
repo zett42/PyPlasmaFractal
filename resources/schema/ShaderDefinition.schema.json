@@ -258,9 +258,18 @@
         },
         "params": {
           "type": "array",
-          "items": {
-            "$ref": "#/$defs/Parameter"
-          },
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Parameter"
+              }
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/ParameterGroup"
+              }
+            }
+          ],
           "description": "The collection of parameters."
         }
       },

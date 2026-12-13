@@ -91,7 +91,7 @@ class PyPlasmaFractalApp:
         self.is_fullscreen = False
 
         # Setup paths
-        ioman = IoManager()
+        self.ioman = IoManager()
 
         self.path_manager = ConfigPathManager(self.app_name, self.app_author, app_specific_path=resource_path(''))
 
@@ -105,13 +105,15 @@ class PyPlasmaFractalApp:
         self.noise_timer = AnimationTimer(parent=self.timer)
         self.warp_timer = AnimationTimer(parent=self.timer)
         self.fps_calculator = FpsCalculator()
-        self.desired_fps = 60.0
+        #self.desired_fps = 60.0
+        self.desired_fps = 60
 
-        self.register_selectable_shader_functions()
+        #self.register_selectable_shader_functions()
 
         # Setup GUI
         self.gui = PlasmaFractalGui(
-            self.path_manager, self.shader_function_registries, self.user_videos_directory, self.desired_fps
+            #self.path_manager, self.shader_function_registries, self.user_videos_directory, self.desired_fps
+            self.path_manager, self.ioman.shaders, self.user_videos_directory, self.desired_fps
         )
 
         # Initialized in run()
