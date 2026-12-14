@@ -5,7 +5,7 @@ import platform
 from pathlib import Path
 from typing import *
 
-import imgui
+from imgui_bundle import imgui
 
 from Gui.Common import imgui_helper as ih
 from Model.Io.ShaderRegistry import ShaderFunctionRegistry
@@ -30,6 +30,8 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
 
     function_combo(f"Noise Algorithm##{unique_id}", noise_params, 'noise_algorithm', noise_registry)
 
+
+
     ih.slider_float(
         "Speed##{unique_id}",
         noise_params,
@@ -48,7 +50,7 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         'scale',
         min_value=PlasmaFractalParams.SCALE_MIN,
         max_value=PlasmaFractalParams.SCALE_MAX,
-        flags=imgui.SLIDER_FLAGS_LOGARITHMIC
+        flags=imgui.SliderFlags_.logarithmic
     )
     ih.show_tooltip("Adjust the scale of the noise.")
 
@@ -106,7 +108,7 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         'rotation_angle_increment',
         min_value=PlasmaFractalParams.OCTAVE_ROTATION_MIN,
         max_value=PlasmaFractalParams.OCTAVE_ROTATION_MAX,
-        flags=imgui.SLIDER_FLAGS_LOGARITHMIC
+        flags=imgui.SliderFlags_.logarithmic
     )
     ih.show_tooltip("Adjust the rotation angle increment applied to each octave.")
 
@@ -242,7 +244,7 @@ def param_control(param_info: FunctionParam, function_params: Dict, header: str)
                 function_params[param_name],
                 param_info.min,
                 param_info.max,
-                flags=imgui.SLIDER_FLAGS_LOGARITHMIC if getattr(param_info, 'logarithmic', False) else 0
+                flags=imgui.SliderFlags_.logarithmic
             )
             if changed:
                 function_params[param_name] = new_value
@@ -269,7 +271,7 @@ def param_control(param_info: FunctionParam, function_params: Dict, header: str)
             changed, new_value = imgui.color_edit4(
                 f"{param_info.display_name}##{header}",
                 *value,
-                flags=imgui.COLOR_EDIT_FLOAT | imgui.COLOR_EDIT_ALPHA_BAR
+                flags=imgui.ColorEditFlags_.float | imgui.ColorEditFlags_.alpha_bar
             )
             if changed:
                 function_params[param_name] = list(new_value)
@@ -294,7 +296,9 @@ def confirm_dialog(message: str, title: str) -> bool:
     """
     user_confirmed = False
 
-    if imgui.begin_popup_modal(title, flags=imgui.WINDOW_ALWAYS_AUTO_RESIZE)[0]:
+
+
+    if imgui.begin_popup_modal(title, flags=imgui.WindowFlags_.always_auto_resize)[0]:
         imgui.spacing()
         imgui.text(f'{Icons.WARNING} {message}')
         imgui.spacing()

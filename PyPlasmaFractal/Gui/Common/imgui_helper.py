@@ -8,7 +8,7 @@ from enum import Enum
 from pathlib import Path
 from typing import *
 
-import imgui
+from imgui_bundle import imgui
 import numpy as np
 
 from Util import trim_path_with_ellipsis
@@ -33,14 +33,18 @@ def collapsing_header(
     Returns:
         bool: The updated value of the boolean attribute.
     """
-    current_state = [
+    current_state:List[Any] = [
         None,
     ]
 
+
+
     def interaction_func(display_value, _):
-        open, _ = imgui.collapsing_header(title, flags=flags | (imgui.TREE_NODE_DEFAULT_OPEN if display_value else 0))
-        current_state[0] = open
-        return display_value != open, open
+        #imgui.collapsing_header(title, flags=flags|(imgui.TreeNodeFlags_.default_open if display_value else 0))
+
+        is_open = imgui.collapsing_header(title, flags=flags | (imgui.TreeNodeFlags_.default_open if display_value else 0))
+        current_state[0] = is_open
+        return display_value != is_open, is_open
 
     _manage_attribute_interaction(
         obj=obj,
@@ -522,7 +526,7 @@ def show_tooltip(text: str):
         _, item_min_y = imgui.get_item_rect_min()
         _, item_height = imgui.get_item_rect_size()
 
-        window_pos_x, _ = imgui.get_window_position()
+        window_pos_x, _ = imgui.get_window_pos()
         window_size_x, _ = imgui.get_window_size()
 
         viewport = imgui.get_main_viewport()
@@ -542,8 +546,8 @@ def show_tooltip(text: str):
                 tooltip_x = viewport_x
                 tooltip_y += item_height
 
-        imgui.set_next_window_position(tooltip_x, tooltip_y)
-        imgui.set_next_window_size(tooltip_text_width, 0)
+        imgui.set_next_window_pos((tooltip_x, tooltip_y))
+        imgui.set_next_window_size((tooltip_text_width, 0))
         imgui.begin_tooltip()
 
         render_markdown(text)
@@ -573,12 +577,13 @@ def render_glow_text(text: str, color: tuple, glow_alpha: float = 0.03, glow_str
                         original_pos.y + dy,
                     )
                 )
-                imgui.text_colored(text, *glow_color_with_alpha)
+
+                imgui.text_colored(glow_color_with_alpha, text)
                 imgui.set_cursor_pos(original_pos)
 
     # Render the main text
     imgui.set_cursor_pos(original_pos)
-    imgui.text_colored(text, *color)
+    imgui.text_colored(color, text)
 
 
 def render_markdown(text: str):
@@ -605,7 +610,8 @@ def render_markdown(text: str):
             )
         elif line.startswith('- '):
             imgui.bullet()
-            imgui.text_ansi(line[2:])
+            imgui.text(line[2:])
+
         elif line.startswith('**') and line.endswith('**'):
             render_glow_text(
                 line[2:-2], color=(
@@ -625,7 +631,7 @@ def render_markdown(text: str):
                 )
             )
         else:
-            imgui.text_ansi(line)
+            imgui.text(line)
 
 
 def calculate_markdown_max_width(text: str):
@@ -674,7 +680,7 @@ def plot_callable(
     num_points (int, optional): Number of points to plot. If None, based on width.
     """
     if width is None:
-        width = imgui.get_content_region_available_width()
+        width = imgui.get_content_region_avail().x
 
     if num_points is None:
         num_points = int(width)

@@ -1,4 +1,4 @@
-import imgui
+from imgui_bundle import imgui
 
 from Gui.Common import (
     function_settings,

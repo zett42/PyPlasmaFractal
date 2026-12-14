@@ -2,7 +2,7 @@ import datetime
 from pathlib import Path
 from typing import Union
 
-import imgui
+from imgui_bundle import imgui
 
 from PyPlasmaFractal.Gui.Common import (
     GuiNotification,

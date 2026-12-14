@@ -23,9 +23,12 @@ import os
 import sys
 import time
 
-import imgui
+from imgui_bundle import hello_imgui, imgui, glfw_utils
+import glfw
 import moderngl
-from imgui.integrations.glfw import GlfwRenderer
+from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
+
+#from imgui.integrations.glfw import GlfwRenderer
 
 from Gui import PlasmaFractalGui
 from Gui.Common import (
@@ -62,9 +65,10 @@ from Model.TypeModel import (
 )
 from Util import format_exception_ansi_colors
 
-glfw = None  # Global variable to store the GLFW module reference, which is imported later in the code
+#glfw = None  # Global variable to store the GLFW module reference, which is imported later in the code
 
 CONFIG_FILE_NAME = 'fractal_config.json'
+
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -194,8 +198,8 @@ class PyPlasmaFractalApp:
             os.add_dll_directory(str(resource_path('')))
 
         # Import glfw here after setting the DLL search path to avoid issues with the DLLs not being found
-        global glfw
-        import glfw
+        #global glfw
+        #import glfw
 
         if not glfw.init():
             raise Exception("Failed to initialize GLFW")
@@ -303,7 +307,8 @@ class PyPlasmaFractalApp:
         Icons.merge_font(fonts_dir, font_file_name='MaterialDesignIconsDesktop.ttf', font_size=28)
 
         # Update the font texture to apply changes
-        self.im_gui_renderer.refresh_font_texture()
+
+        #self.im_gui_renderer.refresh_font_texture()
 
     def register_selectable_shader_functions(self):
         """

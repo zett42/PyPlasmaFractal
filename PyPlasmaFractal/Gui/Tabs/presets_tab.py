@@ -1,7 +1,7 @@
 import logging
 from pathlib import Path
 
-import imgui
+from imgui_bundle import imgui
 
 from Model.Storage import resource_path
 from PyPlasmaFractal.Gui.Common import (

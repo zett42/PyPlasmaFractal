@@ -1,5 +1,6 @@
-import imgui
+from imgui_bundle import imgui
 
+from Gui.Common.common_controls import function_combo
 from PyPlasmaFractal.Gui.Common import (
     imgui_helper as ih,
     noise_controls,

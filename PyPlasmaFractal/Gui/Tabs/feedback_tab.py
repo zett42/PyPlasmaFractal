@@ -1,4 +1,4 @@
-import imgui
+from imgui_bundle import imgui
 
 from PyPlasmaFractal.Gui.Common import (
     function_settings,
@@ -84,7 +84,7 @@ class FeedbackTab:
         # Display a note when feedback is disabled                
         imgui.spacing()
         imgui.spacing()
-        imgui.text_colored("Note", 1.0, 0.9, 0.2)
+        imgui.text_colored(( 1.0, 0.9, 0.2, 1.0), "Note",)
         imgui.separator()
         imgui.text_wrapped(
             "After enabling feedback, you might want to adjust the contrast on the \"Color\" tab for better results."

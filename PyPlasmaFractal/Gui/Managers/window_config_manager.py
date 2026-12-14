@@ -1,15 +1,12 @@
 import configparser
 from pathlib import Path
 
-from appdirs import user_config_dir
-
 
 class WindowConfigManager:
 
     def __init__(self, app_name: str, app_author: str) -> None:
-        config_dir = Path(user_config_dir(app_name, app_author))
-        config_dir.mkdir(parents=True, exist_ok=True)
-        self.config_file = config_dir / 'window_config.ini'
+
+        self.config_file = Path('./window_config.ini')
         self.config = configparser.ConfigParser()
         self.load_config()
 

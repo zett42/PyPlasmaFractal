@@ -55,10 +55,10 @@ class WindowFadeManager:
 
     def update(
             self,
-            mouse_pos: Tuple[float, float],
-            is_focused: bool = False,
-            window_pos: Tuple[float, float] = None,
-            window_size: Tuple[float, float] = None
+            mouse_pos,
+            is_focused,
+            window_pos,
+            window_size
     ) -> float:
         """
         Update the fading state based on the current mouse position and time elapsed since the last update.

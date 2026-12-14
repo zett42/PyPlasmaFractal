@@ -1,7 +1,6 @@
 from pathlib import Path
 from typing import Optional
 
-import appdirs
 
 
 class ConfigPathManager:
@@ -13,10 +12,10 @@ class ConfigPathManager:
         :param app_author: Name of the author of the application, used in user-specific paths.
         :param app_specific_path: Path specific to the application (typically the directory of the main script).
         """
+
         self._app_name = app_name
         self._app_author = app_author
-        self._user_specific_path = Path(appdirs.user_data_dir(app_name, app_author))
-        self._app_specific_path = Path(app_specific_path) if app_specific_path is not None else None
+
 
     @property
     def app_name(self) -> str:
@@ -37,11 +36,11 @@ class ConfigPathManager:
         """
         Return the app-specific path.
         """
-        return self._app_specific_path
+        return Path(".")
 
     @property
     def user_specific_path(self) -> Path:
         """
         Return the user-specific path as determined by appdirs.
         """
-        return self._user_specific_path
+        return Path(".")
