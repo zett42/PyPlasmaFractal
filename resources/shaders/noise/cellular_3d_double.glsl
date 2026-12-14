@@ -2,7 +2,7 @@
 //  Computes two noise values for different Z planes
 //  Return value range of 0.0->1.0
 
-#include "noise_functions/cellular_3d_std.glsl"
+#include "noise/cellular_3d_std.glsl"
 
 vec2 cellular_3d_double(vec3 P, float P2z, float variance) {
 

@@ -8,6 +8,7 @@ from typing import *
 import imgui
 
 from Gui.Common import imgui_helper as ih
+from Model.Io.ShaderRegistry import ShaderFunctionRegistry
 from Model.Params import PlasmaFractalParams
 from Model.Storage import (
     FunctionParam,
@@ -134,7 +135,7 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
     )
 
 
-def function_combo(combo_label: str, params: Any, params_attr: str, registry: FunctionRegistry):
+def function_combo(combo_label: str, params: Any, params_attr: str, registry: ShaderFunctionRegistry):
     """
     Displays a combo box for selecting a function from the registry by display name,
     and updates the specified parameter in params with the selected function key.
@@ -146,8 +147,8 @@ def function_combo(combo_label: str, params: Any, params_attr: str, registry: Fu
         registry (FunctionRegistry): The function registry containing the functions.
     """
     # Retrieve all function keys and their display names
-    function_keys = registry.get_function_keys()
-    function_display_names = [registry.get_function_info(key).display_name for key in function_keys]
+    function_keys = registry.keys()
+    function_display_names = [registry[key].display_name for key in function_keys]
 
     # Create a sorted list of (display_name, key) tuples
     sorted_functions = sorted(zip(function_display_names, function_keys))
@@ -165,13 +166,13 @@ def function_combo(combo_label: str, params: Any, params_attr: str, registry: Fu
     changed, selected_index = imgui.combo(f"{combo_label}##{params_attr}", current_index, sorted_display_names)
 
     if changed:
-        setattr(params, params_attr, sorted_keys[selected_index])
+        setattr(params, params_attr, registry[sorted_keys[selected_index]])
 
     # Show a tooltip with details of all available functions in sorted order
     tooltip_text = f"# {registry.description}\n"
     for key in sorted_keys:
         color = AnsiStyle.FG_BRIGHT_YELLOW if key == current_key else AnsiStyle.FG_BRIGHT_CYAN
-        func_info = registry.get_function_info(key)
+        func_info = registry[key]
         tooltip_text += f"\n- {color}{func_info.display_name}{AnsiStyle.RESET} - {func_info.description}"
 
     ih.show_tooltip(tooltip_text)
@@ -209,32 +210,17 @@ def function_settings(
         function_combo(f"Function##{function_attr}", params, function_attr, registry)
 
         selected_function = getattr(params, function_attr)
-        function_info = registry.get_function_info(selected_function)
+        # function_info = registry[selected_function]
         function_params_dict = getattr(params, params_attr)
-        function_params = function_params_dict[selected_function]
+        function_params = function_params_dict[selected_function.name]
 
         # Create unique attribute names for each group's header state
         group_state_prefix = f"{header_attr}_group_"
 
-        # Display parameters by groups
-        for i, group in enumerate(function_info.param_groups):
+        for param in selected_function.parameters:
+            param_control(param, function_params, header)
 
-            # If group name is empty, display parameters directly under the main header
-            if not group.display_name:
-                for param_info in group.params:
-                    param_control(param_info, function_params, header)
-                continue
-
-            group_state_attr = f"{group_state_prefix}{i}"
-            if not hasattr(ui_state, group_state_attr):
-                setattr(ui_state, group_state_attr, True)  # Initialize group state if not exists
-
-            with ih.indented(20):
-                if ih.collapsing_header(
-                        group.display_name, ui_state, attr=group_state_attr, flags=imgui.TREE_NODE_DEFAULT_OPEN
-                ):
-                    for param_info in group.params:
-                        param_control(param_info, function_params, header)
+        # Display parameters by groups  # for i, group in enumerate(function_info.param_groups):  #  #     # If group name is empty, display parameters directly under the main header  #     if not group.display_name:  #         for param_info in group.params:  #             param_control(param_info, function_params, header)  #         continue  #  #     group_state_attr = f"{group_state_prefix}{i}"  #     if not hasattr(ui_state, group_state_attr):  #         setattr(ui_state, group_state_attr, True)  # Initialize group state if not exists  #  #     with ih.indented(20):  #         if ih.collapsing_header(  #                 group.display_name, ui_state, attr=group_state_attr, flags=imgui.TREE_NODE_DEFAULT_OPEN  #         ):  #             for param_info in group.params:  #                 param_control(param_info, function_params, header)
 
 
 def param_control(param_info: FunctionParam, function_params: Dict, header: str):
@@ -242,7 +228,7 @@ def param_control(param_info: FunctionParam, function_params: Dict, header: str)
 
     param_name = param_info.name
 
-    match param_info.param_type.name:
+    match param_info.type_name:
         case 'int':
             changed, new_value = imgui.slider_int(
                 f"{param_info.display_name}##{header}", function_params[param_name], param_info.min, param_info.max
@@ -276,9 +262,13 @@ def param_control(param_info: FunctionParam, function_params: Dict, header: str)
                 function_params[param_name] = math.radians(new_degrees)
 
         case 'color':
+            if isinstance(function_params[param_name], list):
+                value = function_params[param_name]
+            else:
+                value = function_params[param_name].list()
             changed, new_value = imgui.color_edit4(
                 f"{param_info.display_name}##{header}",
-                *function_params[param_name],
+                *value,
                 flags=imgui.COLOR_EDIT_FLOAT | imgui.COLOR_EDIT_ALPHA_BAR
             )
             if changed:

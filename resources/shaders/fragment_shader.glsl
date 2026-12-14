@@ -65,10 +65,10 @@ out vec4 f_color;            // Fragment shader output color
 #include "common/transforms.glsl"
 
 // Include user-selectable functions for noise, warp, blend, and color operations
-#include "noise_functions\*.glsl"
-#include "warp_functions\*.glsl"
-#include "blend_functions\*.glsl"
-#include "color_functions\*.glsl"
+#include "noise\*.glsl"
+#include "warp\*.glsl"
+#include "blend\*.glsl"
+#include "color\*.glsl"
 
 // Use the noise implementation specified by template argument for the fractal noise functions
 #apply_template "fractal_noise/fractal_noise_single.glsl", NOISE_FUNC = <NOISE_FUNC>

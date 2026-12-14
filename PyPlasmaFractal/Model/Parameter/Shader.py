@@ -2,15 +2,8 @@ from abc import (
     ABC,
     abstractmethod,
 )
-
 from typing import (
-    Generic,
-    SupportsFloat,
-    SupportsInt,
-    Tuple,
-    TypeVar,
     assert_never,
-    assert_type,
 )
 
 from Model.Parameter.Parameter import (
@@ -18,28 +11,9 @@ from Model.Parameter.Parameter import (
     ColorParameter,
     FloatParameter,
     IntParameter,
+    ParameterGroup,
 )
 from Model.TypeModel import ShaderType
-
-
-class ParameterGroup:
-    def __init__(self, name, parameters):
-        self._name = name
-        self._parameters = parameters
-
-    @property
-    def name(self):
-        return self._name
-
-    @property
-    def parameters(self):
-        return self._parameters
-
-    def __len__(self):
-        return len(self._parameters)
-
-    def __repr__(self):
-        return f"ParameterGroup({self.name}: {len(self)})"
 
 
 class Shader(ABC):
@@ -59,21 +33,20 @@ class Shader(ABC):
                 assert_never(unreachable)
 
     @staticmethod
-    def _process_parameters(params):
-        parameters = []
+    def _process_parameters(group_name, params):
+        parameters = ParameterGroup(group_name)
 
         for x in params:
             if "params" in x:
                 # handle param_group
                 group_name = x["display_name"]
-                group_params = Shader._process_parameters(x["params"])
-                parameters.append(ParameterGroup(group_name, group_params))
+                group_params = Shader._process_parameters(group_name, x["params"])
+                parameters.insert(group_params)
             else:
                 param = Shader._process_parameter(x)
-                parameters.append(param)
+                parameters.insert(param)
 
         return parameters
-
 
     @classmethod
     def __class_getitem__(cls, item):
@@ -87,7 +60,7 @@ class Shader(ABC):
             case ShaderType.WARP:
                 return WarpShader
             case _:
-                raise KeyError
+                raise KeyError(item)
 
     @classmethod
     @abstractmethod
@@ -121,6 +94,20 @@ class Shader(ABC):
     def parameters(self):
         pass
 
+    @property
+    @abstractmethod
+    def category(self):
+        pass
+
+    def keys(self):
+        return self.parameters.keys()
+
+    def __getitem__(self, key):
+        return self.parameters[key]
+
+    def defaults(self):
+        return self.parameters.defaults()
+
 
 class NoiseShader(Shader):
 
@@ -129,16 +116,30 @@ class NoiseShader(Shader):
         name = obj["name"]
         display_name = obj["display_name"]
         description = obj["description"]
-        parameters = Shader._process_parameters(obj["params"])
-        return NoiseShader(name, display_name, description, parameters)
+        minimum = obj["min"]
+        maximum = obj["max"]
+        parameters = Shader._process_parameters(name, obj["params"])
+        return NoiseShader(name, display_name, description, minimum, maximum, parameters)
 
-
-    def __init__(self, name, display_name, description, parameters):
+    def __init__(self, name, display_name, description, minimum, maximum, parameters):
         self._name = name
         self._display_name = display_name
         self._description = description
+        self._min = minimum
+        self._max = maximum
         self._parameters = parameters
 
+    @property
+    def min(self):
+        return self._min
+
+    @property
+    def max(self):
+        return self._max
+
+    @property
+    def category(self):
+        return "noise"
 
     @property
     def parameters(self):
@@ -148,18 +149,17 @@ class NoiseShader(Shader):
         name = self.name
         return f"NoiseShader({name})"
 
+
 class BlendShader(Shader):
 
     @classmethod
     def from_dict(cls, obj):
-
         name = obj["name"]
         display_name = obj["display_name"]
         description = obj["description"]
-        parameters = Shader._process_parameters(obj["params"])
+        parameters = Shader._process_parameters(name, obj["params"])
 
         return BlendShader(name, display_name, description, parameters)
-
 
     def __init__(self, name, display_name, description, parameters):
         self._name = name
@@ -171,9 +171,14 @@ class BlendShader(Shader):
     def parameters(self):
         return self._parameters
 
+    @property
+    def category(self):
+        return "blend"
+
     def __repr__(self) -> str:
-        name=self.name
+        name = self.name
         return f"BlendShader({name=})"
+
 
 class WarpShader(Shader):
 
@@ -183,7 +188,7 @@ class WarpShader(Shader):
         display_name = obj["display_name"]
         description = obj["description"]
         noise_variant = obj["fractal_noise_variant"]
-        parameters = Shader._process_parameters(obj["params"])
+        parameters = Shader._process_parameters(name, obj["params"])
 
         return WarpShader(name, display_name, description, noise_variant, parameters)
 
@@ -203,18 +208,22 @@ class WarpShader(Shader):
         return self._parameters
 
     @property
+    def category(self):
+        return "warp"
+
+    @property
     def noise_variant(self):
         return self._noise_variant
+
 
 class ColorShader(Shader):
 
     @classmethod
     def from_dict(cls, obj):
-
         name = obj["name"]
         display_name = obj["display_name"]
         description = obj["description"]
-        parameters = Shader._process_parameters(obj["params"])
+        parameters = Shader._process_parameters(name, obj["params"])
 
         return ColorShader(name, display_name, description, parameters)
 
@@ -231,3 +240,7 @@ class ColorShader(Shader):
     @property
     def parameters(self):
         return self._parameters
+
+    @property
+    def category(self):
+        return "color"

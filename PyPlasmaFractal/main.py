@@ -97,7 +97,7 @@ class PyPlasmaFractalApp:
 
         # Setup video recording
         self.user_videos_directory = self.path_manager.user_specific_path / 'videos'
-        #self.user_videos_directory.mkdir(parents=True, exist_ok=True)
+        # self.user_videos_directory.mkdir(parents=True, exist_ok=True)
         self.recorder = VideoRecorder()
 
         # Initialize timing-related variables
@@ -105,14 +105,15 @@ class PyPlasmaFractalApp:
         self.noise_timer = AnimationTimer(parent=self.timer)
         self.warp_timer = AnimationTimer(parent=self.timer)
         self.fps_calculator = FpsCalculator()
-        #self.desired_fps = 60.0
+        # self.desired_fps = 60.0
         self.desired_fps = 60
 
-        #self.register_selectable_shader_functions()
+        # self.register_selectable_shader_functions()
+        self.shader_function_registries = self.ioman.shaders
 
         # Setup GUI
         self.gui = PlasmaFractalGui(
-            #self.path_manager, self.shader_function_registries, self.user_videos_directory, self.desired_fps
+            # self.path_manager, self.shader_function_registries, self.user_videos_directory, self.desired_fps
             self.path_manager, self.ioman.shaders, self.user_videos_directory, self.desired_fps
         )
 
@@ -179,9 +180,10 @@ class PyPlasmaFractalApp:
             f'Saving configuration to "{CONFIG_FILE_NAME}" in directory "{self.path_manager.user_specific_path}"'
         )
 
-        # TODO: exception handling
-        storage = JsonFileStorage(self.path_manager.user_specific_path)
-        storage.save(self.params.to_dict(), CONFIG_FILE_NAME)
+        # todo: make it save again after serialization is fixed
+        storage = JsonFileStorage(
+            self.path_manager.user_specific_path
+        )  # storage.save(self.params.to_dict(), CONFIG_FILE_NAME)
 
     def initialize_glfw(self):
         """

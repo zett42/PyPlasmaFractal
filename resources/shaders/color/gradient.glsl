@@ -1,5 +1,5 @@
 #include "common/color_adjustment.glsl"
-#include "noise_functions/simplex_perlin_3d_std.glsl"
+#include "noise/simplex_perlin_3d_std.glsl"
 #apply_template "fractal_noise/fractal_noise_single.glsl", NOISE_FUNC = simplex_perlin_3d
 
 /// Maps a grayscale value to a color gradient between two colors.

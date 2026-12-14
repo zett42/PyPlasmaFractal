@@ -101,12 +101,14 @@
           ]
         }
       ]
-    }
+    },
+    "additionalProperties": false
   },
   "required": [
     "description",
     "functions"
   ],
+  "additionalProperties": false,
   "$defs": {
     "NoiseFunction": {
       "type": "object",
@@ -124,10 +126,10 @@
         "params": {
           "$ref": "#/$defs/FunctionParameters"
         },
-        "min_value": {
+        "min": {
           "type": "number"
         },
-        "max_value": {
+        "max": {
           "type": "number"
         }
       },

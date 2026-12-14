@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from abc import (
     ABC,
     abstractmethod,
@@ -15,6 +17,54 @@ from typing import (
     TypeVar,
     assert_type,
 )
+
+
+class ParameterGroup:
+    def __init__(self, name):
+        self._name = name
+        self._parameters = []
+        self._mapping = {}
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def parameters(self):
+        return self._parameters
+
+    def insert(self, parameter: Parameter | ParameterGroup):
+        self._parameters.append(parameter)
+        if isinstance(parameter, ParameterGroup):
+            self._mapping.update(parameter._mapping)
+        else:
+            self._mapping[parameter.name] = parameter
+
+    def __getitem__(self, key):
+        try:
+            return self._mapping[key]
+        except KeyError:
+            raise KeyError(key)
+
+    def __len__(self):
+        return len(self._parameters)
+
+    def __repr__(self):
+        return f"ParameterGroup({self.name}: {len(self)})"
+
+    def __iter__(self):
+        for param in self.parameters:
+            if isinstance(param, ParameterGroup):
+                yield from param
+            else:
+                yield param
+
+    def keys(self):
+        return self._mapping.keys()
+
+    def defaults(self):
+        return {x.name: x.default for x in self}
+
 
 T = TypeVar("T")
 
@@ -90,15 +140,8 @@ class IntParameter(Parameter, SupportsInt):
         return cls(*args)
 
     def __init__(
-            self,
-            name: str,
-            display_name: str,
-            description: str,
-            minimum: int,
-            maximum: int,
-            default: int
+            self, name: str, display_name: str, description: str, minimum: int, maximum: int, default: int
     ):
-
         self._name = name
         self._display_name = display_name
         self._description = description
@@ -111,18 +154,6 @@ class IntParameter(Parameter, SupportsInt):
         return int(self._value)
 
     def __repr__(self) -> str:
-        # args = [
-        #     self.name,
-        #     self.display_name,
-        #     self.description,
-        #     str(self.min),
-        #     str(self.max),
-        #     str(self.default),
-        #     str(self.value),
-        # ]
-
-        #return f"IntParameter({', '.join(args)})"
-
         name = self.name
         value = self.value
         return f"IntParameter({name=}, {value=})"
@@ -178,24 +209,14 @@ class FloatParameter(Parameter, SupportsFloat):
             maximum: float | int,
             default: float | int
     ):
-
         self._name = name
         self._display_name = display_name
         self._description = description
         self._logarithmic = logarithmic
 
-        # if not minimum <= maximum:
-        #     raise ValueError(f"Minimum must be less than or equal to maximum ({minimum=}, {maximum=})")
-
         self._minimum = minimum
         self._maximum = maximum
 
-        # if default < minimum:
-        #     self._default = minimum
-        # elif maximum < default:
-        #     self._default = maximum
-        # else:
-        #     self._default = default
         self._default = default
 
         self._value = default
@@ -204,19 +225,6 @@ class FloatParameter(Parameter, SupportsFloat):
         return self._value
 
     def __repr__(self) -> str:
-        # args = [
-        #     self.name,
-        #     self.display_name,
-        #     self.description,
-        #     str(self.logarithmic),
-        #     str(self.min),
-        #     str(self.max),
-        #     str(self.default),
-        #     str(self.value),
-        # ]
-        #
-        # return f"FloatParameter({', '.join(args)})"
-
         name = self.name
         value = self.value
         return f"FloatParameter({name=}, {value=})"
@@ -294,22 +302,9 @@ class AngleParameter(FloatParameter):
             normalized_default
         )
 
-        #self.value = normalized_default
+        # self.value = normalized_default
 
     def __repr__(self) -> str:
-        # args = [
-        #     self.name,
-        #     self.display_name,
-        #     self.description,
-        #     str(self.logarithmic),
-        #     str(self.min),
-        #     str(self.max),
-        #     str(self.default),
-        #     str(self.value),
-        # ]
-        #
-        # return f"AngleParameter({', '.join(args)})"
-
         name = self.name
         value = self.value
         return f"AngleParameter({name=}, {value=})"
@@ -372,6 +367,17 @@ class Color:
         assert_type(value, float)
         self._alpha = max(min(value, 1.0), 0)
 
+    def list(self):
+        return [
+            self.red,
+            self.green,
+            self.blue,
+            self.alpha,
+        ]
+
+    def __iter__(self):
+        return iter(self.list())
+
     def __str__(self) -> str:
         return f"[{self.red}, {self.green}, {self.blue}, {self.alpha}]"
 
@@ -405,12 +411,11 @@ class ColorParameter(Parameter, Color):
                     1.0,
             )
     ):
+        Color.__init__(self, *value)
         self._name = name
         self._display_name = display_name
         self._description = description
         self._default = Color(*default)
-
-        Color.__init__(self, *value)
 
     @property
     def value(self) -> T:
@@ -429,16 +434,6 @@ class ColorParameter(Parameter, Color):
         return "color"
 
     def __repr__(self) -> str:
-        # args = [
-        #     self.name,
-        #     self.display_name,
-        #     self.description,
-        #     str(self.default),
-        #     str(self),
-        # ]
-        #
-        # return f"ColorParameter({', '.join(args)})"
-
         name = self.name
         value = self.value
         return f"ColorParameter({name=}, {value=})"

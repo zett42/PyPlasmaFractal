@@ -1,8 +1,6 @@
-
 from pathlib import Path
 
 from .ShaderRegistry import ShaderRegistry
-from Model.TypeModel import ShaderType
 
 
 class IoManager:

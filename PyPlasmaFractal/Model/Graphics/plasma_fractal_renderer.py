@@ -115,8 +115,8 @@ class PlasmaFractalRenderer:
         else:
             view_scale = Vec2(1.0, 1.0 / aspect_ratio)
 
-        noise_function_info = self.noise_function_registry.get_function_info(params.noise.noise_algorithm)
-        warp_noise_function_info = self.noise_function_registry.get_function_info(params.warp_noise.noise_algorithm)
+        noise_function_info = params.noise.noise_algorithm
+        warp_noise_function_info = params.warp_noise.noise_algorithm
 
         # Parameters that define how the fragment shader is generated from templates
         fragment_template_params = {
@@ -124,13 +124,13 @@ class PlasmaFractalRenderer:
             'MAIN_RENDER_MODE': 'only_warp_noise' if params.show_only_warp_noise and params.enable_feedback else 'normal',
             # 'MAIN_RENDER_MODE': 'only_warp_noise' if params.show_only_warp_noise else 'normal',
 
-            'NOISE_FUNC': params.noise.noise_algorithm,
-            'NOISE_MIN': noise_function_info.min_value,
-            'NOISE_MAX': noise_function_info.max_value,
+            'NOISE_FUNC': params.noise.noise_algorithm.name,
+            'NOISE_MIN': noise_function_info.min,
+            'NOISE_MAX': noise_function_info.max,
 
             'FB_ENABLED': 'enabled' if params.enable_feedback else 'disabled',
 
-            'FB_BLEND_FUNC': params.feedback_function,
+            'FB_BLEND_FUNC': params.feedback_function.name,
             'FB_BLEND_FUNC_UNIFORMS': GlslGenerator.generate_function_params_uniforms(
                 params.get_current_feedback_blend_function_info()
             ),
@@ -138,11 +138,11 @@ class PlasmaFractalRenderer:
                 params.get_current_feedback_blend_function_info(), initial_comma=True
             ),
 
-            'FB_WARP_FRACTAL_NOISE_VARIANT': params.get_current_warp_function_info().fractal_noise_variant,
-            'FB_WARP_NOISE_FUNC': params.warp_noise.noise_algorithm,
-            'FB_WARP_NOISE_MIN': warp_noise_function_info.min_value,
-            'FB_WARP_NOISE_MAX': warp_noise_function_info.max_value,
-            'FB_WARP_XFORM_FUNC': params.warp_function,
+            'FB_WARP_FRACTAL_NOISE_VARIANT': params.get_current_warp_function_info().noise_variant,
+            'FB_WARP_NOISE_FUNC': params.warp_noise.noise_algorithm.name,
+            'FB_WARP_NOISE_MIN': warp_noise_function_info.min,
+            'FB_WARP_NOISE_MAX': warp_noise_function_info.max,
+            'FB_WARP_XFORM_FUNC': params.warp_function.name,
             'FB_WARP_FUNC_UNIFORMS': GlslGenerator.generate_function_params_uniforms(
                 params.get_current_warp_function_info()
             ),
@@ -150,7 +150,7 @@ class PlasmaFractalRenderer:
                 params.get_current_warp_function_info(), initial_comma=True
             ),
 
-            'COLOR_FUNC': params.color_function,
+            'COLOR_FUNC': params.color_function.name,
             'COLOR_FUNC_UNIFORMS': GlslGenerator.generate_function_params_uniforms(
                 params.get_current_color_function_info()
             ),
@@ -260,7 +260,10 @@ class PlasmaFractalRenderer:
         uniform_names = GlslGenerator.get_function_params_uniform_names(function_info, uniform_prefix)
 
         for uniform_name, value in zip(uniform_names, values):
-            self.program[uniform_name] = value
+            if hasattr(value, "value"):
+                self.program[uniform_name] = value.value
+            else:
+                self.program[uniform_name] = value
 
     @property
     def current_vao(self):
