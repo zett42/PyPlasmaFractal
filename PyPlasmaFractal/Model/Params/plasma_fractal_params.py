@@ -162,8 +162,8 @@ class PlasmaFractalParams(SerializableConfig):
 
     def get_current_color_params(self) -> List[Any]:
         """Get ordered parameter values for GLSL function call."""
-        return self.color_function.parameters
-        return list(self.color_params[self.color_function].values())
+        #return self.color_function.parameters
+        return list(self.color_params[self.color_function.name].values())
 
     def apply_defaults(self) -> None:
         """ Reset all attributes to their default values. """

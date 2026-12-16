@@ -4,6 +4,7 @@ from Gui.Common import (
     function_settings,
     imgui_helper as ih,
 )
+from Gui.Common.Text import FormattedToolTip
 from Model.Params import PlasmaFractalParams
 from Model.Storage import FunctionRegistry
 from Util import sigmoid_contrast
@@ -25,24 +26,31 @@ class ColorTab:
     def update(self, params: PlasmaFractalParams):
 
         with ih.resized_items(-160):
+
             if ih.collapsing_header("Basic Settings", self, attr='basic_settings_open'):
                 ih.slider_float("Brightness", params, 'brightness', min_value=0.0, max_value=2.0)
-                ih.show_tooltip(
-                    "Adjust the brightness of the grayscale noise, before any colorization is applied.\n"
-                    "Higher values increase the overall intensity of the noise pattern."
-                )
+                if imgui.is_item_hovered():
+                    lines = [
+                        "Adjust the brightness of the grayscale noise, before any colorization is applied.",
+                        "Higher values increase the overall intensity of the noise pattern.",
+                    ]
+                    FormattedToolTip(*lines).show()
 
                 ih.slider_float("Contrast", params, 'contrast_steepness', min_value=0.001, max_value=50.0)
-                ih.show_tooltip(
-                    "Set the contrast steepness of the grayscale noise, before any colorization is applied.\n"
-                    "Higher values result in sharper contrasts between light and dark areas."
-                )
+                if imgui.is_item_hovered():
+                    lines = [
+                        "Set the contrast steepness of the grayscale noise, before any colorization is applied.",
+                        "Higher values result in sharper contrasts between light and dark areas.",
+                    ]
+                    FormattedToolTip(*lines).show()
 
                 ih.slider_float("Contrast Midpoint", params, 'contrast_midpoint', min_value=0.0, max_value=1.0)
-                ih.show_tooltip(
-                    "Adjust the contrast midpoint of the grayscale noise, before any colorization is applied.\n"
-                    "Higher values shift the midpoint towards the brighter end of the intensity range."
-                )
+                if imgui.is_item_hovered():
+                    lines = [
+                        "Adjust the contrast midpoint of the grayscale noise, before any colorization is applied."
+                        "Higher values shift the midpoint towards the brighter end of the intensity range.",
+                    ]
+                    FormattedToolTip(*lines).show()
 
                 ih.plot_callable(
                     '##output_curve', lambda x: sigmoid_contrast(
@@ -73,11 +81,13 @@ class ColorTab:
                             'feedback_hue_shift',
                             min_value=-1.0,
                             max_value=1.0,
-                            flags=imgui.SLIDER_FLAGS_LOGARITHMIC
+                            flags=imgui.SliderFlags_.logarithmic
                         )
-                        ih.show_tooltip(
-                            "Shift the hue of the feedback frame, which causes the hue to gradually change over time."
-                        )
+                        if imgui.is_item_hovered():
+                            lines = [
+                                "Shift the hue of the feedback frame, which causes the hue to gradually change over time.",
+                            ]
+                            FormattedToolTip(*lines).show()
 
                         ih.slider_float(
                             "Saturation Adjust",
@@ -85,8 +95,10 @@ class ColorTab:
                             'feedback_saturation',
                             min_value=-1.0,
                             max_value=1.0,
-                            flags=imgui.SLIDER_FLAGS_LOGARITHMIC
+                            flags=imgui.SliderFlags_.logarithmic
                         )
-                        ih.show_tooltip(
-                            "Adjust the saturation of the feedback frame, which causes the saturation to gradually change over time."
-                        )
+                        if imgui.is_item_hovered():
+                            lines = [
+                                "Adjust the saturation of the feedback frame, which causes the saturation to gradually change over time.",
+                            ]
+                            FormattedToolTip(*lines).show()

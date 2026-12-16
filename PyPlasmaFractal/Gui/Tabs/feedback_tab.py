@@ -60,7 +60,7 @@ class FeedbackTab:
                             'feedback_blur_radius_power',
                             min_value=0.01,
                             max_value=20,
-                            flags=imgui.SLIDER_FLAGS_LOGARITHMIC
+                            flags=imgui.SliderFlags_.logarithmic
                         )
 
                 if ih.collapsing_header("Directional Warp", self, attr='directional_warp_settings_open'):
@@ -84,7 +84,14 @@ class FeedbackTab:
         # Display a note when feedback is disabled                
         imgui.spacing()
         imgui.spacing()
-        imgui.text_colored(( 1.0, 0.9, 0.2, 1.0), "Note",)
+        imgui.text_colored(
+            (
+                1.0,
+                0.9,
+                0.2,
+                1.0,
+            ),
+            "Note", )
         imgui.separator()
         imgui.text_wrapped(
             "After enabling feedback, you might want to adjust the contrast on the \"Color\" tab for better results."

@@ -2,13 +2,15 @@
 from pathlib import Path
 from typing import *
 
-from imgui_bundle import imgui, imgui_ctx
+from imgui_bundle import (
+    imgui,
+    imgui_ctx,
+)
 
 from Model.Config import ConfigPathManager
 from Model.Params import PlasmaFractalParams
 from Model.Storage import FunctionRegistry
 from Model.TypeModel import ShaderType
-from Util import modify_rgba_color_hsv
 from .Common import (
     GuiNotification,
     confirm_dialog,
@@ -49,7 +51,7 @@ class PlasmaFractalGui:
             default_recording_fps: int
     ):
 
-        random.seed()
+        random.seed(0)
 
         self.animation_paused = False
 
@@ -86,24 +88,20 @@ class PlasmaFractalGui:
         Args:
             params (PlasmaFractalParams): The current settings of the plasma fractal that can be adjusted via the UI.
         """
-        #style = imgui.get_style()
-        #new_hdr_color = modify_rgba_color_hsv(style.colors[imgui.COLOR_HEADER], -0.05, 1.0, 1.0)
+        # style = imgui.get_style()
+        # new_hdr_color = modify_rgba_color_hsv(style.colors[imgui.COLOR_HEADER], -0.05, 1.0, 1.0)
 
-
-        #with imgui.styled(imgui.STYLE_ALPHA, self.fade_manager.alpha), imgui.colored(
+        # with imgui.styled(imgui.STYLE_ALPHA, self.fade_manager.alpha), imgui.colored(
         #        imgui.COLOR_HEADER, *new_hdr_color
-        #):
+        # ):
 
         #    imgui.set_next_window_size(400, 800, imgui.FIRST_USE_EVER)
         with imgui_ctx.begin("Control Panel"):
 
             # Fade the control panel in or out based on mouse activity and window state
             self.fade_manager.update(
-                imgui.get_mouse_pos(),
-                #imgui.is_window_focused(imgui.FOCUS_ANY_WINDOW),
-                True,
-                imgui.get_window_pos(),
-                imgui.get_window_size()
+                imgui.get_mouse_pos(),  # imgui.is_window_focused(imgui.FOCUS_ANY_WINDOW),
+                True, imgui.get_window_pos(), imgui.get_window_size()
             )
 
             self.update_main_controls(params)
@@ -112,27 +110,27 @@ class PlasmaFractalGui:
                 if tab_bar:
                     with imgui_ctx.begin_tab_item("Noise") as noise_tab:
                         if noise_tab:
-                            #imgui.text("Noise Tab")
+                            # imgui.text("Noise Tab")
                             self.noise_tab.update(params)
 
                     with imgui_ctx.begin_tab_item("Feedback") as feedback_tab:
                         if feedback_tab:
-                            #imgui.text("Feedback Tab")
+                            # imgui.text("Feedback Tab")
                             self.feedback_tab.update(params)
 
                     with imgui_ctx.begin_tab_item("Color") as color_tab:
                         if color_tab:
-                            #imgui.text("Color Tab")
+                            # imgui.text("Color Tab")
                             self.color_tab.update(params)
 
                     with imgui_ctx.begin_tab_item("Presets") as presets_tab:
                         if presets_tab:
-                            #imgui.text("Presets Tab")
+                            # imgui.text("Presets Tab")
                             self.preset_tab.update(params)
 
                     with imgui_ctx.begin_tab_item("Recording") as recording_tab:
                         if recording_tab:
-                            #imgui.text("Recording Tab")
+                            # imgui.text("Recording Tab")
                             self.recording_tab.update()
 
     def update_main_controls(self, params: PlasmaFractalParams):
@@ -156,7 +154,7 @@ class PlasmaFractalGui:
         self.display_fps_same_line()
 
         # speed slider
-        #width = imgui.get_content_region_available_width()
+        # width = imgui.get_content_region_available_width()
         width = imgui.get_content_region_avail().x
         imgui.set_next_item_width(width - 160)
 
@@ -199,12 +197,12 @@ class PlasmaFractalGui:
                 0.2,
                 1.0,
                 0.2,
-                1.0
+                1.0,
             ) if abs(self.actual_fps - self.desired_fps) <= tolerance else (
                 1.0,
                 0.9,
                 0.2,
-                1.0
+                1.0,
             )
             fps_text = f"FPS: {self.actual_fps:.0f}"
         else:
@@ -212,22 +210,22 @@ class PlasmaFractalGui:
                 1.0,
                 0.9,
                 0.2,
-                1.0
+                1.0,
             )
             fps_text = "FPS: N/A"
 
-        #content_width = imgui.get_content_region_available_width()
-        fps_text_width = imgui.calc_text_size(fps_text)[0]
+            # content_width = imgui.get_content_region_available_width()
+            fps_text_width = imgui.calc_text_size(fps_text)[0]
 
-        width = imgui.get_window_width()
-        border_width = 1  # 1 pixel on each side
-        item_inset = 7  # 7 pixels from the border
+            width = imgui.get_window_width()
+            border_width = 1  # 1 pixel on each side
+            item_inset = 7  # 7 pixels from the border
 
-        total_inset = fps_text_width + border_width + item_inset - 1  # it's off by 1, idk why
+            total_inset = fps_text_width + border_width + item_inset - 1  # it's off by 1, idk why
 
-        # Add spacing to align FPS text to the right
-        # imgui.same_line(content_width - fps_text_width)
-        imgui.same_line(width - total_inset)
-        imgui.text_colored(color, fps_text)
+            # Add spacing to align FPS text to the right
+            # imgui.same_line(content_width - fps_text_width)
+            imgui.same_line(width - total_inset)
+            imgui.text_colored(color, fps_text)
 
-        imgui.spacing()
+            imgui.spacing()

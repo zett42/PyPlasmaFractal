@@ -1,4 +1,3 @@
-import logging
 from pathlib import Path
 from typing import *
 
@@ -34,8 +33,6 @@ class Icons:
         """
         fonts = imgui.get_io().fonts
 
-
-
         # Path to the font file
         font_path = Path(fonts_dir) / font_file_name
         glyph_ranges = Icons._determine_glyph_ranges()
@@ -52,14 +49,14 @@ class Icons:
         flat_glyph_ranges.append(0)  # Zero-terminate the array
 
         # Define glyph ranges for specific icons
-        #glyph_range_object = imgui.core.GlyphRanges(flat_glyph_ranges)
+        # glyph_range_object = imgui.core.GlyphRanges(flat_glyph_ranges)
 
         # Configuration for merging fonts
-        #config = imgui.core.FontConfig(merge_mode=True)
+        # config = imgui.core.FontConfig(merge_mode=True)
 
         # Add the font to imgui
-        #logging.debug(f"Loading font from: {font_path}")
-        #fonts.add_font_from_file_ttf(str(font_path), font_size, font_config=config, glyph_ranges=glyph_range_object)
+        # logging.debug(f"Loading font from: {font_path}")
+        # fonts.add_font_from_file_ttf(str(font_path), font_size, font_config=config, glyph_ranges=glyph_range_object)
         fonts.add_font_from_file_ttf(str(font_path), font_size)
 
     @staticmethod

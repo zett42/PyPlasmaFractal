@@ -18,6 +18,12 @@ from typing import (
     assert_type,
 )
 
+from imgui_bundle.imgui import (
+    ImColor,
+)
+
+from Model.Parameter.Color import Color
+
 
 class ParameterGroup:
     def __init__(self, name):
@@ -323,69 +329,77 @@ class AngleParameter(FloatParameter):
         return "angle"
 
 
-class Color:
-
-    def __init__(self, red: float, green: float, blue: float, alpha: float = 1.0):
-        self._red = max(min(red, 1.0), 0)
-        self._green = max(min(green, 1.0), 0)
-        self._blue = max(min(blue, 1.0), 0)
-        self._alpha = max(min(alpha, 1.0), 0)
-
-    @property
-    def red(self):
-        return self._red
-
-    @red.setter
-    def red(self, value: float):
-        assert_type(value, float)
-        self._red = max(min(value, 1.0), 0)
-
-    @property
-    def green(self):
-        return self._green
-
-    @green.setter
-    def green(self, value: float):
-        assert_type(value, float)
-        self._green = max(min(value, 1.0), 0)
-
-    @property
-    def blue(self):
-        return self._blue
-
-    @blue.setter
-    def blue(self, value: float):
-        assert_type(value, float)
-        self._blue = max(min(value, 1.0), 0)
-
-    @property
-    def alpha(self):
-        return self._alpha
-
-    @alpha.setter
-    def alpha(self, value: float):
-        assert_type(value, float)
-        self._alpha = max(min(value, 1.0), 0)
-
-    def list(self):
-        return [
-            self.red,
-            self.green,
-            self.blue,
-            self.alpha,
-        ]
-
-    def __iter__(self):
-        return iter(self.list())
-
-    def __str__(self) -> str:
-        return f"[{self.red}, {self.green}, {self.blue}, {self.alpha}]"
-
-    def __repr__(self) -> str:
-        return f"Color({self.red}, {self.green}, {self.blue}, {self.alpha})"
+# class Color:
 
 
-class ColorParameter(Parameter, Color):
+# def __init__(self, red, green, blue, alpha):
+#     super().__init__()
+#     self._red = max(min(red, 1.0), 0.0)
+#     self._green = max(min(green, 1.0), 0.0)
+#     self._blue = max(min(blue, 1.0), 0.0)
+#     self._alpha = max(min(alpha, 1.0), 0.0)
+
+
+# @property
+# def red(self):
+#     return self._red
+#
+# @red.setter
+# def red(self, value: float):
+#     assert_type(value, float)
+#     self._red = max(min(value, 1.0), 0.0)
+#
+# @property
+# def green(self):
+#     return self._green
+#
+# @green.setter
+# def green(self, value: float):
+#     assert_type(value, float)
+#     self._green = max(min(value, 1.0), 0.0)
+#
+# @property
+# def blue(self):
+#     return self._blue
+#
+# @blue.setter
+# def blue(self, value: float):
+#     assert_type(value, float)
+#     self._blue = max(min(value, 1.0), 0.0)
+#
+# @property
+# def alpha(self):
+#     return self._alpha
+#
+# @alpha.setter
+# def alpha(self, value: float):
+#     assert_type(value, float)
+#     self._alpha = max(min(value, 1.0), 0.0)
+#
+# def list(self):
+#     return [
+#         self.red,
+#         self.green,
+#         self.blue,
+#         self.alpha,
+#     ]
+#
+# def __iter__(self):
+#     return iter(self.list())
+#
+# def __str__(self) -> str:
+#     return f"[{self.red}, {self.green}, {self.blue}, {self.alpha}]"
+#
+# def __repr__(self) -> str:
+#     return f"Color({self.red}, {self.green}, {self.blue}, {self.alpha})"
+
+
+# Color.YELLOW = Color(1.0, 1.0, 0.0, 1.0)
+
+# class ColorMeta(type(Parameter), type(Color)):
+#   pass
+
+class ColorParameter(Parameter, Color):  # , metaclass=ColorMeta):
 
     @classmethod
     def from_dict(cls, obj):
@@ -398,20 +412,12 @@ class ColorParameter(Parameter, Color):
 
         return cls(*args)
 
-    def __init__(
-            self,
-            name: str,
-            display_name: str,
-            description: str,
-            default: Tuple[float, float, float, float],
-            value: Tuple[float, float, float, float] = (
-                    0.0,
-                    0.0,
-                    0.0,
-                    1.0,
-            )
-    ):
-        Color.__init__(self, *value)
+    def __new__(cls, name, display_name, description, default):
+        return super().__new__(cls, *default)
+
+    def __init__(self, name: str, display_name: str, description: str, default: Tuple[float, float, float, float]):
+        # Color.__init__(self, *default)
+        super().__init__()
         self._name = name
         self._display_name = display_name
         self._description = description
@@ -421,13 +427,13 @@ class ColorParameter(Parameter, Color):
     def value(self) -> T:
         return Color(self.red, self.green, self.blue, self.alpha)
 
-    @value.setter
-    def value(self, value: Color):
-        assert_type(value, Color)
-        self.red = value.red
-        self.green = value.green
-        self.blue = value.blue
-        self.alpha = value.alpha
+    # @value.setter
+    # def value(self, value: Color):
+    #     assert_type(value, Color)
+    #     self.red = value.red
+    #     self.green = value.green
+    #     self.blue = value.blue
+    #     self.alpha = value.alpha
 
     @property
     def type_name(self) -> str:
@@ -439,4 +445,4 @@ class ColorParameter(Parameter, Color):
         return f"ColorParameter({name=}, {value=})"
 
     def __str__(self) -> str:
-        return super().__str__()
+        return Color.__str__(self)

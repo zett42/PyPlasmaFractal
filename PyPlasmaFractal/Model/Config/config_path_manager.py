@@ -2,7 +2,6 @@ from pathlib import Path
 from typing import Optional
 
 
-
 class ConfigPathManager:
     def __init__(self, app_name: str, app_author: str, app_specific_path: Optional[str] = None):
         """
@@ -15,7 +14,6 @@ class ConfigPathManager:
 
         self._app_name = app_name
         self._app_author = app_author
-
 
     @property
     def app_name(self) -> str:

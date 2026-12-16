@@ -45,7 +45,7 @@ class RecordingTab:
         imgui.spacing()
 
         with ih.resized_items(-120):
-            available_width = imgui.get_content_region_available_width()
+            available_width = imgui.get_content_region_avail().x
 
             # Filename input
             if ih.input_text("Filename", self, 'recording_file_name', buffer_size=256):

@@ -9,12 +9,13 @@ from imgui_bundle import imgui
 
 from Gui.Common import imgui_helper as ih
 from Model.Io.ShaderRegistry import ShaderFunctionRegistry
+from Model.Parameter import Color
 from Model.Params import PlasmaFractalParams
 from Model.Storage import (
     FunctionParam,
     FunctionRegistry,
 )
-from .ansi_style import AnsiStyle
+from .Text import FormattedToolTip
 from .icons import Icons
 
 
@@ -30,8 +31,6 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
 
     function_combo(f"Noise Algorithm##{unique_id}", noise_params, 'noise_algorithm', noise_registry)
 
-
-
     ih.slider_float(
         "Speed##{unique_id}",
         noise_params,
@@ -39,10 +38,13 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         min_value=PlasmaFractalParams.SPEED_MIN,
         max_value=PlasmaFractalParams.SPEED_MAX
     )
-    ih.show_tooltip(
-        "Adjust the speed of the noise.\n"
-        "Higher values result in faster movement of the noise pattern."
-    )
+    if imgui.is_item_hovered():
+        lines = [
+            "Adjust the speed of the noise.",
+            "Higher values result in faster movement of the noise pattern.",
+        ]
+        FormattedToolTip(*lines).show()
+
 
     ih.slider_float(
         "Scale##{unique_id}",
@@ -52,7 +54,11 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         max_value=PlasmaFractalParams.SCALE_MAX,
         flags=imgui.SliderFlags_.logarithmic
     )
-    ih.show_tooltip("Adjust the scale of the noise.")
+    if imgui.is_item_hovered():
+        lines = [
+            "Adjust the scale of the noise.",
+        ]
+        FormattedToolTip(*lines).show()
 
     ih.slider_float(
         "Variance##{unique_id}",
@@ -61,10 +67,12 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         min_value=PlasmaFractalParams.VARIANCE_MIN,
         max_value=PlasmaFractalParams.VARIANCE_MAX
     )
-    ih.show_tooltip(
-        "Adjust the variance of the noise.\n"
-        "Higher values result in more variation in the noise pattern."
-    )
+    if imgui.is_item_hovered():
+        lines = [
+            "Adjust the variance of the noise.",
+            "Higher values result in more variation in the noise pattern.",
+        ]
+        FormattedToolTip(*lines).show()
 
     ih.slider_int(
         "Num. Octaves##{unique_id}",
@@ -73,10 +81,12 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         min_value=PlasmaFractalParams.NUM_OCTAVES_MIN,
         max_value=PlasmaFractalParams.NUM_OCTAVES_MAX
     )
-    ih.show_tooltip(
-        "Set the number of noise octaves for fractal generation.\n"
-        "Higher values increase detail but can be computationally intensive."
-    )
+    if imgui.is_item_hovered():
+        lines = [
+            "Set the number of noise octaves for fractal generation.",
+            "Higher values increase detail but can be computationally intensive.",
+        ]
+        FormattedToolTip(*lines).show()
 
     ih.slider_float(
         "Gain/Octave##{unique_id}",
@@ -85,10 +95,12 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         min_value=PlasmaFractalParams.OCTAVE_GAIN_MIN,
         max_value=PlasmaFractalParams.OCTAVE_GAIN_MAX
     )
-    ih.show_tooltip(
-        "Adjust the gain applied to the noise value produced by each octave.\n"
-        "A typical value is 0.5, which reduces the influence of higher octaves."
-    )
+    if imgui.is_item_hovered():
+        lines = [
+            "Adjust the gain applied to the noise value produced by each octave.",
+            "A typical value is 0.5, which reduces the influence of higher octaves.",
+        ]
+        FormattedToolTip(*lines).show()
 
     ih.slider_float(
         "Pos. Scale/Octave##{unique_id}",
@@ -97,10 +109,12 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         min_value=PlasmaFractalParams.OCTAVE_POSITION_SCALE_MIN,
         max_value=PlasmaFractalParams.OCTAVE_POSITION_SCALE_MAX
     )
-    ih.show_tooltip(
-        "Adjust the position scale applied to each octave.\n"
-        "A typical value is 2.0, which allows each octave to contribute smaller details."
-    )
+    if imgui.is_item_hovered():
+        lines = [
+            "Adjust the position scale applied to each octave.",
+            "A typical value is 2.0, which allows each octave to contribute smaller details.",
+        ]
+        FormattedToolTip(*lines).show()
 
     ih.slider_float(
         "Rotation/Octave##{unique_id}",
@@ -110,7 +124,11 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         max_value=PlasmaFractalParams.OCTAVE_ROTATION_MAX,
         flags=imgui.SliderFlags_.logarithmic
     )
-    ih.show_tooltip("Adjust the rotation angle increment applied to each octave.")
+    if imgui.is_item_hovered():
+        lines = [
+            "Adjust the rotation angle increment applied to each octave.",
+        ]
+        FormattedToolTip(*lines).show()
 
     ih.slider_float(
         "Time Scale/Octave##{unique_id}",
@@ -119,10 +137,12 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         min_value=PlasmaFractalParams.OCTAVE_TIME_SCALE_MIN,
         max_value=PlasmaFractalParams.OCTAVE_TIME_SCALE_MAX
     )
-    ih.show_tooltip(
-        "Adjust the time scale factor applied to each octave.\n"
-        "Higher values speed up the temporal changes of each octave."
-    )
+    if imgui.is_item_hovered():
+        lines = [
+            "Adjust the time scale factor applied to each octave.",
+            "Higher values speed up the temporal changes of each octave.",
+        ]
+        FormattedToolTip(*lines).show()
 
     ih.slider_float(
         "Time Offset/Octave##{unique_id}",
@@ -131,10 +151,12 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
         min_value=PlasmaFractalParams.OCTAVE_TIME_OFFSET_MIN,
         max_value=PlasmaFractalParams.OCTAVE_TIME_OFFSET_MAX
     )
-    ih.show_tooltip(
-        "Adjust the time offset increment applied to each octave,\n"
-        "to increase noise variation."
-    )
+    if imgui.is_item_hovered():
+        lines = [
+            "Adjust the time offset increment applied to each octave,",
+            "to increase noise variation.",
+        ]
+        FormattedToolTip(*lines).show()
 
 
 def function_combo(combo_label: str, params: Any, params_attr: str, registry: ShaderFunctionRegistry):
@@ -148,36 +170,34 @@ def function_combo(combo_label: str, params: Any, params_attr: str, registry: Sh
         params_attr (str): The attribute of the params object to update.
         registry (FunctionRegistry): The function registry containing the functions.
     """
-    # Retrieve all function keys and their display names
-    function_keys = registry.keys()
-    function_display_names = [registry[key].display_name for key in function_keys]
 
-    # Create a sorted list of (display_name, key) tuples
-    sorted_functions = sorted(zip(function_display_names, function_keys))
-    sorted_display_names, sorted_keys = zip(*sorted_functions)
-
-    # Convert the tuples to lists
-    sorted_display_names = list(sorted_display_names)
-    sorted_keys = list(sorted_keys)
-
-    # Find the current index based on the function key stored in params
-    current_key = getattr(params, params_attr)
-    current_index = sorted_keys.index(current_key) if current_key in sorted_keys else 0
-
-    # Display the combo box with display names and update the selected key in params
-    changed, selected_index = imgui.combo(f"{combo_label}##{params_attr}", current_index, sorted_display_names)
+    functions = sorted(registry.functions, key=lambda x: x.display_name)
+    current_function = getattr(params, params_attr)
+    current_index = functions.index(current_function) if current_function in functions else 0
+    changed, selected_index = imgui.combo(
+        f"{combo_label}##{params_attr}", current_index, [x.display_name for x in functions]
+    )
 
     if changed:
-        setattr(params, params_attr, registry[sorted_keys[selected_index]])
+        setattr(params, params_attr, functions[selected_index])
 
-    # Show a tooltip with details of all available functions in sorted order
-    tooltip_text = f"# {registry.description}\n"
-    for key in sorted_keys:
-        color = AnsiStyle.FG_BRIGHT_YELLOW if key == current_key else AnsiStyle.FG_BRIGHT_CYAN
-        func_info = registry[key]
-        tooltip_text += f"\n- {color}{func_info.display_name}{AnsiStyle.RESET} - {func_info.description}"
+    if imgui.is_item_hovered():
+        tt = FormattedToolTip()
+        tt.add_line(
+            [
+                FormattedToolTip.section(registry.description),
+            ]
+        )
 
-    ih.show_tooltip(tooltip_text)
+        for func in functions:
+            color = Color.YELLOW if func is current_function else Color.PURPLE
+            line = [
+                FormattedToolTip.bullet(),
+                FormattedToolTip.text_colored(color, func.display_name),
+                FormattedToolTip.text(f"- {func.description}"),
+            ]
+            tt.add_line(line)
+        tt.show()
 
 
 def function_settings(
@@ -222,7 +242,27 @@ def function_settings(
         for param in selected_function.parameters:
             param_control(param, function_params, header)
 
-        # Display parameters by groups  # for i, group in enumerate(function_info.param_groups):  #  #     # If group name is empty, display parameters directly under the main header  #     if not group.display_name:  #         for param_info in group.params:  #             param_control(param_info, function_params, header)  #         continue  #  #     group_state_attr = f"{group_state_prefix}{i}"  #     if not hasattr(ui_state, group_state_attr):  #         setattr(ui_state, group_state_attr, True)  # Initialize group state if not exists  #  #     with ih.indented(20):  #         if ih.collapsing_header(  #                 group.display_name, ui_state, attr=group_state_attr, flags=imgui.TREE_NODE_DEFAULT_OPEN  #         ):  #             for param_info in group.params:  #                 param_control(param_info, function_params, header)
+        # Display parameters by groups
+        # for i, group in enumerate(function_info.param_groups):
+        #
+        #
+        # If group name is empty, display parameters directly under the main header
+        #     if not group.display_name:
+        #         for param_info in group.params:
+        #             param_control(param_info, function_params, header)
+        #         continue
+        #
+        #     group_state_attr = f"{group_state_prefix}{i}"
+        #     if not hasattr(ui_state, group_state_attr):
+        #         setattr(ui_state, group_state_attr, True)
+        # Initialize group state if not exists
+        #
+        #     with ih.indented(20):
+        #         if ih.collapsing_header(
+        #                 group.display_name, ui_state, attr=group_state_attr, flags=imgui.TREE_NODE_DEFAULT_OPEN
+        #         ):
+        #             for param_info in group.params:
+        #                 param_control(param_info, function_params, header)
 
 
 def param_control(param_info: FunctionParam, function_params: Dict, header: str):
@@ -267,20 +307,26 @@ def param_control(param_info: FunctionParam, function_params: Dict, header: str)
             if isinstance(function_params[param_name], list):
                 value = function_params[param_name]
             else:
-                value = function_params[param_name].list()
+                value = function_params[param_name]
             changed, new_value = imgui.color_edit4(
                 f"{param_info.display_name}##{header}",
-                *value,
+                value,
                 flags=imgui.ColorEditFlags_.float | imgui.ColorEditFlags_.alpha_bar
             )
             if changed:
-                function_params[param_name] = list(new_value)
+                #function_params[param_name] = list(new_value)
+
+                function_params[param_name] = Color.Color(*new_value)
 
         case _:
             raise ValueError(f"Unsupported parameter type: {param_info.param_type}")
 
-    if (description := getattr(param_info, 'description', None)):
-        ih.show_tooltip(description)
+    if (description := getattr(param_info, 'description', None)) and imgui.is_item_hovered():
+        FormattedToolTip(
+            [
+                FormattedToolTip.text(description),
+            ]
+        ).show()
 
 
 def confirm_dialog(message: str, title: str) -> bool:
@@ -295,8 +341,6 @@ def confirm_dialog(message: str, title: str) -> bool:
         bool: True if user clicked Yes, False otherwise.
     """
     user_confirmed = False
-
-
 
     if imgui.begin_popup_modal(title, flags=imgui.WindowFlags_.always_auto_resize)[0]:
         imgui.spacing()

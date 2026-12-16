@@ -66,19 +66,25 @@ class PresetTab:
         """
         Displays the available presets in a list box.
         """
-        width = imgui.get_content_region_available_width()
+        width = imgui.get_content_region_avail().x
 
         imgui.spacing()
         imgui.text("Available Presets (* marks built-ins):")
         imgui.spacing()
 
-        if imgui.begin_list_box("##AvailablePresets", width, 450):
+        if imgui.begin_list_box(
+                "##AvailablePresets",
+                (
+                        width,
+                        450,
+                )
+        ):
 
             for i, preset in enumerate(self.preset_list):
 
                 display_name = f"* {preset.name}" if preset.storage == self.storage_manager.app_storage else preset.name
                 opened, _ = imgui.selectable(
-                    display_name, self.selected_preset_index == i, flags=imgui.SELECTABLE_ALLOW_DOUBLE_CLICK
+                    display_name, self.selected_preset_index == i, flags=imgui.SelectableFlags_.allow_double_click
                 )
 
                 if opened:

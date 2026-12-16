@@ -54,11 +54,7 @@ class WindowFadeManager:
         self.state = FadeState.Active
 
     def update(
-            self,
-            mouse_pos,
-            is_focused,
-            window_pos,
-            window_size
+            self, mouse_pos, is_focused, window_pos, window_size
     ) -> float:
         """
         Update the fading state based on the current mouse position and time elapsed since the last update.

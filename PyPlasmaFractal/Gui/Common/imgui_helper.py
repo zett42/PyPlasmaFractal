@@ -8,8 +8,10 @@ from enum import Enum
 from pathlib import Path
 from typing import *
 
-from imgui_bundle import imgui
 import numpy as np
+from imgui_bundle import (
+    imgui,
+)
 
 from Util import trim_path_with_ellipsis
 
@@ -33,16 +35,17 @@ def collapsing_header(
     Returns:
         bool: The updated value of the boolean attribute.
     """
-    current_state:List[Any] = [
+    current_state: List[Any] = [
         None,
     ]
 
-
-
     def interaction_func(display_value, _):
-        #imgui.collapsing_header(title, flags=flags|(imgui.TreeNodeFlags_.default_open if display_value else 0))
+        # imgui.collapsing_header(title, flags=flags|(imgui.TreeNodeFlags_.default_open if display_value else 0))
 
-        is_open = imgui.collapsing_header(title, flags=flags | (imgui.TreeNodeFlags_.default_open if display_value else 0))
+        is_open = imgui.collapsing_header(
+            title,
+            flags=flags | (imgui.TreeNodeFlags_.default_open if display_value else 0)
+        )
         current_state[0] = is_open
         return display_value != is_open, is_open
 
@@ -487,7 +490,7 @@ def display_trimmed_path_with_tooltip(
     Returns:
         None
     """
-    available_width = available_width or imgui.get_content_region_available_width()
+    available_width = available_width or int(imgui.get_content_region_avail().x)
 
     path = str(path)
     display_path = trim_path_with_ellipsis(path, available_width - margin, imgui_text_width, ellipsis)
@@ -511,141 +514,6 @@ def imgui_text_width(*args, **kwargs) -> int:
 
     """
     return imgui.calc_text_size(*args, **kwargs)[0]
-
-
-def show_tooltip(text: str):
-    """
-    Helper function to show a tooltip with basic Markdown rendering if the current item is hovered.
-    It tries to display the tooltip in a fixed position to the right or left of the item, 
-    aligned to the parent window's frame, based on the available space.
-    
-    Parameters:
-        text (str): The text to display in the tooltip.
-    """
-    if imgui.is_item_hovered():
-        _, item_min_y = imgui.get_item_rect_min()
-        _, item_height = imgui.get_item_rect_size()
-
-        window_pos_x, _ = imgui.get_window_pos()
-        window_size_x, _ = imgui.get_window_size()
-
-        viewport = imgui.get_main_viewport()
-        viewport_x, viewport_width = viewport.pos.x, viewport.size.x
-
-        padding_x = imgui.get_style().window_padding.x
-
-        # Calculate the correct text width
-        tooltip_text_width = calculate_markdown_max_width(text) + 2 * padding_x
-
-        tooltip_x = window_pos_x + window_size_x
-        tooltip_y = item_min_y
-
-        if tooltip_x + tooltip_text_width > viewport_x + viewport_width:
-            tooltip_x = window_pos_x - tooltip_text_width
-            if tooltip_x < viewport_x:
-                tooltip_x = viewport_x
-                tooltip_y += item_height
-
-        imgui.set_next_window_pos((tooltip_x, tooltip_y))
-        imgui.set_next_window_size((tooltip_text_width, 0))
-        imgui.begin_tooltip()
-
-        render_markdown(text)
-
-        imgui.end_tooltip()
-
-
-def render_glow_text(text: str, color: tuple, glow_alpha: float = 0.03, glow_strength: int = 4):
-    original_pos = imgui.get_cursor_pos()
-
-    max_offset = glow_strength * 2
-    alpha_step = glow_alpha / max_offset
-
-    # Render the glow effect
-    for dx in range(-glow_strength, glow_strength + 1):
-        for dy in range(-glow_strength, glow_strength + 1):
-            if dx != 0 or dy != 0:
-                offset = abs(dx) + abs(dy)
-                alpha = max(glow_alpha - offset * alpha_step, 0.0)
-                glow_color_with_alpha = (
-                    *color[:3],
-                    alpha,
-                )
-                imgui.set_cursor_pos(
-                    (
-                        original_pos.x + dx,
-                        original_pos.y + dy,
-                    )
-                )
-
-                imgui.text_colored(glow_color_with_alpha, text)
-                imgui.set_cursor_pos(original_pos)
-
-    # Render the main text
-    imgui.set_cursor_pos(original_pos)
-    imgui.text_colored(color, text)
-
-
-def render_markdown(text: str):
-    for line in text.split('\n'):
-        if line.strip() == '':
-            imgui.spacing()
-        elif line.startswith('# '):
-            render_glow_text(
-                line[2:], color=(
-                    1.0,
-                    1.0,
-                    1.0,
-                    1.0,
-                )
-            )
-        elif line.startswith('## '):
-            render_glow_text(
-                line[3:], color=(
-                    0.5,
-                    1.0,
-                    1.0,
-                    1.0,
-                )
-            )
-        elif line.startswith('- '):
-            imgui.bullet()
-            imgui.text(line[2:])
-
-        elif line.startswith('**') and line.endswith('**'):
-            render_glow_text(
-                line[2:-2], color=(
-                    1.0,
-                    1.0,
-                    1.0,
-                    1.0,
-                )
-            )
-        elif line.startswith('*') and line.endswith('*'):
-            render_glow_text(
-                line[1:-1], color=(
-                    0.0,
-                    1.0,
-                    0.0,
-                    1.0,
-                )
-            )
-        else:
-            imgui.text(line)
-
-
-def calculate_markdown_max_width(text: str):
-    lines = text.split('\n')
-    max_width = 0
-    bullet_margin = imgui.get_style().indent_spacing
-    for line in lines:
-        stripped_line = strip_ansi_codes(line)
-        if line.startswith('- '):
-            line_width = imgui.calc_text_size(stripped_line).x + bullet_margin
-        else:
-            line_width = imgui.calc_text_size(stripped_line).x
-        max_width = max(max_width, line_width)
-    return max_width
 
 
 ansi_escape = re.compile(r'\x1B[@-_][0-?]*[ -/]*[@-~]')
