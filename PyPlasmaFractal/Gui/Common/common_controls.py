@@ -9,7 +9,7 @@ from imgui_bundle import imgui
 
 from Gui.Common import imgui_helper as ih
 from Model.Io.ShaderRegistry import ShaderFunctionRegistry
-from Model.Parameter import Color
+from Model.Parameter.Color import Color
 from Model.Params import PlasmaFractalParams
 from Model.Storage import (
     FunctionParam,
@@ -44,7 +44,6 @@ def noise_controls(noise_params: Any, unique_id: str, noise_registry: FunctionRe
             "Higher values result in faster movement of the noise pattern.",
         ]
         FormattedToolTip(*lines).show()
-
 
     ih.slider_float(
         "Scale##{unique_id}",
@@ -190,7 +189,7 @@ def function_combo(combo_label: str, params: Any, params_attr: str, registry: Sh
         )
 
         for func in functions:
-            color = Color.YELLOW if func is current_function else Color.PURPLE
+            color = Color["yellow"] if func is current_function else Color["purple"]
             line = [
                 FormattedToolTip.bullet(),
                 FormattedToolTip.text_colored(color, func.display_name),
@@ -242,27 +241,7 @@ def function_settings(
         for param in selected_function.parameters:
             param_control(param, function_params, header)
 
-        # Display parameters by groups
-        # for i, group in enumerate(function_info.param_groups):
-        #
-        #
-        # If group name is empty, display parameters directly under the main header
-        #     if not group.display_name:
-        #         for param_info in group.params:
-        #             param_control(param_info, function_params, header)
-        #         continue
-        #
-        #     group_state_attr = f"{group_state_prefix}{i}"
-        #     if not hasattr(ui_state, group_state_attr):
-        #         setattr(ui_state, group_state_attr, True)
-        # Initialize group state if not exists
-        #
-        #     with ih.indented(20):
-        #         if ih.collapsing_header(
-        #                 group.display_name, ui_state, attr=group_state_attr, flags=imgui.TREE_NODE_DEFAULT_OPEN
-        #         ):
-        #             for param_info in group.params:
-        #                 param_control(param_info, function_params, header)
+        # Display parameters by groups  # for i, group in enumerate(function_info.param_groups):  #  #  # If group name is empty, display parameters directly under the main header  #     if not group.display_name:  #         for param_info in group.params:  #             param_control(param_info, function_params, header)  #         continue  #  #     group_state_attr = f"{group_state_prefix}{i}"  #     if not hasattr(ui_state, group_state_attr):  #         setattr(ui_state, group_state_attr, True)  # Initialize group state if not exists  #  #     with ih.indented(20):  #         if ih.collapsing_header(  #                 group.display_name, ui_state, attr=group_state_attr, flags=imgui.TREE_NODE_DEFAULT_OPEN  #         ):  #             for param_info in group.params:  #                 param_control(param_info, function_params, header)
 
 
 def param_control(param_info: FunctionParam, function_params: Dict, header: str):
@@ -314,7 +293,7 @@ def param_control(param_info: FunctionParam, function_params: Dict, header: str)
                 flags=imgui.ColorEditFlags_.float | imgui.ColorEditFlags_.alpha_bar
             )
             if changed:
-                #function_params[param_name] = list(new_value)
+                # function_params[param_name] = list(new_value)
 
                 function_params[param_name] = Color.Color(*new_value)
 

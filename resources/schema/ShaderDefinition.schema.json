@@ -47,6 +47,24 @@
         }
       ]
     },
+    "params": {
+      "type": "object",
+      "properties": {
+        "noise": {
+          "$ref": "#/$defs/GlobalParameters"
+        },
+        "warp": {
+          "$ref": "#/$defs/GlobalParameters"
+        },
+        "blend": {
+          "$ref": "#/$defs/GlobalParameters"
+        },
+        "color": {
+          "$ref": "#/$defs/GlobalParameters"
+        }
+      },
+      "additionalProperties": false
+    },
     "functions": {
       "type": "object",
       "properties": {
@@ -131,6 +149,13 @@
         },
         "max": {
           "type": "number"
+        },
+        "remove_params": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Don't create controls for these global noise parameters."
         }
       },
       "required": [
@@ -236,21 +261,35 @@
       "type": "string",
       "description": "The function's description."
     },
+    "GlobalParameters": {
+      "type": "array",
+      "description": "The (possibly empty) collection of parameters that apply to every function of a type (e.g. noise).  Used to create GUI controls.",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/GlobalParameter"
+          },
+          {
+            "$ref": "#/$defs/GlobalParameterGroup"
+          }
+        ]
+      }
+    },
     "FunctionParameters": {
       "type": "array",
       "description": "The (possibly empty) collection of parameters that the function takes.  Used to create GUI controls for the function.",
       "items": {
         "anyOf": [
           {
-            "$ref": "#/$defs/Parameter"
+            "$ref": "#/$defs/FunctionParameter"
           },
           {
-            "$ref": "#/$defs/ParameterGroup"
+            "$ref": "#/$defs/FunctionParameterGroup"
           }
         ]
       }
     },
-    "ParameterGroup": {
+    "GlobalParameterGroup": {
       "type": "object",
       "description": "A collection of parameters grouped under a collapsable header in the GUI.",
       "properties": {
@@ -263,12 +302,12 @@
           "anyOf": [
             {
               "items": {
-                "$ref": "#/$defs/Parameter"
+                "$ref": "#/$defs/GlobalParameter"
               }
             },
             {
               "items": {
-                "$ref": "#/$defs/ParameterGroup"
+                "$ref": "#/$defs/GlobalParameterGroup"
               }
             }
           ],
@@ -281,7 +320,57 @@
       ],
       "additionalProperties": false
     },
-    "Parameter": {
+    "GlobalParameter": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IntParameter"
+        },
+        {
+          "$ref": "#/$defs/FloatParameter"
+        },
+        {
+          "$ref": "#/$defs/AngleParameter"
+        },
+        {
+          "$ref": "#/$defs/ColorParameter"
+        },
+        {
+          "$ref": "#/$defs/AlgorithmParameter"
+        }
+      ]
+    },
+    "FunctionParameterGroup": {
+      "type": "object",
+      "description": "A collection of parameters grouped under a collapsable header in the GUI.",
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "description": "The name used for the collapsable header."
+        },
+        "params": {
+          "type": "array",
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FunctionParameter"
+              }
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/FunctionParameterGroup"
+              }
+            }
+          ],
+          "description": "The collection of parameters."
+        }
+      },
+      "required": [
+        "display_name",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "FunctionParameter": {
       "anyOf": [
         {
           "$ref": "#/$defs/IntParameter"
@@ -480,6 +569,33 @@
         "default",
         "description"
       ],
+      "additionalProperties": false
+    },
+    "AlgorithmParameter": {
+      "type": "object",
+      "description": "A parameter that takes a function name value.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ParameterName"
+        },
+        "display_name": {
+          "$ref": "#/$defs/ParameterDisplayName"
+        },
+        "param_type": {
+          "type": "string",
+          "const": "function",
+          "description": "The datatype of the parameter.  Used to select the appropriate GUI control."
+        },
+        "function_type": {
+          "enum": ["noise", "warp", "blend", "color"]
+        },
+        "default": {
+          "type": "string"
+        },
+        "description": {
+          "$ref": "#/$defs/ParameterDescription"
+        }
+      },
       "additionalProperties": false
     }
   }

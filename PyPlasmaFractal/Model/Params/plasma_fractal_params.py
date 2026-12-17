@@ -93,11 +93,9 @@ class PlasmaFractalParams(SerializableConfig):
         # Initialize general settings
         self.speed = 1.0
 
-        # todo:
         # Initialize basic noise parameters
         self.noise = FractalNoiseParams()
         self.noise.noise_algorithm = self._noise_function_registry.default
-        # self.noise.noise_algorithm = "perlin_3d"
 
         # Initialize warp noise parameters, with some different defaults
         self.warp_noise = FractalNoiseParams()

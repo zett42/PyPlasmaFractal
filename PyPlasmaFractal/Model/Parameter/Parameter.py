@@ -11,6 +11,7 @@ from math import (
 )
 from typing import (
     Generic,
+    Optional,
     SupportsFloat,
     SupportsInt,
     Tuple,
@@ -18,11 +19,8 @@ from typing import (
     assert_type,
 )
 
-from imgui_bundle.imgui import (
-    ImColor,
-)
-
 from Model.Parameter.Color import Color
+from Model.TypeModel import ShaderType
 
 
 class ParameterGroup:
@@ -79,7 +77,7 @@ class Parameter(ABC, Generic[T]):
 
     @classmethod
     @abstractmethod
-    def from_dict(cls, obj):
+    def from_dict(cls, obj: dict) -> Parameter:
         pass
 
     @abstractmethod
@@ -130,6 +128,94 @@ class Parameter(ABC, Generic[T]):
         pass
 
 
+class AlgorithmParameter(Parameter):
+
+    @classmethod
+    def from_dict(cls, obj):
+        args = [
+            obj["name"],
+            obj["display_name"],
+            obj["description"],
+            ShaderType[obj["function_type"]],
+            obj["default"],
+        ]
+
+        x = cls(*args)
+        return x
+
+    def __init__(self, name, display_name, description, function_type, default):
+        self._name = name
+        self._display_name = display_name
+        self._description = description
+        self._function_type = function_type
+        self._default = default
+        self._value = default
+
+    @property
+    def value(self):
+        return self._value
+
+    @value.setter
+    def value(self, value):
+        self._value = value
+
+    @property
+    def function_type(self):
+        return self._function_type
+
+    @property
+    def type_name(self) -> str:
+        return "function"
+
+    def __repr__(self) -> str:
+        return f"AlgorithmParameter({self.value})"
+
+    def __str__(self) -> str:
+        return str(self.value)
+
+class BoolParameter(Parameter):
+
+    @classmethod
+    def from_dict(cls, obj: dict) -> Parameter:
+        args = [
+            obj["name"],
+            obj["display_name"],
+            obj["description"],
+            obj["default"]
+        ]
+
+        x = cls(*args)
+        return x
+
+    def __init__(self, name, display_name, description, default):
+        self._name = name
+        self._display_name = display_name
+        self._description = description
+        self._default = default
+        self._value = default
+
+    @property
+    def value(self) -> T:
+        return self._value
+
+    @value.setter
+    def value(self, value:bool):
+        assert_type(value, bool)
+        self._value = value
+
+    @property
+    def type_name(self) -> str:
+        return "bool"
+
+    def __repr__(self) -> str:
+        name = self.name
+        value = self.value
+        return f"BoolParameter({name=}, {value=})"
+
+    def __str__(self) -> str:
+        return str(self.value)
+
+
 class IntParameter(Parameter, SupportsInt):
 
     @classmethod
@@ -143,7 +229,8 @@ class IntParameter(Parameter, SupportsInt):
             obj["default"],
         ]
 
-        return cls(*args)
+        x = cls(*args)
+        return x
 
     def __init__(
             self, name: str, display_name: str, description: str, minimum: int, maximum: int, default: int
@@ -203,7 +290,8 @@ class FloatParameter(Parameter, SupportsFloat):
             obj["default"],
         ]
 
-        return cls(*args)
+        x = cls(*args)
+        return x
 
     def __init__(
             self,
@@ -219,12 +307,9 @@ class FloatParameter(Parameter, SupportsFloat):
         self._display_name = display_name
         self._description = description
         self._logarithmic = logarithmic
-
         self._minimum = minimum
         self._maximum = maximum
-
         self._default = default
-
         self._value = default
 
     def __float__(self) -> float:
@@ -329,77 +414,7 @@ class AngleParameter(FloatParameter):
         return "angle"
 
 
-# class Color:
-
-
-# def __init__(self, red, green, blue, alpha):
-#     super().__init__()
-#     self._red = max(min(red, 1.0), 0.0)
-#     self._green = max(min(green, 1.0), 0.0)
-#     self._blue = max(min(blue, 1.0), 0.0)
-#     self._alpha = max(min(alpha, 1.0), 0.0)
-
-
-# @property
-# def red(self):
-#     return self._red
-#
-# @red.setter
-# def red(self, value: float):
-#     assert_type(value, float)
-#     self._red = max(min(value, 1.0), 0.0)
-#
-# @property
-# def green(self):
-#     return self._green
-#
-# @green.setter
-# def green(self, value: float):
-#     assert_type(value, float)
-#     self._green = max(min(value, 1.0), 0.0)
-#
-# @property
-# def blue(self):
-#     return self._blue
-#
-# @blue.setter
-# def blue(self, value: float):
-#     assert_type(value, float)
-#     self._blue = max(min(value, 1.0), 0.0)
-#
-# @property
-# def alpha(self):
-#     return self._alpha
-#
-# @alpha.setter
-# def alpha(self, value: float):
-#     assert_type(value, float)
-#     self._alpha = max(min(value, 1.0), 0.0)
-#
-# def list(self):
-#     return [
-#         self.red,
-#         self.green,
-#         self.blue,
-#         self.alpha,
-#     ]
-#
-# def __iter__(self):
-#     return iter(self.list())
-#
-# def __str__(self) -> str:
-#     return f"[{self.red}, {self.green}, {self.blue}, {self.alpha}]"
-#
-# def __repr__(self) -> str:
-#     return f"Color({self.red}, {self.green}, {self.blue}, {self.alpha})"
-
-
-# Color.YELLOW = Color(1.0, 1.0, 0.0, 1.0)
-
-# class ColorMeta(type(Parameter), type(Color)):
-#   pass
-
-class ColorParameter(Parameter, Color):  # , metaclass=ColorMeta):
+class ColorParameter(Parameter, Color):
 
     @classmethod
     def from_dict(cls, obj):
@@ -410,13 +425,14 @@ class ColorParameter(Parameter, Color):  # , metaclass=ColorMeta):
             obj["default"],
         ]
 
-        return cls(*args)
+        x = cls(*args)
+
+        return x
 
     def __new__(cls, name, display_name, description, default):
         return super().__new__(cls, *default)
 
     def __init__(self, name: str, display_name: str, description: str, default: Tuple[float, float, float, float]):
-        # Color.__init__(self, *default)
         super().__init__()
         self._name = name
         self._display_name = display_name

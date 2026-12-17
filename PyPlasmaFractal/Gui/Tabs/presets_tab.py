@@ -1,3 +1,4 @@
+import json
 import logging
 from pathlib import Path
 
@@ -155,6 +156,15 @@ class PresetTab:
 
         self.preset_list = self.storage_manager.list()
         self.selected_preset_index = -1
+
+    def apply_preset(self, params):
+        preset = self.get_current_preset()
+        path = preset.storage.directory / preset.name
+        data = None
+        with path.open("r") as fin:
+            data = json.load(path)
+
+
 
     def apply_current_preset(self, params: PlasmaFractalParams):
 

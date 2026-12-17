@@ -38,7 +38,6 @@ class Shader(ABC):
 
         for x in params:
             if "params" in x:
-                # handle param_group
                 group_name = x["display_name"]
                 group_params = Shader._process_parameters(group_name, x["params"])
                 parameters.insert(group_params)

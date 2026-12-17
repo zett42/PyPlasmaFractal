@@ -1,5 +1,7 @@
 from imgui_bundle import imgui
 
+from Model.Parameter.Color import Color
+
 
 class FormattedToolTip:
     def __init__(self, *lines):
@@ -34,10 +36,6 @@ class FormattedToolTip:
 
         imgui.end_tooltip()
 
-    def replace_with_text(self, *text):
-        self.clear()
-        self.add_text(*text)
-
     def add_text(self, *text):
         for x in text:
             self.add_line(
@@ -46,19 +44,17 @@ class FormattedToolTip:
                 ]
             )
 
+    def add_section(self, text):
+        self.lines.append([FormattedToolTip.section(text)])
+
+    def add_subsection(self, text):
+        self.lines.append([FormattedToolTip.subsection(text)])
+
     def add_line(self, line):
         self.lines.append(line)
 
     def add_lines(self, *lines):
         self.lines.extend(lines)
-
-    def replace_with_line(self, line):
-        self.clear()
-        self.add_line(line)
-
-    def replace_with_lines(self, *lines):
-        self.clear()
-        self.add_lines(*lines)
 
     def clear(self):
         self.lines = []
@@ -85,6 +81,7 @@ class FormattedToolTip:
 
     @staticmethod
     def section(text):
+
         return lambda: FormattedToolTip.text_glow(
             text,
             (
@@ -93,7 +90,7 @@ class FormattedToolTip:
                 1.0,
                 1.0,
             )
-        )()
+        )
 
     @staticmethod
     def subsection(text):
@@ -112,7 +109,7 @@ class FormattedToolTip:
         return lambda: FormattedToolTip._glow(text, color, glow_alpha, strength)
 
     @staticmethod
-    def _glow(text: str, color, glow_alpha: float, glow_strength: int):
+    def _glow(text: str, color:Color, glow_alpha: float, glow_strength: int):
         original_pos = imgui.get_cursor_pos()
 
         max_offset = glow_strength * 2
@@ -124,6 +121,7 @@ class FormattedToolTip:
                 if dx != 0 or dy != 0:
                     offset = abs(dx) + abs(dy)
                     alpha = max(glow_alpha - offset * alpha_step, 0.0)
+                    #glow_color_with_alpha = Color(
                     glow_color_with_alpha = (
                         *color[:3],
                         alpha,
