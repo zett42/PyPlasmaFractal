@@ -90,7 +90,7 @@ class FormattedToolTip:
                 1.0,
                 1.0,
             )
-        )
+        )()
 
     @staticmethod
     def subsection(text):
@@ -121,8 +121,7 @@ class FormattedToolTip:
                 if dx != 0 or dy != 0:
                     offset = abs(dx) + abs(dy)
                     alpha = max(glow_alpha - offset * alpha_step, 0.0)
-                    #glow_color_with_alpha = Color(
-                    glow_color_with_alpha = (
+                    glow_color_with_alpha = Color(
                         *color[:3],
                         alpha,
                     )

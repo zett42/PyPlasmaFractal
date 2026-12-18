@@ -33,13 +33,14 @@ class Shader(ABC):
                 assert_never(unreachable)
 
     @staticmethod
-    def _process_parameters(group_name, params):
-        parameters = ParameterGroup(group_name)
+    def _process_parameters(group_name, group_display_name, params):
+        parameters = ParameterGroup(group_name, group_display_name)
 
         for x in params:
             if "params" in x:
-                group_name = x["display_name"]
-                group_params = Shader._process_parameters(group_name, x["params"])
+                group_name = x["name"]
+                group_display_name = x["display_name"]
+                group_params = Shader._process_parameters(group_name, group_display_name, x["params"])
                 parameters.insert(group_params)
             else:
                 param = Shader._process_parameter(x)
@@ -76,6 +77,12 @@ class Shader(ABC):
     def __repr__(self) -> str:
         pass
 
+    def __eq__(self, value: object) -> bool:
+        if isinstance(value, Shader):
+            return type(self) is type(value) and self.name == value.name
+        else:
+            return False
+
     @property
     def name(self):
         return self._name
@@ -104,8 +111,11 @@ class Shader(ABC):
     def __getitem__(self, key):
         return self.parameters[key]
 
-    def defaults(self):
-        return self.parameters.defaults()
+    def default(self):
+        return self.parameters.default()
+
+    def __iter__(self):
+        yield from self.parameters
 
 
 class NoiseShader(Shader):
@@ -117,7 +127,7 @@ class NoiseShader(Shader):
         description = obj["description"]
         minimum = obj["min"]
         maximum = obj["max"]
-        parameters = Shader._process_parameters(name, obj["params"])
+        parameters = Shader._process_parameters(name, display_name, obj["params"])
         return NoiseShader(name, display_name, description, minimum, maximum, parameters)
 
     def __init__(self, name, display_name, description, minimum, maximum, parameters):
@@ -156,7 +166,7 @@ class BlendShader(Shader):
         name = obj["name"]
         display_name = obj["display_name"]
         description = obj["description"]
-        parameters = Shader._process_parameters(name, obj["params"])
+        parameters = Shader._process_parameters(name, display_name, obj["params"])
 
         return BlendShader(name, display_name, description, parameters)
 
@@ -187,7 +197,7 @@ class WarpShader(Shader):
         display_name = obj["display_name"]
         description = obj["description"]
         noise_variant = obj["fractal_noise_variant"]
-        parameters = Shader._process_parameters(name, obj["params"])
+        parameters = Shader._process_parameters(name, display_name, obj["params"])
 
         return WarpShader(name, display_name, description, noise_variant, parameters)
 
@@ -222,7 +232,7 @@ class ColorShader(Shader):
         name = obj["name"]
         display_name = obj["display_name"]
         description = obj["description"]
-        parameters = Shader._process_parameters(name, obj["params"])
+        parameters = Shader._process_parameters(name, display_name, obj["params"])
 
         return ColorShader(name, display_name, description, parameters)
 

@@ -1,11 +1,8 @@
-import copy
-import math
-from typing import (
-    assert_never,
-    assert_type,
-)
 
-from Model.Io.ShaderRegistry import ShaderRegistry
+import math
+
+
+
 from Model.Parameter.Parameter import (
     AlgorithmParameter,
     AngleParameter,
@@ -14,73 +11,103 @@ from Model.Parameter.Parameter import (
     FloatParameter,
     IntParameter,
     ParameterGroup,
+    Vec2,
+    Vec2Parameter,
 )
 from Model.TypeModel import ShaderType
 
+class NoiseParameters(ParameterGroup):
+    def __init__(self, name, display_name, registry):
+        super().__init__(name, display_name)
 
-class NoiseParameters:
-    def __init__(self, registry):
         self._noise_registry = registry[ShaderType.NOISE]
-        self._cache = {"perlin_3d": copy.deepcopy(self._noise_registry["perlin_3d"])}
-        noise_desc = ""
-        self._noise_algorithm = AlgorithmParameter("noise_algorithm", "Noise Algorithm", noise_desc, ShaderType.NOISE, self._cache["perlin_3d"])
-        self._speed = FloatParameter("speed", "Speed", "", False, 0.01, 10.0, 1.0)
-        self._scale = FloatParameter("scale", "Scale", "", True, 0.01, 100.0, 2.0)
-        self._variance = FloatParameter("variance", "Variance", "", False, 0.0, 1.0, 0.0)
-        self._octaves = IntParameter("octaves", "Octaves", "", 1, 12, 1)
-        self._gain = FloatParameter("gain", "Gain", "", False, 0.1, 1.0, 0.5)
-        self._position_scale_factor = FloatParameter("position_scale_factor", "Position Scale", "", False, 0.1, 10.0, 2.0)
-        self._rotation = AngleParameter("rotation_angle_increment", "Rotation", "", True, -math.pi, math.pi, 0.0)
-        self._time_scale = FloatParameter("time_scale_factor", "Time Scale", "", False, 0.1, 2.0, 1.0)
-        self._time_offset = FloatParameter("time_offset_increment", "Time Offset", "", False, 0.0, 20.0, 0.0)
+        noise_default = self._noise_registry["perlin_3d"]
 
+        noise_algorithm_desc = "The algorithm used to generate the noise.\nDifferent algorithms produce different patterns."
+        speed_desc = "The speed of the noise.\nHigher values result in faster movement of the pattern."
+        scale_desc = "The scale of the noise.\nHigher values result in smaller details."
+        variance_desc = "The variance of the noise.\nHigher values result in more variation in the pattern."
+        octaves_desc = "The number of noise octaves for fractal generation.\nHigher values increase detail but can be computationally intensive."
+        gain_desc = "The gain applied to the noise produced in each octave."
+        pos_scale_desc = "The position scale applied to each octave."
+        rotation_desc = "The rotation applied to each octave."
+        time_scale_desc = "The time scaling factor applied to each octave."
+        time_offset_desc = "The time offset applied to each octave."
 
-    @property
-    def noise_algorithm(self):
-        return self._noise_algorithm.value
+        self.insert(AlgorithmParameter("noise_algorithm", "Algorithm", noise_algorithm_desc, ShaderType.NOISE, noise_default))
+        self.insert(FloatParameter("speed", "Speed", speed_desc, False, 0.01, 10.0, 1.0))
+        self.insert(FloatParameter("scale", "Scale", scale_desc, True, 0.01, 100.0, 2.0))
+        self.insert(FloatParameter("variance", "Variance", variance_desc, False, 0.0, 1.0, 0.0))
+        self.insert(IntParameter("octaves", "Octaves", octaves_desc, 1, 12, 1))
+        self.insert(FloatParameter("gain", "Gain", gain_desc, False, 0.1, 1.0, 0.5))
+        self.insert(FloatParameter("position_scale_factor", "Position Scale", pos_scale_desc, False, 0.1, 10.0, 2.0))
+        self.insert(AngleParameter("rotation_angle_increment", "Rotation", rotation_desc, True, -math.pi, math.pi, 0.0))
+        self.insert(FloatParameter("time_scale_factor", "Time Scale", time_scale_desc, False, 0.1, 2.0, 1.0))
+        self.insert(FloatParameter("time_offset_increment", "Time Offset", time_offset_desc, False, 0.0, 20.0, 0.0))
 
-    @noise_algorithm.setter
-    def noise_algorithm(self, value):
-        if value.name in self._cache:
-            self._noise_algorithm = self._cache[value.name]
-        else:
-            self._cache[value.name] = copy.deepcopy(self._noise_registry[value.name])
+class FeedbackParameters(ParameterGroup):
+    def __init__(self, name, display_name, registry):
+        super().__init__(name, display_name)
 
-    @property
-    def gain(self):
-        return self._gain
-
-    @gain.setter
-    def gain(self, value:float):
-        assert_type(value, float)
-        self._gain.value = value
-
-    @property
-    def time_offset(self):
-        return self._time_offset
-
-    @time_offset.setter
-    def time_offset(self, value):
-        self._time_offset.value = value
-
-class WarpParameters:
-    def __init__(self, registry):
         self._warp_registry = registry[ShaderType.WARP]
-        self._noise = NoiseParameters(registry)
-        self._noise.gain = 0.3
-        self._noise.time_offset = 42.0
+        self._blend_registry = registry[ShaderType.BLEND]
 
-        self._enable_feedback = BoolParameter("enable_feedback", "Enable Feedback", "", False)
-        self._show_only_warp_noise = BoolParameter("show_only_warp_noise", "Show Only Warp Noise", "", False)
-        self._enable_blur = BoolParameter("enable_blur", "Enable Blur", "", False)
-        self._blur_radius = IntParameter("blur_radius", "Blur Radius", "", 1, 16, 2)
-        self._blur_power = FloatParameter("blur_power", "Blur Power", "", False, 0.1, 10.0, 1.0)
+        warp_default = self._warp_registry["offset_deriv"]
+        blend_default = self._blend_registry["linear"]
+
+        self.insert(BoolParameter("enable_feedback", "Enable Feedback", "", False))
+        self.insert(BoolParameter("show_only_warp_noise", "Show Only Warp Noise", "", False))
+
+        blend_params = ParameterGroup("blend_parameters", "Blend")
+        blend_params.insert(AlgorithmParameter("blend_algorithm", "Algorithm", "", ShaderType.BLEND, blend_default))
+        self.insert(blend_params)
+
+        blur_params = ParameterGroup("blur_parameters", "Blur")
+        blur_params.insert(BoolParameter("enable_blur", "Enable Blur", "", False))
+        blur_params.insert(IntParameter("blur_radius", "Radius", "", 1, 16, 2))
+        blur_params.insert(FloatParameter("blur_power", "Strength", "", False, 0.1, 20.0, 1.0))
+        self.insert(blur_params)
 
         # todo: direction warp and Vec2 parameter
+        offset = ParameterGroup("warp_offset_parameters", "Warp Offset")
+        offset.insert(Vec2Parameter("warp_offset", "Warp Offset", "", -1, 1, (0, 0)))
+        self.insert(offset)
+
+        self.insert(NoiseParameters(f"noise", f"{display_name} Noise", registry))
+
+        warp = ParameterGroup("warp_parameters", "Warp")
+        warp.insert(AlgorithmParameter("warp_algorithm", "Warp Algorithm", "", ShaderType.WARP, warp_default))
+
+        # noinspection unresolved-references
+        self.noise.gain = 0.3
+        # noinspection unresolved-references
+        self.noise.time_offset = 42.0
+
+
+class RecordingParameters:
+    def __init__(self):
+        pass
+
+class ColorParameters:
+    def __init__(self):
+        pass
+
+class RandomizationParameters:
+    def __init__(self):
+        pass
+
+class ShaderParameters:
+    def __init__(self, registry):
+        self._noise = NoiseParameters("noise", "Noise", registry)
+        self._warp = FeedbackParameters("warp", "Warp", registry)
 
     @property
     def noise(self):
         return self._noise
+
+    @property
+    def warp(self):
+        return self._warp
 
 # class ShaderFunctionParameters:
 #

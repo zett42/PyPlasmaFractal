@@ -16,6 +16,10 @@ from .Common import (
     confirm_dialog,
     imgui_helper as ih,
 )
+from .Common.ParameterControl import (
+    noise_controls,
+    parameter_control,
+)
 from .Managers import (
     NotificationManager,
     WindowFadeManager,
@@ -78,7 +82,7 @@ class PlasmaFractalGui:
         self.preset_tab = PresetTab(path_manager, self.notifications)
         self.recording_tab = RecordingTab(recording_directory, default_recording_fps, self.notifications)
 
-    def update(self, params: PlasmaFractalParams):
+    def update(self, params: PlasmaFractalParams, new_params, registry):
         """
         Updates the UI elements in the control panel for managing plasma fractal visualization settings.
 
@@ -110,13 +114,16 @@ class PlasmaFractalGui:
                 if tab_bar:
                     with imgui_ctx.begin_tab_item("Noise") as noise_tab:
                         if noise_tab:
+                            #noise_controls(new_params, registry)
+                            parameter_control(new_params.noise, registry, "Noise")
                             # imgui.text("Noise Tab")
-                            self.noise_tab.update(params)
+                            #self.noise_tab.update(params)
 
                     with imgui_ctx.begin_tab_item("Feedback") as feedback_tab:
                         if feedback_tab:
+                            parameter_control(new_params.warp, registry, "Feedback")
                             # imgui.text("Feedback Tab")
-                            self.feedback_tab.update(params)
+                            #self.feedback_tab.update(params)
 
                     with imgui_ctx.begin_tab_item("Color") as color_tab:
                         if color_tab:

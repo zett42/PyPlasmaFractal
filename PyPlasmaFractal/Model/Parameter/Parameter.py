@@ -4,6 +4,7 @@ from abc import (
     ABC,
     abstractmethod,
 )
+from copy import deepcopy
 from math import (
     atan2,
     cos,
@@ -11,7 +12,7 @@ from math import (
 )
 from typing import (
     Generic,
-    Optional,
+    NamedTuple,
     SupportsFloat,
     SupportsInt,
     Tuple,
@@ -19,66 +20,14 @@ from typing import (
     assert_type,
 )
 
+from imgui_bundle import ImVec2
+
 from Model.Parameter.Color import Color
-from Model.TypeModel import ShaderType
-
-
-class ParameterGroup:
-    def __init__(self, name):
-        self._name = name
-        self._parameters = []
-        self._mapping = {}
-
-    @property
-    def name(self):
-        return self._name
-
-    @property
-    def parameters(self):
-        return self._parameters
-
-    def insert(self, parameter: Parameter | ParameterGroup):
-        self._parameters.append(parameter)
-        if isinstance(parameter, ParameterGroup):
-            self._mapping.update(parameter._mapping)
-        else:
-            self._mapping[parameter.name] = parameter
-
-    def __getitem__(self, key):
-        try:
-            return self._mapping[key]
-        except KeyError:
-            raise KeyError(key)
-
-    def __len__(self):
-        return len(self._parameters)
-
-    def __repr__(self):
-        return f"ParameterGroup({self.name}: {len(self)})"
-
-    def __iter__(self):
-        for param in self.parameters:
-            if isinstance(param, ParameterGroup):
-                yield from param
-            else:
-                yield param
-
-    def keys(self):
-        return self._mapping.keys()
-
-    def defaults(self):
-        return {x.name: x.default for x in self}
-
 
 T = TypeVar("T")
 
 
 class Parameter(ABC, Generic[T]):
-
-    @classmethod
-    @abstractmethod
-    def from_dict(cls, obj: dict) -> Parameter:
-        pass
 
     @abstractmethod
     def __init__(self):
@@ -128,28 +77,80 @@ class Parameter(ABC, Generic[T]):
         pass
 
 
+class ParameterGroup(Parameter):
+
+    def __init__(self, name, display_name):
+        self._name = name
+        self._display_name = display_name
+        self._parameters = []
+        self._mapping = {}
+        self._description = ""
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def value(self) -> T:
+        return self._parameters
+
+    @property
+    def type_name(self) -> str:
+        return "parameter_group"
+
+    def insert(self, parameter: Parameter | ParameterGroup):
+        self._parameters.append(parameter)
+        self._mapping[parameter.name] = parameter
+        setattr(self, parameter.name, parameter)
+
+    def __getitem__(self, key):
+        try:
+            return self._mapping[key]
+        except KeyError:
+            raise KeyError(key)
+
+    def __len__(self):
+        return len(self._parameters)
+
+    def __repr__(self):
+        name = self.name
+        size = len(self)
+        return f"ParameterGroup({name}: {size})"
+
+    def __str__(self) -> str:
+        return self.display_name
+
+    def __iter__(self):
+        yield from self.value
+
+    def keys(self):
+        return self._mapping.keys()
+
+    def default(self):
+        value = {}
+        for param in self.value:
+            value[param.name] = param.default
+
+        return value
+
+
 class AlgorithmParameter(Parameter):
 
-    @classmethod
-    def from_dict(cls, obj):
-        args = [
-            obj["name"],
-            obj["display_name"],
-            obj["description"],
-            ShaderType[obj["function_type"]],
-            obj["default"],
-        ]
-
-        x = cls(*args)
-        return x
-
-    def __init__(self, name, display_name, description, function_type, default):
+    def __init__(
+        self,
+        name,
+        display_name,
+        description,
+        function_type,
+        default,
+    ):
+        self._cache = {}
         self._name = name
         self._display_name = display_name
         self._description = description
         self._function_type = function_type
-        self._default = default
-        self._value = default
+        self._default = deepcopy(default)
+        self._value = deepcopy(default)
 
     @property
     def value(self):
@@ -157,7 +158,17 @@ class AlgorithmParameter(Parameter):
 
     @value.setter
     def value(self, value):
-        self._value = value
+        # if we're setting it to the same thing, do nothing
+        if value != self.value:
+            # store the current shader in the cache
+            self._cache[self._value.name] = self.value
+
+            if value.name in self._cache:
+                # we already have this shader cached
+                self._value = self._cache[value.name]
+            else:
+                # create a new copy of it
+                self._value = deepcopy(value)
 
     @property
     def function_type(self):
@@ -173,6 +184,7 @@ class AlgorithmParameter(Parameter):
     def __str__(self) -> str:
         return str(self.value)
 
+
 class BoolParameter(Parameter):
 
     @classmethod
@@ -181,13 +193,19 @@ class BoolParameter(Parameter):
             obj["name"],
             obj["display_name"],
             obj["description"],
-            obj["default"]
+            obj["default"],
         ]
 
         x = cls(*args)
         return x
 
-    def __init__(self, name, display_name, description, default):
+    def __init__(
+        self,
+        name,
+        display_name,
+        description,
+        default,
+    ):
         self._name = name
         self._display_name = display_name
         self._description = description
@@ -199,7 +217,7 @@ class BoolParameter(Parameter):
         return self._value
 
     @value.setter
-    def value(self, value:bool):
+    def value(self, value: bool):
         assert_type(value, bool)
         self._value = value
 
@@ -232,9 +250,7 @@ class IntParameter(Parameter, SupportsInt):
         x = cls(*args)
         return x
 
-    def __init__(
-            self, name: str, display_name: str, description: str, minimum: int, maximum: int, default: int
-    ):
+    def __init__(self, name: str, display_name: str, description: str, minimum: int, maximum: int, default: int):
         self._name = name
         self._display_name = display_name
         self._description = description
@@ -264,15 +280,15 @@ class IntParameter(Parameter, SupportsInt):
         self._value = value
 
     @property
-    def type_name(self) -> str:
+    def type_name(self, ) -> str:
         return "int"
 
     @property
-    def min(self):
+    def min(self, ):
         return self._minimum
 
     @property
-    def max(self):
+    def max(self, ):
         return self._maximum
 
 
@@ -294,14 +310,14 @@ class FloatParameter(Parameter, SupportsFloat):
         return x
 
     def __init__(
-            self,
-            name: str,
-            display_name: str,
-            description: str,
-            logarithmic: bool,
-            minimum: float | int,
-            maximum: float | int,
-            default: float | int
+        self,
+        name: str,
+        display_name: str,
+        description: str,
+        logarithmic: bool,
+        minimum: float | int,
+        maximum: float | int,
+        default: float | int,
     ):
         self._name = name
         self._display_name = display_name
@@ -372,28 +388,26 @@ class AngleParameter(FloatParameter):
         return atan2(sin(value), cos(value))
 
     def __init__(
-            self,
-            name: str,
-            display_name: str,
-            description: str,
-            logarithmic: bool,
-            minimum: float | int,
-            maximum: float | int,
-            default: float | int
+        self,
+        name: str,
+        display_name: str,
+        description: str,
+        logarithmic: bool,
+        minimum: float | int,
+        maximum: float | int,
+        default: float | int
     ):
-        normalized_default = AngleParameter.normalize_angle(default)
+
 
         super().__init__(
             name,
             display_name,
             description,
             logarithmic,
-            AngleParameter.normalize_angle(minimum),
-            AngleParameter.normalize_angle(maximum),
-            normalized_default
+            minimum,
+            maximum,
+            default
         )
-
-        # self.value = normalized_default
 
     def __repr__(self) -> str:
         name = self.name
@@ -405,13 +419,70 @@ class AngleParameter(FloatParameter):
         return super().value
 
     @value.setter
-    def value(self, value):
-        cls = super()
-        cls.value = AngleParameter.normalize_angle(value)
+    def value(
+        self,
+        value,
+    ):
+        self._value = value  # self._value = AngleParameter.normalize_angle(value)
 
     @property
     def type_name(self) -> str:
         return "angle"
+
+
+class Vec2(NamedTuple):
+    x: float
+    y: float
+
+
+class Vec2Parameter(Parameter):
+
+    def __init__(self, name: str, display_name: str, description: str, minimum: float, maximum: float, default: tuple[float, float], ):
+        Vec2.__init__(*default)
+        self._min = minimum
+        self._max = maximum
+        self._description = description
+        self._name = name
+        self._display_name = display_name
+        self._default = default
+        self._value = default
+
+    @property
+    def x(self):
+        return self._value[0]
+
+    @property
+    def y(self):
+        return self._value[1]
+
+    @property
+    def value(self) -> T:
+        return ImVec2(self.x, self.y)
+
+    @value.setter
+    def value(self, value):
+        self._value = value
+
+    @property
+    def type_name(self) -> str:
+        return "vec2"
+
+    @property
+    def min(self):
+        return self._min
+
+    @property
+    def max(self):
+        return self._max
+
+    def __repr__(self) -> str:
+        name = self.name
+        value = self.value
+
+        return f"Vec2Parameter({name=}, {value})"
+
+    def __str__(self) -> str:
+        return str(self.value)
 
 
 class ColorParameter(Parameter, Color):
@@ -433,7 +504,7 @@ class ColorParameter(Parameter, Color):
         return super().__new__(cls, *default)
 
     def __init__(self, name: str, display_name: str, description: str, default: Tuple[float, float, float, float]):
-        super().__init__()
+        Color.__init__(*default)
         self._name = name
         self._display_name = display_name
         self._description = description

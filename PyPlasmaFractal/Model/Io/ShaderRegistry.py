@@ -115,12 +115,12 @@ class ShaderFunctionRegistry:
         return registry
 
     def __init__(self, shader_type: ShaderType, description):
-        self._parameters = ParameterGroup(f"{shader_type.value}_registry")
+        self._parameters = ParameterGroup(f"{shader_type.value}_registry", f"{shader_type.value.capitalize()} Registry")
         self._shader_type = shader_type
         self._functions = []
         self._mapping = {}
         self._default = None
-        self._description = None
+        self._description = description
         self._selected = None
 
     def __getitem__(self, key):
@@ -184,7 +184,7 @@ class ShaderFunctionRegistry:
             raise ValueError(f"{value} not a function")
 
     def get_default_parameters(self):
-        return {x.name: x.defaults() for x in self}
+        return {x.name: x.default() for x in self}
 
     @property
     def description(self):

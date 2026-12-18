@@ -99,6 +99,7 @@
         "description": "Uses animated noise to dynamically shift the hue of the \"high\" color.",
         "params": [
           {
+            "name": "gradient2_noise_color_parameters",
             "display_name": "Color Settings",
             "params": [
               {
@@ -138,6 +139,7 @@
             ]
           },
           {
+            "name": "gradient2_noise_noise_parameters",
             "display_name": "Noise Settings",
             "params": [
               {
@@ -226,6 +228,7 @@
         "description": "Spatially distributes the three \"high\" colors using animated noise.",
         "params": [
           {
+            "name": "gradient3_noise_color_parameters",
             "display_name": "Color Settings",
             "params": [
               {
@@ -279,6 +282,7 @@
             ]
           },
           {
+            "name": "gradient3_noise_noise_parameters",
             "display_name": "Noise Settings",
             "params": [
               {

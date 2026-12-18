@@ -11,7 +11,7 @@
         "params": [
           {
             "name": "alpha",
-            "display_name": "Feedback Decay",
+            "display_name": "Decay",
             "param_type": "float",
             "logarithmic": true,
             "min": 0.0,
@@ -28,7 +28,7 @@
         "params": [
           {
             "name": "alpha",
-            "display_name": "Feedback Decay",
+            "display_name": "Decay",
             "param_type": "float",
             "logarithmic": true,
             "min": 0.0,
@@ -45,7 +45,7 @@
         "params": [
           {
             "name": "alpha",
-            "display_name": "Feedback Decay",
+            "display_name": "Decay",
             "param_type": "float",
             "logarithmic": true,
             "min": 0.0,
@@ -55,7 +55,7 @@
           },
           {
             "name": "steepness",
-            "display_name": "Feedback Steepness",
+            "display_name": "Steepness",
             "param_type": "float",
             "logarithmic": false,
             "min": 0.0,
@@ -65,7 +65,7 @@
           },
           {
             "name": "midpoint",
-            "display_name": "Feedback Midpoint",
+            "display_name": "Midpoint",
             "param_type": "float",
             "logarithmic": false,
             "min": 0.0,

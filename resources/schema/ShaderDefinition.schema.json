@@ -293,6 +293,10 @@
       "type": "object",
       "description": "A collection of parameters grouped under a collapsable header in the GUI.",
       "properties": {
+        "name": {
+          "type": "string",
+          "description": "The internal name of the group."
+        },
         "display_name": {
           "type": "string",
           "description": "The name used for the collapsable header."
@@ -343,6 +347,10 @@
       "type": "object",
       "description": "A collection of parameters grouped under a collapsable header in the GUI.",
       "properties": {
+          "name": {
+          "type": "string",
+          "description": "The internal name of the group."
+        },
         "display_name": {
           "type": "string",
           "description": "The name used for the collapsable header."
@@ -365,6 +373,7 @@
         }
       },
       "required": [
+        "name",
         "display_name",
         "params"
       ],

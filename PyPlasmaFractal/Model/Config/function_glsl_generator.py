@@ -19,6 +19,10 @@ class GlslTypeMapper:
                 return "float"
             case "color":
                 return "vec4"
+            case "parameter_group":
+                return None
+            case "function":
+                return None
             case _:
                 raise ValueError(f"Unsupported param type: {param_type}")
 
@@ -50,14 +54,17 @@ class GlslGenerator:
         Generates a GLSL uniform declaration from the given parameter.
         """
         glsl_type = GlslTypeMapper.get_glsl_type(param.type_name)
-        return f"uniform {glsl_type} {GlslGenerator.get_uniform_name(param.name, function.category, prefix)};"
+        if glsl_type is None:
+            return ""
+        else:
+            return f"uniform {glsl_type} {GlslGenerator.get_uniform_name(param.name, function.category, prefix)};"
 
     @staticmethod
     def generate_function_params_uniforms(function: Shader, prefix: str | None = None) -> str:
         """
         Generates GLSL uniform declarations from the given function's parameters.
         """
-        return "\n".join(GlslGenerator.generate_param_uniform(p, function, prefix) for p in function.parameters)
+        return "\n".join(GlslGenerator.generate_param_uniform(p, function, prefix) for p in function.parameters if p)
 
     @staticmethod
     def generate_function_args(function: Shader, initial_comma: bool = False, prefix: str | None = None) -> str:

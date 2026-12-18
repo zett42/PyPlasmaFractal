@@ -48,6 +48,10 @@ from Model.Graphics import (
     VideoRecorder,
 )
 from Model.Io import IoManager
+from Model.Parameter.ShaderFunctionParameters import (
+    NoiseParameters,
+    ShaderParameters,
+)
 from Model.Params import (
     FractalNoiseParamsType,
     NoiseAlgorithmType,
@@ -124,6 +128,7 @@ class PyPlasmaFractalApp:
 
         # Initialized in run()
         self.params = None
+        self.new_params = None
 
     def setup_logging(self):
 
@@ -162,6 +167,7 @@ class PyPlasmaFractalApp:
         )
 
         self.params = PlasmaFractalParams(self.shader_function_registries)
+        self.new_params = ShaderParameters(self.ioman.shaders)
 
         storage = JsonFileStorage(self.path_manager.user_specific_path)
         try:
@@ -463,7 +469,7 @@ class PyPlasmaFractalApp:
         self.gui.desired_fps = self.desired_fps
 
         # Render GUI elements
-        self.gui.update(self.params)
+        self.gui.update(self.params, self.new_params, self.ioman.shaders)
 
     def update_timers(self):
         """Update all timers."""
