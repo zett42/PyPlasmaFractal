@@ -28,6 +28,7 @@ import moderngl
 from imgui_bundle import (
     imgui,
 )
+from imgui_bundle._imgui_bundle import implot
 from imgui_bundle.python_backends.glfw_backend import GlfwRenderer
 
 from Gui import PlasmaFractalGui
@@ -298,6 +299,7 @@ class PyPlasmaFractalApp:
         Initializes and configures ImGui with GLFW.
         """
         imgui.create_context()
+        implot.create_context()
 
         self.im_gui_renderer = GlfwRenderer(window)
 

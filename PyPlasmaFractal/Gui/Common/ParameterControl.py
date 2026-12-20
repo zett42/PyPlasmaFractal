@@ -1,5 +1,10 @@
-
-from math import cos, sin, atan, pi
+from math import (
+    cos,
+    sin,
+    atan,
+    pi,
+    atan2,
+)
 from typing import (
     Any,
     assert_type,
@@ -7,7 +12,12 @@ from typing import (
 
 import numpy as np
 
-from imgui_bundle import imgui, implot, implot_ctx
+from imgui_bundle import (
+    imgui,
+    implot,
+    implot_ctx,
+    imgui_ctx,
+)
 
 from Gui.Common.Text import FormattedToolTip
 from Model.Io.ShaderRegistry import (
@@ -49,7 +59,7 @@ def parameter_control(param, registry:ShaderRegistry, label):
         case "color":
             color_picker(param, label)
         case "vec2":
-            vec2_slider(param, label)
+            vec2_grid(param, label)
         case _:
             raise ValueError(f"Unsupported parameter type {param.type_name}")
 
@@ -140,67 +150,139 @@ def checkbox(param, label):
 def color_picker(param, label):
     imgui.text(f"color picker {param.display_name}")
 
-def vec2_grid(param, label):
-    implot.create_context()
 
-    flags = implot.Flags_.no_menus | implot.Flags_.no_mouse_text | implot.Flags_.equal
+def _calc_rotated_triangle(param):
+    scale = 0.05
 
-    with implot_ctx.begin_plot("test", flags=flags) as plot:
+    # @formatter:off
+    points = [[-1.5, 0.866], [-1.5, -0.866], [0, 0]]
+    # @formatter:on
+
+    theta = np.atan2(param.value.y, param.value.x)
+    c, s = np.cos(theta), np.sin(theta)
+
+    # @formatter:off
+    rotation_matrix = np.array([[c, -s], [s, c]])
+    scale_matrix = np.array([[scale, 0], [0, scale]])
+    transposition = np.array([[param.value.x, param.value.y]])
+    rotated = [rotation_matrix @ point for point in points]
+    scaled = [scale_matrix @ point for point in rotated]
+    transposed = np.add(scaled, transposition)
+    points = [implot.plot_to_pixels(implot.Point(*point)) for point in transposed]
+    # @formatter:on
+
+    return points
+
+def _vec2_grid_plot(param, label, plot_size):
+    color = [
+        1.0,
+        0.0,
+        0.0,
+        1.0
+    ]
+    int_color = imgui.IM_COL32(*[int(255 * val) for val in color])
+
+    plot_flags = implot.Flags_.no_menus | implot.Flags_.no_mouse_text
+    axis_flags = implot.AxisFlags_.no_highlight | implot.AxisFlags_.no_side_switch | implot.Flags_.equal
+    point_flags = 0 #implot.DragToolFlags_.no_inputs
+
+    with implot_ctx.begin_plot(f"##{label}_plot",
+                               plot_size,
+                               flags=plot_flags
+                               ) as plot:
         if plot:
-            axis_flags = implot.AxisFlags_.no_highlight | implot.AxisFlags_.no_side_switch
-            implot.setup_axes("x", "y", axis_flags, axis_flags)
-            implot.setup_axes_limits(param.min * 1.1, param.max * 1.1, param.min * 1.1, param.max * 1.1, implot.Cond_.always)
 
-            if param.value.x == param.value.y == 0:
-                point_flags = implot.DragToolFlags_.no_inputs
-                implot.drag_point(1,
-                                  param.value.x,
-                                  param.value.y,
-                                  [
-                                      1.0,
-                                      0.0,
-                                      0.0,
-                                      1.0
-                                  ],
-                                  point_flags
-                                  )
-            else:
-                #a = implot.plot_to_pixels(param.value)
-                length = 0.1
+            implot.setup_axes("", "", axis_flags, axis_flags)
+            implot.setup_axes_limits(param.min * 1.1,
+                                     param.max * 1.1,
+                                     param.min * 1.1,
+                                     param.max * 1.1,
+                                     implot.Cond_.always
+                                     )
 
-                points = [(-0.866, -0.5), (0.866, -0.5), (0, 1)]
-                if param.value.y == 0:
-                    theta = 0
-                else:
-                    theta = atan(param.value.x / param.value.y)
+            # if param.value.x == param.value.y == 0:
+            #
+            #     implot.drag_point(1,
+            #                       param.value.x,
+            #                       param.value.y,
+            #                       color,
+            #                       point_flags
+            #                       )
+            # else:
 
-                def rotate(x,y):
-                    x_1 = x * cos(theta) - y * sin(theta)
-                    y_1 = x * sin(theta) + y * cos(theta)
-                    return implot.Point(x_1+param.x, y_1+param.y)
+            point_color = [1.0, 0.0, 0.0, 1.0]
+            point_size = 10
 
-                points = [implot.plot_to_pixels(rotate(*point)) for point in points]
+            if param.value.x != 0 or param.value.y != 0:
+                point_color[3] = 0.0
+                point_size = plot_size[0]
 
+            value_changed, value_changed_x, value_changed_y, *args = implot.drag_point(1, param.value.x, param.value.y, point_color, size=point_size)
 
-                # a = implot.plot_to_pixels(implot.Point(0, 0))
-                # b = implot.plot_to_pixels(implot.Point(length / 2, length * (math.sqrt(3) / 2)))
-                # c = implot.plot_to_pixels(implot.Point(length, 0))
+            if value_changed:
+                value_changed_x = max(min(param.max, value_changed_x), param.min)
+                value_changed_y = max(min(param.max, value_changed_y), param.min)
+                param.value = (value_changed_x, value_changed_y)
 
+            if param.value.x != 0 or param.value.y != 0:
                 implot.push_plot_clip_rect()
                 draw_list = implot.get_plot_draw_list()
-                draw_list.add_triangle_filled(*points, imgui.IM_COL32(255, 0, 0, 255))
+                draw_list.add_triangle_filled(*_calc_rotated_triangle(param), int_color)
                 implot.pop_plot_clip_rect()
 
+                # @formatter:off
                 xs = np.array([0, param.value.x])
                 ys = np.array([0, param.value.y])
-                implot.plot_line("##whatever", xs, ys)
+                implot.plot_line(f"##{label}_line", xs, ys, spec=implot.Spec(line_color=color, line_weight=2))
+                # @formatter:on
 
+def vec2_grid(param, label):
+    # todo: the bottom left corner looks empty
+    # todo: the vertical slider's value display clips
+    # todo: put this all inside a frame for better visual cohesion
+    implot_style = implot.get_style()
+    imgui_style = imgui.get_style()
 
+    total_width = imgui.get_content_region_avail().x
 
-            # if changed:
-            #     changed_value_x = min(max(changed_value_x, param.min), param.max)
-            #     changed_value_y = min(max(changed_value_y, param.min), param.max)
-            #     param.value = (changed_value_x, changed_value_y)
+    # from ImGui::SliderScalar
+    h_slider_height = imgui.calc_text_size(f"##{label}##_x").y + 2*imgui_style.frame_padding.y
+    v_slider_width = h_slider_height
+    spacing = imgui_style.item_spacing.y
+    plot_width = total_width - v_slider_width - spacing
+    plot_height = plot_width
+
+    v_slider_offset = implot_style.plot_padding.y
+
+    text_size = imgui.calc_text_size("-0.5")
+
+    # from implot.cpp PadAndDatumAxesY()
+    axis_padding_y = text_size.x + 3*implot_style.label_padding.x
+    axis_padding_x = text_size.y + 3*implot_style.label_padding.y
+
+    v_slider_height = plot_width - v_slider_offset - axis_padding_x
+
+    h_slider_x_offset = v_slider_width + spacing + axis_padding_y
+    h_slider_width = total_width - h_slider_x_offset - implot_style.plot_padding.x
+
+    with imgui_ctx.begin_group():
+        original_cursor_pos_y = imgui.get_cursor_pos_y()
+        imgui.set_cursor_pos_y(original_cursor_pos_y + v_slider_offset)
+
+        y_changed, y_changed_value = imgui.v_slider_float(f"##{label}_y", (v_slider_width, v_slider_height), param.value.y, param.min, param.max)
+        if y_changed:
+            param.value = (param.value.x, y_changed_value)
+
+        imgui.same_line(spacing=spacing)
+        imgui.set_cursor_pos_y(original_cursor_pos_y)
+        _vec2_grid_plot(param, label, (plot_width, plot_height))
+
+        pos = imgui.get_cursor_pos_x()
+        imgui.set_cursor_pos_x(pos + h_slider_x_offset)
+        imgui.set_next_item_width(h_slider_width)
+        x_changed, x_changed_value = imgui.slider_float(f"##{label}_x", param.value.x, param.min, param.max)
+        if x_changed:
+            param.value = (x_changed_value, param.value.y)
 
 
 
