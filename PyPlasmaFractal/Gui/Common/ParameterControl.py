@@ -1,10 +1,13 @@
-import math
+
+from math import cos, sin, atan, pi
 from typing import (
     Any,
     assert_type,
 )
 
-from imgui_bundle import imgui, imgui_ctx
+import numpy as np
+
+from imgui_bundle import imgui, implot, implot_ctx
 
 from Gui.Common.Text import FormattedToolTip
 from Model.Io.ShaderRegistry import (
@@ -110,10 +113,10 @@ def int_slider(param, label):
         FormattedToolTip(param.description).show()
 
 def _rad_to_deg(value):
-    return value * (180 / math.pi)
+    return value * (180 / pi)
 
 def _deg_to_rad(value):
-    return value * (math.pi / 180)
+    return value * (pi / 180)
 
 def angle_slider(param, label):
     changed, changed_value = imgui.slider_angle(_tag(param, label), param.value, _rad_to_deg(param.min), _rad_to_deg(param.max))
@@ -137,7 +140,75 @@ def checkbox(param, label):
 def color_picker(param, label):
     imgui.text(f"color picker {param.display_name}")
 
+def vec2_grid(param, label):
+    implot.create_context()
+
+    flags = implot.Flags_.no_menus | implot.Flags_.no_mouse_text | implot.Flags_.equal
+
+    with implot_ctx.begin_plot("test", flags=flags) as plot:
+        if plot:
+            axis_flags = implot.AxisFlags_.no_highlight | implot.AxisFlags_.no_side_switch
+            implot.setup_axes("x", "y", axis_flags, axis_flags)
+            implot.setup_axes_limits(param.min * 1.1, param.max * 1.1, param.min * 1.1, param.max * 1.1, implot.Cond_.always)
+
+            if param.value.x == param.value.y == 0:
+                point_flags = implot.DragToolFlags_.no_inputs
+                implot.drag_point(1,
+                                  param.value.x,
+                                  param.value.y,
+                                  [
+                                      1.0,
+                                      0.0,
+                                      0.0,
+                                      1.0
+                                  ],
+                                  point_flags
+                                  )
+            else:
+                #a = implot.plot_to_pixels(param.value)
+                length = 0.1
+
+                points = [(-0.866, -0.5), (0.866, -0.5), (0, 1)]
+                if param.value.y == 0:
+                    theta = 0
+                else:
+                    theta = atan(param.value.x / param.value.y)
+
+                def rotate(x,y):
+                    x_1 = x * cos(theta) - y * sin(theta)
+                    y_1 = x * sin(theta) + y * cos(theta)
+                    return implot.Point(x_1+param.x, y_1+param.y)
+
+                points = [implot.plot_to_pixels(rotate(*point)) for point in points]
+
+
+                # a = implot.plot_to_pixels(implot.Point(0, 0))
+                # b = implot.plot_to_pixels(implot.Point(length / 2, length * (math.sqrt(3) / 2)))
+                # c = implot.plot_to_pixels(implot.Point(length, 0))
+
+                implot.push_plot_clip_rect()
+                draw_list = implot.get_plot_draw_list()
+                draw_list.add_triangle_filled(*points, imgui.IM_COL32(255, 0, 0, 255))
+                implot.pop_plot_clip_rect()
+
+                xs = np.array([0, param.value.x])
+                ys = np.array([0, param.value.y])
+                implot.plot_line("##whatever", xs, ys)
+
+
+
+            # if changed:
+            #     changed_value_x = min(max(changed_value_x, param.min), param.max)
+            #     changed_value_y = min(max(changed_value_y, param.min), param.max)
+            #     param.value = (changed_value_x, changed_value_y)
+
+
+
 def vec2_slider(param, label):
+    vec2_grid(param, label)
+
+    imgui.spacing()
+
     changed, changed_value = imgui.slider_float2(_tag(param, label), param.value, param.min, param.max)
 
     if changed:
