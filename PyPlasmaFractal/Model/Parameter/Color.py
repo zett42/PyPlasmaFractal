@@ -1,40 +1,17 @@
-from __future__ import annotations
+from imgui_bundle import ImVec4
 
-from types import GenericAlias
-#from collections import namedtuple
-from typing import (
-    Any,
-    NamedTuple,
-    assert_type
-)
 
-#Color = namedtuple(
-# Color = NamedTuple(
-#     "Color",
-#     [
-#         ("red", float),
-#         ("green", float),
-#         ("blue", float),
-#         ("alpha", float)
-#     ]
-# )
+class Color:
+    BLACK = ImVec4(0.0, 0.0, 0.0, 1.0)
 
-#YELLOW = Color(1.0, 1.0, 0.0, 1.0)
-#PURPLE = Color(1.0, 0.0, 1.0, 1.0)
+    RED = ImVec4(1.0, 0.0, 0.0, 1.0)
+    GREEN = ImVec4(0.0, 1.0, 0.0, 1.0)
+    BLUE = ImVec4(0.0, 0.0, 1.0, 1.0)
 
-class Color(NamedTuple):
-    red: float
-    green: float
-    blue: float
-    alpha: float
+    YELLOW = ImVec4(1.0, 1.0, 0.0, 1.0)
+    PURPLE = ImVec4(1.0, 0.0, 1.0, 1.0)
+    CYAN = ImVec4(0.0, 1.0, 1.0, 1.0)
 
-    @classmethod
-    def __class_getitem__(cls, item: str):
-        assert_type(item, str)
-        match item.lower():
-            case "yellow":
-                return Color(1.0, 1.0, 0.0, 1.0)
-            case "purple":
-                return Color(1.0, 0.0, 1.0, 1.0)
-            case _ :
-                raise KeyError(f"No color with name {item}")
+    WHITE = ImVec4(1.0, 1.0, 1.0, 1.0)
+
+    TRANSPARENT = ImVec4(0.0, 0.0, 0.0, 0.0)

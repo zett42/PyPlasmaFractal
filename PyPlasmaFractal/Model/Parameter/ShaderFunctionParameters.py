@@ -1,17 +1,12 @@
-
 import math
-
-
 
 from Model.Parameter.Parameter import (
     AlgorithmParameter,
     AngleParameter,
     BoolParameter,
-    ColorParameter,
     FloatParameter,
     IntParameter,
     ParameterGroup,
-    Vec2,
     Vec2Parameter,
 )
 from Model.TypeModel import ShaderType
@@ -68,7 +63,6 @@ class FeedbackParameters(ParameterGroup):
         blur_params.insert(FloatParameter("blur_power", "Strength", "", False, 0.1, 20.0, 1.0))
         self.insert(blur_params)
 
-        # todo: direction warp and Vec2 parameter
         offset = ParameterGroup("warp_offset_parameters", "Warp Offset")
         offset.insert(Vec2Parameter("warp_offset", "Warp Offset", "", -1, 1, (0, 0)))
         self.insert(offset)
@@ -77,6 +71,7 @@ class FeedbackParameters(ParameterGroup):
 
         warp = ParameterGroup("warp_parameters", "Warp")
         warp.insert(AlgorithmParameter("warp_algorithm", "Warp Algorithm", "", ShaderType.WARP, warp_default))
+        self.insert(warp)
 
         # noinspection unresolved-references
         self.noise.gain = 0.3
@@ -88,9 +83,33 @@ class RecordingParameters:
     def __init__(self):
         pass
 
-class ColorParameters:
-    def __init__(self):
-        pass
+class ColorParameters(ParameterGroup):
+
+    def __init__(self, name, display_name, registry):
+        super().__init__(name, display_name)
+
+        self._color_registry = registry[ShaderType.COLOR]
+        colorization_default = self._color_registry["grayscale"]
+
+        basic = ParameterGroup("basic_color_parameters", "Basic Settings")
+        basic.insert(FloatParameter("brightness", "Brightness", "", False, 0.0, 2.0, 1.0))
+        basic.insert(FloatParameter("contrast_steepness", "Contrast", "", False, 0.001, 50.0, 10.0))
+        basic.insert(FloatParameter("contrast_midpoint", "Contrast Midpoint", "", False, 0.0, 1.0, 0.5))
+        self.insert(basic)
+
+        # todo: sigmoid contrast plot
+        # f(x) = brightness * (1.0 / (1.0 + math.exp(-contrast_steepness * (x - contrast_midpoint))))
+
+        colorization = ParameterGroup("colorization_parameters", "Colorization Settings")
+        colorization.insert(AlgorithmParameter("colorization_algorithm", "Algorithm", "", ShaderType.COLOR, colorization_default))
+        self.insert(colorization)
+
+        feedback = ParameterGroup("feedback_color_parameters", "Feedback Color Settings")
+        feedback.insert(BoolParameter("enable_feedback_color_adjust", "Enable Color Adjustment", "", False))
+        feedback.insert(FloatParameter("feedback_hue_shift", "Hue Shift", "", False, -1.0, 1.0, 0.0))
+        feedback.insert(FloatParameter("feedback_saturation_adjust", "Saturation Adjust", "", False, -1.0, 1.0, 0.0))
+        self.insert(feedback)
+
 
 class RandomizationParameters:
     def __init__(self):
@@ -100,6 +119,7 @@ class ShaderParameters:
     def __init__(self, registry):
         self._noise = NoiseParameters("noise", "Noise", registry)
         self._warp = FeedbackParameters("warp", "Warp", registry)
+        self._color = ColorParameters("color", "Color", registry)
 
     @property
     def noise(self):
@@ -109,55 +129,6 @@ class ShaderParameters:
     def warp(self):
         return self._warp
 
-# class ShaderFunctionParameters:
-#
-#     @classmethod
-#     def from_dict(cls, shader_type, registry, data):
-#         parameters = ShaderFunctionParameters._process_parameters(shader_type.name, data)
-#         params = ShaderFunctionParameters(shader_type, registry, parameters)
-#         return params
-#
-#     @staticmethod
-#     def _process_parameter(parameter_dict):
-#         match parameter_dict["param_type"]:
-#             case "int":
-#                 return IntParameter.from_dict(parameter_dict)
-#             case "float":
-#                 return FloatParameter.from_dict(parameter_dict)
-#             case "angle":
-#                 return AngleParameter.from_dict(parameter_dict)
-#             case "color":
-#                 return ColorParameter.from_dict(parameter_dict)
-#             case "function":
-#                 return AlgorithmParameter.from_dict(parameter_dict)
-#             case _ as unreachable:
-#                 assert_never(unreachable)
-#
-#     @staticmethod
-#     def _process_parameters(group_name, params):
-#         parameters = ParameterGroup(group_name)
-#
-#         for x in params:
-#             if "params" in x:
-#                 group_name = x["display_name"]
-#                 group_params = ShaderFunctionParameters._process_parameters(group_name, x["params"])
-#                 parameters.insert(group_params)
-#             else:
-#                 param = ShaderFunctionParameters._process_parameter(x)
-#                 parameters.insert(param)
-#
-#         return parameters
-#
-#     def __init__(self, shader_type, registry: ShaderRegistry, parameters):
-#         self._registry = registry
-#         self._shader_type = shader_type
-#         self._parameters = parameters
-#         self._cache = {}
-#
-#     def resolve(self):
-#         for param in self._parameters:
-#             if param.type_name == "function":
-#                 shader = self._registry[param.function_type][param.value]
-#                 if param.function_type is not self._shader_type:
-#                     self._add_foreign_parameters(param.display_name, param.function_type)
-#                     foreign_params = ParameterGroup(param.display_name)
+    @property
+    def color(self):
+        return self._color

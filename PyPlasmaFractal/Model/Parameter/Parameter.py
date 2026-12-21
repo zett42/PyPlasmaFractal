@@ -20,7 +20,10 @@ from typing import (
     assert_type,
 )
 
-from imgui_bundle import ImVec2
+from imgui_bundle import (
+    ImVec2,
+    ImVec4,
+)
 
 from Model.Parameter.Color import Color
 
@@ -423,29 +426,22 @@ class AngleParameter(FloatParameter):
         self,
         value,
     ):
-        self._value = value  # self._value = AngleParameter.normalize_angle(value)
+        self._value = value
 
     @property
     def type_name(self) -> str:
         return "angle"
 
-
-class Vec2(NamedTuple):
-    x: float
-    y: float
-
-
 class Vec2Parameter(Parameter):
 
     def __init__(self, name: str, display_name: str, description: str, minimum: float, maximum: float, default: tuple[float, float], ):
-        Vec2.__init__(*default)
         self._min = minimum
         self._max = maximum
         self._description = description
         self._name = name
         self._display_name = display_name
-        self._default = default
-        self._value = default
+        self._default = ImVec2(*default)
+        self._value = ImVec2(*default)
 
     @property
     def x(self):
@@ -461,7 +457,7 @@ class Vec2Parameter(Parameter):
 
     @value.setter
     def value(self, value):
-        self._value = value
+        self._value = ImVec2(*value)
 
     @property
     def type_name(self) -> str:
@@ -485,7 +481,7 @@ class Vec2Parameter(Parameter):
         return str(self.value)
 
 
-class ColorParameter(Parameter, Color):
+class ColorParameter(Parameter):
 
     @classmethod
     def from_dict(cls, obj):
@@ -500,27 +496,37 @@ class ColorParameter(Parameter, Color):
 
         return x
 
-    def __new__(cls, name, display_name, description, default):
-        return super().__new__(cls, *default)
-
     def __init__(self, name: str, display_name: str, description: str, default: Tuple[float, float, float, float]):
-        Color.__init__(*default)
         self._name = name
         self._display_name = display_name
         self._description = description
-        self._default = Color(*default)
+        self._default = ImVec4(*default)
+        self._value = ImVec4(*default)
 
     @property
     def value(self) -> T:
-        return Color(self.red, self.green, self.blue, self.alpha)
+        return self._value
 
-    # @value.setter
-    # def value(self, value: Color):
-    #     assert_type(value, Color)
-    #     self.red = value.red
-    #     self.green = value.green
-    #     self.blue = value.blue
-    #     self.alpha = value.alpha
+
+    @value.setter
+    def value(self, value):
+        self._value = ImVec4(*value)
+
+    @property
+    def red(self):
+        return self._value.x
+
+    @property
+    def green(self):
+        return self._value.y
+
+    @property
+    def blue(self):
+        return self._value.z
+
+    @property
+    def alpha(self):
+        return self._value.w
 
     @property
     def type_name(self) -> str:
@@ -532,4 +538,4 @@ class ColorParameter(Parameter, Color):
         return f"ColorParameter({name=}, {value=})"
 
     def __str__(self) -> str:
-        return Color.__str__(self)
+        return str(self.value)

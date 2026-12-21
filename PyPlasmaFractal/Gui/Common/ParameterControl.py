@@ -1,14 +1,4 @@
-from math import (
-    cos,
-    sin,
-    atan,
-    pi,
-    atan2,
-)
-from typing import (
-    Any,
-    assert_type,
-)
+from math import pi
 
 import numpy as np
 
@@ -20,27 +10,11 @@ from imgui_bundle import (
 )
 
 from Gui.Common.Text import FormattedToolTip
-from Model.Io.ShaderRegistry import (
-    ShaderFunctionRegistry,
-    ShaderRegistry,
-)
+from Model.Io.ShaderRegistry import ShaderRegistry
 from Model.Parameter.Color import Color
-from Model.Parameter.Parameter import (
-    AlgorithmParameter,
-    Parameter,
-    ParameterGroup,
-)
-from Model.Parameter.ShaderFunctionParameters import (
-    FeedbackParameters,
-    NoiseParameters,
-)
+from Model.Parameter.Parameter import AlgorithmParameter
 
-
-def noise_controls(params:NoiseParameters, registry:ShaderRegistry):
-    parameter_control(params, registry, "Noise")
-
-    # for param in params:
-    #     parameter_control(param, registry, "Noise")
+_VEC2_PLOT_AXIS_EXTRA_FACTOR = 1.1
 
 def parameter_control(param, registry:ShaderRegistry, label):
     match param.type_name:
@@ -94,7 +68,7 @@ def function_combo(param: AlgorithmParameter, registry: ShaderRegistry, label):
         tt = FormattedToolTip()
         tt.add_section(function_registry.description)
         for func in functions:
-            color = Color["yellow"] if func == param.value else Color["purple"]
+            color = Color.YELLOW if func == param.value else Color.PURPLE
             line = [
                 FormattedToolTip.bullet(),
                 FormattedToolTip.text_colored(color, func.display_name),
@@ -148,8 +122,14 @@ def checkbox(param, label):
         FormattedToolTip(param.description).show()
 
 def color_picker(param, label):
-    imgui.text(f"color picker {param.display_name}")
+    flags = imgui.ColorEditFlags_.float | imgui.ColorEditFlags_.alpha_bar | imgui.ColorEditFlags_.alpha_preview_half | imgui.ColorEditFlags_.no_tooltip
+    changed, changed_color = imgui.color_picker4(_tag(param, label), param.value, flags=flags)
 
+    if changed:
+        param.value = changed_color
+
+    if imgui.is_item_hovered():
+        FormattedToolTip(param.description).show()
 
 def _calc_rotated_triangle(param):
     scale = 0.05
@@ -173,72 +153,87 @@ def _calc_rotated_triangle(param):
 
     return points
 
-def _vec2_grid_plot(param, label, plot_size):
-    color = [
-        1.0,
-        0.0,
-        0.0,
-        1.0
-    ]
-    int_color = imgui.IM_COL32(*[int(255 * val) for val in color])
+def _update_vec2_bounded(param, value):
+    x = max(min(param.max, value[0]), param.min)
+    y = max(min(param.max, value[1]), param.min)
+    param.value = (x, y)
 
+def _scale_pos_to_plot(param, plot_min, plot_max, pos):
+    axis_min = param.min * _VEC2_PLOT_AXIS_EXTRA_FACTOR
+    axis_max = param.max * _VEC2_PLOT_AXIS_EXTRA_FACTOR
+
+    plot_x = ((axis_max - axis_min) * ((pos.x - plot_min.x) / (plot_max.x - plot_min.x))) - axis_max
+    plot_y = ((axis_max - axis_min) * (1 - ((pos.y - plot_min.y) / (plot_max.y - plot_min.y)))) - axis_max
+
+    return imgui.ImVec2(plot_x, plot_y)
+
+
+def _vec2_grid_plot(
+    param,
+    label,
+    plot_size
+):
     plot_flags = implot.Flags_.no_menus | implot.Flags_.no_mouse_text
     axis_flags = implot.AxisFlags_.no_highlight | implot.AxisFlags_.no_side_switch | implot.Flags_.equal
-    point_flags = 0 #implot.DragToolFlags_.no_inputs
 
-    with implot_ctx.begin_plot(f"##{label}_plot",
-                               plot_size,
-                               flags=plot_flags
-                               ) as plot:
+    with implot_ctx.begin_plot(
+            f"##{label}_plot",
+            plot_size,
+            flags=plot_flags
+    ) as plot:
         if plot:
-
             implot.setup_axes("", "", axis_flags, axis_flags)
-            implot.setup_axes_limits(param.min * 1.1,
-                                     param.max * 1.1,
-                                     param.min * 1.1,
-                                     param.max * 1.1,
-                                     implot.Cond_.always
-                                     )
+            implot.setup_axes_limits(
+                param.min * _VEC2_PLOT_AXIS_EXTRA_FACTOR,
+                param.max * _VEC2_PLOT_AXIS_EXTRA_FACTOR,
+                param.min * _VEC2_PLOT_AXIS_EXTRA_FACTOR,
+                param.max * _VEC2_PLOT_AXIS_EXTRA_FACTOR,
+                implot.Cond_.always
+            )
 
-            # if param.value.x == param.value.y == 0:
-            #
-            #     implot.drag_point(1,
-            #                       param.value.x,
-            #                       param.value.y,
-            #                       color,
-            #                       point_flags
-            #                       )
-            # else:
+            annotation_text = f"({param.value.x:0.3f}, {param.value.y:0.3f})"
+            implot.annotation(
+                2*param.min,
+                2*param.min,
+                Color.TRANSPARENT,
+                imgui.ImVec2(0, 0),
+                True,
+                annotation_text
+            )
 
-            point_color = [1.0, 0.0, 0.0, 1.0]
-            point_size = 10
-
-            if param.value.x != 0 or param.value.y != 0:
-                point_color[3] = 0.0
-                point_size = plot_size[0]
-
-            value_changed, value_changed_x, value_changed_y, *args = implot.drag_point(1, param.value.x, param.value.y, point_color, size=point_size)
-
-            if value_changed:
-                value_changed_x = max(min(param.max, value_changed_x), param.min)
-                value_changed_y = max(min(param.max, value_changed_y), param.min)
-                param.value = (value_changed_x, value_changed_y)
-
-            if param.value.x != 0 or param.value.y != 0:
+            if param.value.x == 0 and param.value.y == 0:
+                implot.drag_point(
+                    1,
+                    param.value.x,
+                    param.value.y,
+                    Color.RED,
+                    size=10
+                )
+            else:
                 implot.push_plot_clip_rect()
                 draw_list = implot.get_plot_draw_list()
-                draw_list.add_triangle_filled(*_calc_rotated_triangle(param), int_color)
+                draw_list.add_triangle_filled(
+                    *_calc_rotated_triangle(param),
+                    imgui.color_convert_float4_to_u32(Color.RED)
+                )
                 implot.pop_plot_clip_rect()
 
                 # @formatter:off
                 xs = np.array([0, param.value.x])
                 ys = np.array([0, param.value.y])
-                implot.plot_line(f"##{label}_line", xs, ys, spec=implot.Spec(line_color=color, line_weight=2))
+                implot.plot_line(
+                    f"##{label}_line",
+                    xs,
+                    ys,
+                    spec=implot.Spec(
+                        line_color=Color.RED,
+                        line_weight=2
+                    )
+                )
                 # @formatter:on
 
 def vec2_grid(param, label):
     # todo: the bottom left corner looks empty
-    # todo: the vertical slider's value display clips
     # todo: put this all inside a frame for better visual cohesion
     implot_style = implot.get_style()
     imgui_style = imgui.get_style()
@@ -254,22 +249,23 @@ def vec2_grid(param, label):
 
     v_slider_offset = implot_style.plot_padding.y
 
+    # todo: make not hardcoded
     text_size = imgui.calc_text_size("-0.5")
 
     # from implot.cpp PadAndDatumAxesY()
-    axis_padding_y = text_size.x + 3*implot_style.label_padding.x
-    axis_padding_x = text_size.y + 3*implot_style.label_padding.y
+    axis_padding_v = text_size.x + 3*implot_style.label_padding.x
+    axis_padding_h = text_size.y + 3*implot_style.label_padding.y
 
-    v_slider_height = plot_width - v_slider_offset - axis_padding_x
+    v_slider_height = plot_width - v_slider_offset - axis_padding_h
 
-    h_slider_x_offset = v_slider_width + spacing + axis_padding_y
+    h_slider_x_offset = v_slider_width + spacing + axis_padding_v
     h_slider_width = total_width - h_slider_x_offset - implot_style.plot_padding.x
 
     with imgui_ctx.begin_group():
         original_cursor_pos_y = imgui.get_cursor_pos_y()
         imgui.set_cursor_pos_y(original_cursor_pos_y + v_slider_offset)
 
-        y_changed, y_changed_value = imgui.v_slider_float(f"##{label}_y", (v_slider_width, v_slider_height), param.value.y, param.min, param.max)
+        y_changed, y_changed_value = imgui.v_slider_float(f"##{label}_y", (v_slider_width, v_slider_height), param.value.y, param.min, param.max, format="")
         if y_changed:
             param.value = (param.value.x, y_changed_value)
 
@@ -277,10 +273,22 @@ def vec2_grid(param, label):
         imgui.set_cursor_pos_y(original_cursor_pos_y)
         _vec2_grid_plot(param, label, (plot_width, plot_height))
 
+        if imgui.is_mouse_down(0):
+            rect_min = imgui.get_item_rect_min()
+            rect_max = imgui.get_item_rect_max()
+            plot_min = imgui.ImVec2(rect_min[0] + axis_padding_v, rect_min[1] + implot_style.plot_padding.y)
+            plot_max = imgui.ImVec2(rect_max[0] - implot_style.plot_padding.x, rect_max[1] - axis_padding_h)
+
+            pos = imgui.get_mouse_pos()
+
+            if imgui.is_item_active() or plot_min.x <= pos.x <= plot_max.x and plot_min.y <= pos.y <= plot_max.y:
+                scaled_pos = _scale_pos_to_plot(param, plot_min, plot_max, pos)
+                _update_vec2_bounded(param, scaled_pos)
+
         pos = imgui.get_cursor_pos_x()
         imgui.set_cursor_pos_x(pos + h_slider_x_offset)
         imgui.set_next_item_width(h_slider_width)
-        x_changed, x_changed_value = imgui.slider_float(f"##{label}_x", param.value.x, param.min, param.max)
+        x_changed, x_changed_value = imgui.slider_float(f"##{label}_x", param.value.x, param.min, param.max, format="")
         if x_changed:
             param.value = (x_changed_value, param.value.y)
 

@@ -17,7 +17,6 @@ from .Common import (
     imgui_helper as ih,
 )
 from .Common.ParameterControl import (
-    noise_controls,
     parameter_control,
 )
 from .Managers import (
@@ -128,7 +127,8 @@ class PlasmaFractalGui:
                     with imgui_ctx.begin_tab_item("Color") as color_tab:
                         if color_tab:
                             # imgui.text("Color Tab")
-                            self.color_tab.update(params)
+                            #self.color_tab.update(params)
+                            parameter_control(new_params.color, registry, "Color")
 
                     with imgui_ctx.begin_tab_item("Presets") as presets_tab:
                         if presets_tab:

@@ -109,7 +109,7 @@ class FormattedToolTip:
         return lambda: FormattedToolTip._glow(text, color, glow_alpha, strength)
 
     @staticmethod
-    def _glow(text: str, color:Color, glow_alpha: float, glow_strength: int):
+    def _glow(text: str, color:imgui.ImVec4, glow_alpha: float, glow_strength: int):
         original_pos = imgui.get_cursor_pos()
 
         max_offset = glow_strength * 2
@@ -121,7 +121,7 @@ class FormattedToolTip:
                 if dx != 0 or dy != 0:
                     offset = abs(dx) + abs(dy)
                     alpha = max(glow_alpha - offset * alpha_step, 0.0)
-                    glow_color_with_alpha = Color(
+                    glow_color_with_alpha = imgui.ImVec4(
                         *color[:3],
                         alpha,
                     )
