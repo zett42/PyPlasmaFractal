@@ -117,6 +117,20 @@ class Shader(ABC):
     def __iter__(self):
         yield from self.parameters
 
+    def _collect_params(self, parameter_group):
+        params = []
+
+        for param in parameter_group:
+            if param.type_name == "parameter_group":
+                params.extend(self._collect_params(param))
+            else:
+                params.append(param)
+
+        return params
+
+    def uniform_params(self):
+        return self._collect_params(self.parameters)
+
 
 class NoiseShader(Shader):
 

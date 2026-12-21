@@ -29,7 +29,7 @@ class NoiseParameters(ParameterGroup):
         time_scale_desc = "The time scaling factor applied to each octave."
         time_offset_desc = "The time offset applied to each octave."
 
-        self.insert(AlgorithmParameter("noise_algorithm", "Algorithm", noise_algorithm_desc, ShaderType.NOISE, noise_default))
+        self.insert(AlgorithmParameter("algorithm", "Algorithm", noise_algorithm_desc, ShaderType.NOISE, noise_default))
         self.insert(FloatParameter("speed", "Speed", speed_desc, False, 0.01, 10.0, 1.0))
         self.insert(FloatParameter("scale", "Scale", scale_desc, True, 0.01, 100.0, 2.0))
         self.insert(FloatParameter("variance", "Variance", variance_desc, False, 0.0, 1.0, 0.0))
@@ -50,33 +50,30 @@ class FeedbackParameters(ParameterGroup):
         warp_default = self._warp_registry["offset_deriv"]
         blend_default = self._blend_registry["linear"]
 
-        self.insert(BoolParameter("enable_feedback", "Enable Feedback", "", False))
+        self.insert(BoolParameter("enable", "Enable Feedback", "", False))
         self.insert(BoolParameter("show_only_warp_noise", "Show Only Warp Noise", "", False))
 
-        blend_params = ParameterGroup("blend_parameters", "Blend")
-        blend_params.insert(AlgorithmParameter("blend_algorithm", "Algorithm", "", ShaderType.BLEND, blend_default))
+        blend_params = ParameterGroup("blend", "Blend")
+        blend_params.insert(AlgorithmParameter("algorithm", "Algorithm", "", ShaderType.BLEND, blend_default))
         self.insert(blend_params)
 
-        blur_params = ParameterGroup("blur_parameters", "Blur")
-        blur_params.insert(BoolParameter("enable_blur", "Enable Blur", "", False))
-        blur_params.insert(IntParameter("blur_radius", "Radius", "", 1, 16, 2))
-        blur_params.insert(FloatParameter("blur_power", "Strength", "", False, 0.1, 20.0, 1.0))
+        blur_params = ParameterGroup("blur", "Blur")
+        blur_params.insert(BoolParameter("enable", "Enable Blur", "", False))
+        blur_params.insert(IntParameter("radius", "Radius", "", 1, 16, 2))
+        blur_params.insert(FloatParameter("power", "Strength", "", False, 0.1, 20.0, 1.0))
         self.insert(blur_params)
 
-        offset = ParameterGroup("warp_offset_parameters", "Warp Offset")
-        offset.insert(Vec2Parameter("warp_offset", "Warp Offset", "", -1, 1, (0, 0)))
-        self.insert(offset)
+        self.insert(NoiseParameters("noise", f"{display_name} Noise", registry))
 
-        self.insert(NoiseParameters(f"noise", f"{display_name} Noise", registry))
-
-        warp = ParameterGroup("warp_parameters", "Warp")
-        warp.insert(AlgorithmParameter("warp_algorithm", "Warp Algorithm", "", ShaderType.WARP, warp_default))
+        warp = ParameterGroup("warp", "Warp")
+        warp.insert(Vec2Parameter("offset", "Warp Offset", "", -1, 1, (0, 0)))
+        warp.insert(AlgorithmParameter("algorithm", "Warp Algorithm", "", ShaderType.WARP, warp_default))
         self.insert(warp)
 
         # noinspection unresolved-references
-        self.noise.gain = 0.3
+        self.noise.gain.value = 0.3
         # noinspection unresolved-references
-        self.noise.time_offset = 42.0
+        self.noise.time_offset_increment.value = 42.0
 
 
 class RecordingParameters:
@@ -91,7 +88,7 @@ class ColorParameters(ParameterGroup):
         self._color_registry = registry[ShaderType.COLOR]
         colorization_default = self._color_registry["grayscale"]
 
-        basic = ParameterGroup("basic_color_parameters", "Basic Settings")
+        basic = ParameterGroup("basic", "Basic Settings")
         basic.insert(FloatParameter("brightness", "Brightness", "", False, 0.0, 2.0, 1.0))
         basic.insert(FloatParameter("contrast_steepness", "Contrast", "", False, 0.001, 50.0, 10.0))
         basic.insert(FloatParameter("contrast_midpoint", "Contrast Midpoint", "", False, 0.0, 1.0, 0.5))
@@ -100,14 +97,14 @@ class ColorParameters(ParameterGroup):
         # todo: sigmoid contrast plot
         # f(x) = brightness * (1.0 / (1.0 + math.exp(-contrast_steepness * (x - contrast_midpoint))))
 
-        colorization = ParameterGroup("colorization_parameters", "Colorization Settings")
-        colorization.insert(AlgorithmParameter("colorization_algorithm", "Algorithm", "", ShaderType.COLOR, colorization_default))
-        self.insert(colorization)
+        #colorization = ParameterGroup("colorization_parameters", "Colorization Settings")
+        self.insert(AlgorithmParameter("algorithm", "Algorithm", "", ShaderType.COLOR, colorization_default))
+        #self.insert(colorization)
 
-        feedback = ParameterGroup("feedback_color_parameters", "Feedback Color Settings")
-        feedback.insert(BoolParameter("enable_feedback_color_adjust", "Enable Color Adjustment", "", False))
-        feedback.insert(FloatParameter("feedback_hue_shift", "Hue Shift", "", False, -1.0, 1.0, 0.0))
-        feedback.insert(FloatParameter("feedback_saturation_adjust", "Saturation Adjust", "", False, -1.0, 1.0, 0.0))
+        feedback = ParameterGroup("feedback", "Feedback Color Settings")
+        feedback.insert(BoolParameter("enable_color_adjust", "Enable Color Adjustment", "", False))
+        feedback.insert(FloatParameter("hue_shift", "Hue Shift", "", False, -1.0, 1.0, 0.0))
+        feedback.insert(FloatParameter("saturation", "Saturation Adjust", "", False, -1.0, 1.0, 0.0))
         self.insert(feedback)
 
 
@@ -118,17 +115,26 @@ class RandomizationParameters:
 class ShaderParameters:
     def __init__(self, registry):
         self._noise = NoiseParameters("noise", "Noise", registry)
-        self._warp = FeedbackParameters("warp", "Warp", registry)
+        self._feedback = FeedbackParameters("feedback", "Feedback", registry)
         self._color = ColorParameters("color", "Color", registry)
+
+        self.speed = FloatParameter("speed", "Speed", "", True, 0.01, 10.0, 1.0)
+        self.paused = BoolParameter("animation_paused", "Pause", "", False)
 
     @property
     def noise(self):
         return self._noise
 
     @property
-    def warp(self):
-        return self._warp
+    def feedback(self):
+        return self._feedback
 
     @property
     def color(self):
         return self._color
+
+    def randomize(self):
+        print("ShaderParameters.randomize()")
+
+    def reset(self):
+        print("ShaderParamters.reset()")

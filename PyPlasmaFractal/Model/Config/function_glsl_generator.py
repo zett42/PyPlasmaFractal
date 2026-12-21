@@ -46,7 +46,7 @@ class GlslGenerator:
         """
         Generates a list of uniform names for the given function's parameters.
         """
-        return [GlslGenerator.get_uniform_name(p.name, function.category, prefix) for p in function.parameters]
+        return [GlslGenerator.get_uniform_name(p.name, function.category, prefix) for p in function.uniform_params()]
 
     @staticmethod
     def generate_param_uniform(param: Parameter, function: Shader, prefix: str | None = None) -> str:
@@ -64,14 +64,27 @@ class GlslGenerator:
         """
         Generates GLSL uniform declarations from the given function's parameters.
         """
-        return "\n".join(GlslGenerator.generate_param_uniform(p, function, prefix) for p in function.parameters if p)
+        return "\n".join(GlslGenerator.generate_param_uniform(x, function, prefix) for x in function.uniform_params() if x)
 
     @staticmethod
     def generate_function_args(function: Shader, initial_comma: bool = False, prefix: str | None = None) -> str:
         """
         Generates a string of function arguments to pass to the given function.
         """
-        args = ", ".join(GlslGenerator.get_uniform_name(p.name, function.category, prefix) for p in function.parameters)
+        args = ", ".join(GlslGenerator.get_uniform_name(x.name, function.category, prefix) for x in function.uniform_params())
         if args and initial_comma:
             return f", {args}"
-        return args
+        else:
+            return args
+
+    @staticmethod
+    def _collect_parameters(parameter_group):
+        params = []
+
+        for param in parameter_group:
+            if param.type_name == "parameter_group":
+                params.extend(GlslGenerator._collect_parameters(param))
+            else:
+                params.append(param)
+
+        return params

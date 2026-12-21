@@ -8,6 +8,8 @@ from imgui_bundle import (
 )
 
 from Model.Config import ConfigPathManager
+from Model.Io.ShaderRegistry import ShaderRegistry
+from Model.Parameter.ShaderFunctionParameters import ShaderParameters
 from Model.Params import PlasmaFractalParams
 from Model.Storage import FunctionRegistry
 from Model.TypeModel import ShaderType
@@ -54,7 +56,7 @@ class PlasmaFractalGui:
             default_recording_fps: int
     ):
 
-        random.seed(0)
+        random.seed()
 
         self.animation_paused = False
 
@@ -81,7 +83,12 @@ class PlasmaFractalGui:
         self.preset_tab = PresetTab(path_manager, self.notifications)
         self.recording_tab = RecordingTab(recording_directory, default_recording_fps, self.notifications)
 
-    def update(self, params: PlasmaFractalParams, new_params, registry):
+    def update(
+        self,
+        params: PlasmaFractalParams,
+        new_params: ShaderParameters,
+        registry: ShaderRegistry
+    ):
         """
         Updates the UI elements in the control panel for managing plasma fractal visualization settings.
 
@@ -90,24 +97,23 @@ class PlasmaFractalGui:
 
         Args:
             params (PlasmaFractalParams): The current settings of the plasma fractal that can be adjusted via the UI.
+            :param registry:
+            :param params:
+            :param new_params:
         """
-        # style = imgui.get_style()
-        # new_hdr_color = modify_rgba_color_hsv(style.colors[imgui.COLOR_HEADER], -0.05, 1.0, 1.0)
-
-        # with imgui.styled(imgui.STYLE_ALPHA, self.fade_manager.alpha), imgui.colored(
-        #        imgui.COLOR_HEADER, *new_hdr_color
-        # ):
-
-        #    imgui.set_next_window_size(400, 800, imgui.FIRST_USE_EVER)
         with imgui_ctx.begin("Control Panel"):
 
             # Fade the control panel in or out based on mouse activity and window state
             self.fade_manager.update(
-                imgui.get_mouse_pos(),  # imgui.is_window_focused(imgui.FOCUS_ANY_WINDOW),
-                True, imgui.get_window_pos(), imgui.get_window_size()
+                imgui.get_mouse_pos(),
+                True,
+                #imgui.is_window_focused(imgui.FocusedFlags_.any_window),
+                imgui.get_window_pos(),
+                imgui.get_window_size()
             )
 
-            self.update_main_controls(params)
+            #self.update_main_controls(params)
+            self.update_new_main_controls(new_params, registry)
 
             with imgui_ctx.begin_tab_bar("Control Tabs") as tab_bar:
                 if tab_bar:
@@ -120,7 +126,7 @@ class PlasmaFractalGui:
 
                     with imgui_ctx.begin_tab_item("Feedback") as feedback_tab:
                         if feedback_tab:
-                            parameter_control(new_params.warp, registry, "Feedback")
+                            parameter_control(new_params.feedback, registry, "Feedback")
                             # imgui.text("Feedback Tab")
                             #self.feedback_tab.update(params)
 
@@ -139,6 +145,28 @@ class PlasmaFractalGui:
                         if recording_tab:
                             # imgui.text("Recording Tab")
                             self.recording_tab.update()
+
+    def update_new_main_controls(
+        self,
+        params: ShaderParameters,
+        registry: ShaderRegistry
+    ):
+        if imgui.button("Randomize"):
+            params.randomize()
+
+        imgui.same_line()
+
+        # todo: confirm dialog
+        if imgui.button("Reset"):
+            params.reset()
+
+        # todo: FPS display
+
+        parameter_control(params.speed, registry, "main")
+        parameter_control(params.paused, registry, "main")
+
+        if imgui.button("Step"):
+            print("STEP")
 
     def update_main_controls(self, params: PlasmaFractalParams):
         """

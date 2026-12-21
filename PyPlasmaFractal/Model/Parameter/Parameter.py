@@ -236,6 +236,9 @@ class BoolParameter(Parameter):
     def __str__(self) -> str:
         return str(self.value)
 
+    def __bool__(self):
+        return self.value
+
 
 class IntParameter(Parameter, SupportsInt):
 

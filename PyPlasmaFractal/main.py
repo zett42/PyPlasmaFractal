@@ -291,8 +291,13 @@ class PyPlasmaFractalApp:
         width, height = glfw.get_framebuffer_size(window)
 
         self.feedback_manager = PingpongTextureRenderManager(
-            self.ctx, width=width, height=height, dtype='f4', filter_x=moderngl.LINEAR, filter_y=moderngl.LINEAR
-        )  # repeat_x=True, repeat_y=True)
+            self.ctx,
+            width=width,
+            height=height,
+            dtype='f4',
+            filter_x=moderngl.LINEAR,
+            filter_y=moderngl.LINEAR
+        )
 
     def setup_imgui(self, window):
         """
@@ -315,9 +320,7 @@ class PyPlasmaFractalApp:
         # Merge icon font
         Icons.merge_font(fonts_dir, font_file_name='MaterialDesignIconsDesktop.ttf', font_size=28)
 
-        # Update the font texture to apply changes
 
-        # self.im_gui_renderer.refresh_font_texture()
 
     def register_selectable_shader_functions(self):
         """
@@ -376,7 +379,8 @@ class PyPlasmaFractalApp:
 
             self.update_timers()
 
-            if not self.gui.animation_paused:
+            # todo: this only pauses on the frame we choose, it doesn't actually stop the background render
+            if not self.new_params.paused:
                 self.render_frame(main_renderer, gaussian_blur)
 
             texture_to_screen.render(self.feedback_manager.current_texture, self.ctx.screen)
@@ -414,8 +418,17 @@ class PyPlasmaFractalApp:
             self.first_frame = True
 
         # Update the main renderer with the current parameters and render to the destination texture
-        main_renderer.update_params(
-            self.params,
+        # main_renderer.update_params(
+        #     self.params,
+        #     self.feedback_manager.previous_texture,
+        #     self.noise_timer.accumulated_time,
+        #     self.warp_timer.accumulated_time,
+        #     self.feedback_manager.aspect_ratio,
+        #     self.new_params
+        # )
+
+        main_renderer.new_update_params(
+            self.new_params,
             self.feedback_manager.previous_texture,
             self.noise_timer.accumulated_time,
             self.warp_timer.accumulated_time,
