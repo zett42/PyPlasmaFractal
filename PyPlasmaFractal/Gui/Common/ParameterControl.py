@@ -1,22 +1,36 @@
 from math import pi
 
 import numpy as np
-
 from imgui_bundle import (
     imgui,
     implot,
     implot_ctx,
     imgui_ctx,
+    ImVec2
 )
 
 from Gui.Common.Text import FormattedToolTip
 from Model.Io.ShaderRegistry import ShaderRegistry
 from Model.Parameter.Color import Color
-from Model.Parameter.Parameter import AlgorithmParameter
+from Model.Parameter.Parameter import (
+    AlgorithmParameter,
+    Parameter,
+    FloatParameter,
+    IntParameter,
+    AngleParameter,
+    BoolParameter,
+    ColorParameter,
+    Vec2Parameter,
+)
 
 _VEC2_PLOT_AXIS_EXTRA_FACTOR = 1.1
 
-def parameter_control(param, registry:ShaderRegistry, label):
+
+def parameter_control(
+    param: Parameter,
+    registry: ShaderRegistry,
+    label
+):
     match param.type_name:
         case "parameter_group":
             header(param, registry, label)
@@ -38,27 +52,60 @@ def parameter_control(param, registry:ShaderRegistry, label):
             raise ValueError(f"Unsupported parameter type {param.type_name}")
 
 
-def _tag(param, label):
+def _tag(
+    param: Parameter,
+    label: str
+):
     return f"{param.display_name}##{label}"
 
-def header(param, registry, label):
-    if imgui.collapsing_header(_tag(param, label), imgui.TreeNodeFlags_.default_open):
+
+def header(
+    param: Parameter,
+    registry: ShaderRegistry,
+    label: str
+):
+    if imgui.collapsing_header(
+            _tag(param, label),
+            imgui.TreeNodeFlags_.default_open
+    ):
         for child in param.value:
-            parameter_control(child, registry, f"{label} {param.display_name}")
+            parameter_control(
+                child,
+                registry,
+                f"{label} {param.display_name}"
+            )
 
 
-def function(param, registry, label):
+def function(
+    param: AlgorithmParameter,
+    registry: ShaderRegistry,
+    label: str
+):
     function_combo(param, registry, label)
 
     for child in param.value:
-        parameter_control(child, registry, label)
+        parameter_control(
+            child,
+            registry,
+            label
+        )
 
-def function_combo(param: AlgorithmParameter, registry: ShaderRegistry, label):
+
+def function_combo(
+    param: AlgorithmParameter,
+    registry: ShaderRegistry,
+    label: str
+):
     function_registry = registry[param.function_type]
-    functions = sorted(function_registry.functions, key=lambda x: x.display_name)
+    functions = sorted(
+        function_registry.functions,
+        key=lambda x: x.display_name
+    )
     current_index = functions.index(param.value)
     changed, changed_index = imgui.combo(
-        _tag(param, label), current_index, [x.display_name for x in functions]
+        _tag(param, label),
+        current_index,
+        [x.display_name for x in functions]
     )
 
     if changed:
@@ -77,9 +124,19 @@ def function_combo(param: AlgorithmParameter, registry: ShaderRegistry, label):
             tt.add_line(line)
         tt.show()
 
-def float_slider(param, label):
+
+def float_slider(
+    param: FloatParameter,
+    label: str
+):
     log = imgui.SliderFlags_.logarithmic if param.logarithmic else 0
-    changed, changed_value = imgui.slider_float(_tag(param, label), param.value, v_min=param.min, v_max=param.max, flags=log)
+    changed, changed_value = imgui.slider_float(
+        _tag(param, label),
+        param.value,
+        v_min=param.min,
+        v_max=param.max,
+        flags=log
+    )
 
     if changed:
         param.value = changed_value
@@ -87,8 +144,17 @@ def float_slider(param, label):
     if imgui.is_item_hovered():
         FormattedToolTip(param.description).show()
 
-def int_slider(param, label):
-    changed, changed_value = imgui.slider_int(_tag(param, label), param.value, param.min, param.max)
+
+def int_slider(
+    param: IntParameter,
+    label: str
+):
+    changed, changed_value = imgui.slider_int(
+        _tag(param, label),
+        param.value,
+        param.min,
+        param.max
+    )
 
     if changed:
         param.value = changed_value
@@ -96,14 +162,29 @@ def int_slider(param, label):
     if imgui.is_item_hovered():
         FormattedToolTip(param.description).show()
 
-def _rad_to_deg(value):
+
+def _rad_to_deg(
+    value: float
+):
     return value * (180 / pi)
 
-def _deg_to_rad(value):
+
+def _deg_to_rad(
+    value: float
+):
     return value * (pi / 180)
 
-def angle_slider(param, label):
-    changed, changed_value = imgui.slider_angle(_tag(param, label), param.value, _rad_to_deg(param.min), _rad_to_deg(param.max))
+
+def angle_slider(
+    param: AngleParameter,
+    label: str
+):
+    changed, changed_value = imgui.slider_angle(
+        _tag(param, label),
+        param.value,
+        _rad_to_deg(param.min),
+        _rad_to_deg(param.max)
+    )
 
     if changed:
         param.value = changed_value
@@ -112,8 +193,14 @@ def angle_slider(param, label):
         FormattedToolTip(param.description).show()
 
 
-def checkbox(param, label):
-    changed, changed_value = imgui.checkbox(_tag(param, label), param.value)
+def checkbox(
+    param: BoolParameter,
+    label: str
+):
+    changed, changed_value = imgui.checkbox(
+        _tag(param, label),
+        param.value
+    )
 
     if changed:
         param.value = changed_value
@@ -121,9 +208,17 @@ def checkbox(param, label):
     if imgui.is_item_hovered():
         FormattedToolTip(param.description).show()
 
-def color_picker(param, label):
+
+def color_picker(
+    param: ColorParameter,
+    label: str
+):
     flags = imgui.ColorEditFlags_.float | imgui.ColorEditFlags_.alpha_bar | imgui.ColorEditFlags_.alpha_preview_half | imgui.ColorEditFlags_.no_tooltip
-    changed, changed_color = imgui.color_picker4(_tag(param, label), param.value, flags=flags)
+    changed, changed_color = imgui.color_picker4(
+        _tag(param, label),
+        param.value,
+        flags=flags
+    )
 
     if changed:
         param.value = changed_color
@@ -131,7 +226,10 @@ def color_picker(param, label):
     if imgui.is_item_hovered():
         FormattedToolTip(param.description).show()
 
-def _calc_rotated_triangle(param):
+
+def _calc_rotated_triangle(
+    param: Vec2Parameter
+):
     scale = 0.05
 
     # @formatter:off
@@ -153,12 +251,22 @@ def _calc_rotated_triangle(param):
 
     return points
 
-def _update_vec2_bounded(param, value):
+
+def _update_vec2_bounded(
+    param: Vec2Parameter,
+    value: ImVec2
+):
     x = max(min(param.max, value[0]), param.min)
     y = max(min(param.max, value[1]), param.min)
-    param.value = (x, y)
+    param.value = (x,y)
 
-def _scale_pos_to_plot(param, plot_min, plot_max, pos):
+
+def _scale_pos_to_plot(
+    param: Vec2Parameter,
+    plot_min: ImVec2,
+    plot_max: ImVec2,
+    pos: ImVec2
+):
     axis_min = param.min * _VEC2_PLOT_AXIS_EXTRA_FACTOR
     axis_max = param.max * _VEC2_PLOT_AXIS_EXTRA_FACTOR
 
@@ -169,9 +277,9 @@ def _scale_pos_to_plot(param, plot_min, plot_max, pos):
 
 
 def _vec2_grid_plot(
-    param,
-    label,
-    plot_size
+    param: Vec2Parameter,
+    label: str,
+    plot_size: ImVec2
 ):
     plot_flags = implot.Flags_.no_menus | implot.Flags_.no_mouse_text
     axis_flags = implot.AxisFlags_.no_highlight | implot.AxisFlags_.no_side_switch | implot.Flags_.equal
@@ -182,7 +290,12 @@ def _vec2_grid_plot(
             flags=plot_flags
     ) as plot:
         if plot:
-            implot.setup_axes("", "", axis_flags, axis_flags)
+            implot.setup_axes(
+                "",
+                "",
+                axis_flags,
+                axis_flags
+            )
             implot.setup_axes_limits(
                 param.min * _VEC2_PLOT_AXIS_EXTRA_FACTOR,
                 param.max * _VEC2_PLOT_AXIS_EXTRA_FACTOR,
@@ -193,8 +306,8 @@ def _vec2_grid_plot(
 
             annotation_text = f"({param.value.x:0.3f}, {param.value.y:0.3f})"
             implot.annotation(
-                2*param.min,
-                2*param.min,
+                2 * param.min,
+                2 * param.min,
                 Color.TRANSPARENT,
                 imgui.ImVec2(0, 0),
                 True,
@@ -232,7 +345,11 @@ def _vec2_grid_plot(
                 )
                 # @formatter:on
 
-def vec2_grid(param, label):
+
+def vec2_grid(
+    param: Vec2Parameter,
+    label: str
+):
     # todo: the bottom left corner looks empty
     # todo: put this all inside a frame for better visual cohesion
     implot_style = implot.get_style()
@@ -241,7 +358,7 @@ def vec2_grid(param, label):
     total_width = imgui.get_content_region_avail().x
 
     # from ImGui::SliderScalar
-    h_slider_height = imgui.calc_text_size(f"##{label}##_x").y + 2*imgui_style.frame_padding.y
+    h_slider_height = imgui.calc_text_size(f"##{label}##_x").y + 2 * imgui_style.frame_padding.y
     v_slider_width = h_slider_height
     spacing = imgui_style.item_spacing.y
     plot_width = total_width - v_slider_width - spacing
@@ -253,8 +370,8 @@ def vec2_grid(param, label):
     text_size = imgui.calc_text_size("-0.5")
 
     # from implot.cpp PadAndDatumAxesY()
-    axis_padding_v = text_size.x + 3*implot_style.label_padding.x
-    axis_padding_h = text_size.y + 3*implot_style.label_padding.y
+    axis_padding_v = text_size.x + 3 * implot_style.label_padding.x
+    axis_padding_h = text_size.y + 3 * implot_style.label_padding.y
 
     v_slider_height = plot_width - v_slider_offset - axis_padding_h
 
@@ -265,44 +382,56 @@ def vec2_grid(param, label):
         original_cursor_pos_y = imgui.get_cursor_pos_y()
         imgui.set_cursor_pos_y(original_cursor_pos_y + v_slider_offset)
 
-        y_changed, y_changed_value = imgui.v_slider_float(f"##{label}_y", (v_slider_width, v_slider_height), param.value.y, param.min, param.max, format="")
+        y_changed, y_changed_value = imgui.v_slider_float(
+            f"##{label}_y",
+            (v_slider_width, v_slider_height),
+            param.value.y,
+            param.min,
+            param.max,
+            format=""
+        )
         if y_changed:
             param.value = (param.value.x, y_changed_value)
 
-        imgui.same_line(spacing=spacing)
-        imgui.set_cursor_pos_y(original_cursor_pos_y)
-        _vec2_grid_plot(param, label, (plot_width, plot_height))
+    imgui.same_line(spacing=spacing)
+    imgui.set_cursor_pos_y(original_cursor_pos_y)
+    _vec2_grid_plot(
+        param,
+        label,
+        ImVec2(plot_width, plot_height)
+    )
 
-        if imgui.is_mouse_down(0):
-            rect_min = imgui.get_item_rect_min()
-            rect_max = imgui.get_item_rect_max()
-            plot_min = imgui.ImVec2(rect_min[0] + axis_padding_v, rect_min[1] + implot_style.plot_padding.y)
-            plot_max = imgui.ImVec2(rect_max[0] - implot_style.plot_padding.x, rect_max[1] - axis_padding_h)
+    if imgui.is_mouse_down(0):
+        rect_min = imgui.get_item_rect_min()
+        rect_max = imgui.get_item_rect_max()
+        plot_min = imgui.ImVec2(
+            rect_min[0] + axis_padding_v,
+            rect_min[1] + implot_style.plot_padding.y
+        )
+        plot_max = imgui.ImVec2(
+            rect_max[0] - implot_style.plot_padding.x,
+            rect_max[1] - axis_padding_h
+        )
 
-            pos = imgui.get_mouse_pos()
+        pos = imgui.get_mouse_pos()
 
-            if imgui.is_item_active() or plot_min.x <= pos.x <= plot_max.x and plot_min.y <= pos.y <= plot_max.y:
-                scaled_pos = _scale_pos_to_plot(param, plot_min, plot_max, pos)
-                _update_vec2_bounded(param, scaled_pos)
+        if (
+            imgui.is_item_active()
+            or plot_min.x <= pos.x <= plot_max.x
+            and plot_min.y <= pos.y <= plot_max.y
+        ):
+            scaled_pos = _scale_pos_to_plot(param, plot_min, plot_max, pos)
+            _update_vec2_bounded(param, scaled_pos)
 
-        pos = imgui.get_cursor_pos_x()
-        imgui.set_cursor_pos_x(pos + h_slider_x_offset)
-        imgui.set_next_item_width(h_slider_width)
-        x_changed, x_changed_value = imgui.slider_float(f"##{label}_x", param.value.x, param.min, param.max, format="")
-        if x_changed:
-            param.value = (x_changed_value, param.value.y)
-
-
-
-def vec2_slider(param, label):
-    vec2_grid(param, label)
-
-    imgui.spacing()
-
-    changed, changed_value = imgui.slider_float2(_tag(param, label), param.value, param.min, param.max)
-
-    if changed:
-        param.value = changed_value
-
-    if imgui.is_item_hovered():
-        FormattedToolTip(param.description).show()
+    pos = imgui.get_cursor_pos_x()
+    imgui.set_cursor_pos_x(pos + h_slider_x_offset)
+    imgui.set_next_item_width(h_slider_width)
+    x_changed, x_changed_value = imgui.slider_float(
+        f"##{label}_x",
+        param.value.x,
+        param.min,
+        param.max,
+        format=""
+    )
+    if x_changed:
+        param.value = (x_changed_value, param.value.y)
