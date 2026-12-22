@@ -24,4 +24,5 @@ class IoManager:
         self.fonts_dir = self.resources_dir / "fonts"
         self.builtin_presets_dir = self.resources_dir / "presets"
         self.shaders_dir = self.resources_dir / "shaders"
+
         self.shaders = ShaderRegistry(self.shaders_dir)

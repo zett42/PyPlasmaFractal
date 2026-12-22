@@ -18,47 +18,6 @@ from Util import trim_path_with_ellipsis
 IndexType = Union[int, Hashable]
 
 
-def collapsing_header(
-        title: str, obj: Any, attr: str = None, index: Optional[IndexType] = None, flags: int = 0
-) -> bool:
-    """
-    Create and manage an ImGui collapsing header that manages the "collapsed" state via a boolean attribute of an object or a specific index within a collection. 
-    It can use a default value if the attribute or index does not exist.
-
-    Args:
-        title (str): The title of the collapsing header in the ImGui interface.
-        obj (Any): The object or collection containing the attribute to update.
-        attr (str): The attribute name on the object corresponding to the boolean property.
-        index (IndexType, optional): The index within the collection attribute to update.
-        flags (int): Additional flags for the collapsing header.
-
-    Returns:
-        bool: The updated value of the boolean attribute.
-    """
-    current_state: List[Any] = [
-        None,
-    ]
-
-    def interaction_func(display_value, _):
-        # imgui.collapsing_header(title, flags=flags|(imgui.TreeNodeFlags_.default_open if display_value else 0))
-
-        is_open = imgui.collapsing_header(
-            title,
-            flags=flags | (imgui.TreeNodeFlags_.default_open if display_value else 0)
-        )
-        current_state[0] = is_open
-        return display_value != is_open, is_open
-
-    _manage_attribute_interaction(
-        obj=obj,
-        interaction_func=interaction_func,
-        attr=attr,
-        index=index,
-        convert_to_display=lambda x: x,
-        default_value=True  # Default to open if the attribute does not exist
-    )
-
-    return current_state[0]
 
 
 def slider_int(
@@ -94,60 +53,6 @@ def slider_int(
         convert_to_display=lambda x: (x // multiple) * multiple if multiple > 1 else x,
         convert_from_display=lambda x, _: (x // multiple) * multiple if multiple > 1 else x
     )
-
-
-def slider_float(
-        label: str,
-        obj: object,
-        attr: str = None,
-        index: Optional[IndexType] = None,
-        min_value: float = 0.0,
-        max_value: float = 1.0,
-        flags: int = 0,
-        format="%.3f"
-) -> bool:
-    """
-    Creates and manages an ImGui float slider for modifying a property of an object or a specific index within a collection.
-
-    Args:
-        label (str): The label text to display next to the slider.
-        obj (object): The object or collection containing the property to be modified.
-        attr (str, optional): The name of the attribute within the object to modify. If None, `obj` should be a collection, and `index` must be specified.
-        index (int, optional): The index within the collection attribute to modify. Relevant when `attr` points to a collection or `obj` itself is a collection.
-        min_value (float): The minimum value of the slider.
-        max_value (float): The maximum value of the slider.
-        flags (int, optional): ImGui-specific flags to customize the slider behavior.
-
-    Returns:
-        True if the value has changed, False otherwise.
-    """
-    return _manage_attribute_interaction(
-        obj, attr=attr, index=index, interaction_func=lambda display_value, current_value: imgui.slider_float(
-            label, display_value, min_value, max_value, flags=flags, format=format
-        )
-    )
-
-
-def checkbox(label: str, obj: object, attr: str = None, index: Optional[IndexType] = None) -> bool:
-    """
-    Creates and manages an ImGui checkbox for toggling a boolean attribute of an object directly or within a collection.
-
-    Args:
-        label (str): The label to display next to the checkbox.
-        obj (object): The object or collection containing the attribute to update.
-        attr (str, optional): The name of the attribute to update. If None, `obj` should be a collection, and `index` must be specified.
-        index (int, optional): The index within a collection attribute to update, used when `attr` points to a collection.
-
-    Returns:
-        True if the value has changed, False otherwise.
-    """
-    return _manage_attribute_interaction(
-        obj,
-        attr=attr,
-        index=index,
-        interaction_func=lambda display_value, current_value: imgui.checkbox(label, display_value)
-    )
-
 
 def list_combo(label: str, obj: object, attr: str = None, index: int = None, items: list = []) -> bool:
     """
@@ -193,47 +98,6 @@ def list_combo(label: str, obj: object, attr: str = None, index: int = None, ite
     )
 
 
-def enum_combo(label: str, obj: object, attr: str = None, index: Optional[IndexType] = None) -> bool:
-    """
-    Creates an ImGui combo box for selecting an enum value, modifying an attribute of an object directly or at a specified index within a collection.
-
-    Args:
-        label (str): The label for the combo box.
-        obj (object): The object containing the attribute to be updated.
-        attr (str, optional): The attribute name to update. If None, `obj` should be a collection, and `index` must be specified.
-        index (int, optional): The index within the collection attribute to update, applicable if `attr` points to a collection.
-
-    Returns:
-        True if the value has changed, False otherwise.
-
-    Note:
-        The enum type is inferred from the current value of the attribute. This function is designed to be used with enum attributes.
-    """
-
-    def interaction(current_index, current_value):
-        options = [e.name for e in type(current_value)]
-        return imgui.combo(label, current_index, options)  # Return both change flag and new index
-
-    def convert_to_display(current_value):
-        if not isinstance(current_value, Enum):
-            raise TypeError(
-                f"Expected an Enum type for attribute '{attr}', got {type(current_value).__name__} instead."
-            )
-        return [e.name for e in type(current_value)].index(current_value.name)
-
-    def convert_from_display(index, current_value):
-        enum_type = type(current_value)
-        options = [e.name for e in enum_type]
-        return enum_type[options[index]]
-
-    return _manage_attribute_interaction(
-        obj,
-        attr=attr,
-        index=index,
-        interaction_func=interaction,
-        convert_to_display=convert_to_display,
-        convert_from_display=convert_from_display
-    )
 
 
 def input_text(
@@ -287,46 +151,6 @@ def input_int(
         interaction_func=lambda display_value, _: imgui.input_int(label, display_value, step, step_fast),
         attr=attr,
         index=index
-    )
-
-
-def slider_vec2(
-        label: str,
-        obj: object,
-        attr: str = None,
-        index: Optional[IndexType] = None,
-        min_value: float = 0.0,
-        max_value: float = 1.0,
-        format: str = "%.3f"
-) -> bool:
-    """
-    Creates and manages an ImGui Vec2 slider for modifying a Vec2D property.
-
-    Args:
-        label (str): The label for the slider in the ImGui interface.
-        obj (object): The object containing the Vec2D property.
-        attr (str, optional): The name of the attribute to modify.
-        index (IndexType, optional): The index within a collection attribute.
-        min_value (float): The minimum value for both x and y components.
-        max_value (float): The maximum value for both x and y components.
-        format (str): The format string for displaying the values.
-
-    Returns:
-        bool: True if either component changed, False otherwise.
-    """
-
-    def interaction(value, _):
-        # Create a unique ID for each component by combining the label
-        x_changed, new_x = imgui.slider_float(f"{label} X", value[0], min_value, max_value, format=format)
-        y_changed, new_y = imgui.slider_float(f"{label} Y", value[1], min_value, max_value, format=format)
-
-        return x_changed or y_changed, (
-            new_x,
-            new_y,
-        )
-
-    return _manage_attribute_interaction(
-        obj, attr=attr, index=index, interaction_func=interaction
     )
 
 
@@ -449,34 +273,6 @@ def resized_items(width: float):
         imgui.pop_item_width()
 
 
-@contextmanager
-def indented(amount: float = 20.0):
-    """
-    A context manager for temporarily indenting ImGui items.
-    
-    It indents the items by the specified amount using `imgui.indent()` when entering the context,
-    and unindents the items by the same amount using `imgui.unindent()` when exiting the context.
-    
-    Args:
-        amount (float): The amount by which to indent the ImGui items.
-        
-    Usage:
-    ```
-    with indented(20):
-        # Code that uses ImGui items with the specified indentation amount
-        
-    with indented(30) as amount:
-        # Code that uses ImGui items with the specified indentation amount
-        # The amount value is available here
-    ```
-    """
-    imgui.indent(amount)
-    try:
-        yield amount  # This value becomes available in the 'as' clauses
-    finally:
-        imgui.unindent(amount)
-
-
 def display_trimmed_path_with_tooltip(
         path: Union[Path, str], available_width: int = 0, margin: int = 6, ellipsis: str = '...'
 ):
@@ -514,51 +310,3 @@ def imgui_text_width(*args, **kwargs) -> int:
 
     """
     return imgui.calc_text_size(*args, **kwargs)[0]
-
-
-ansi_escape = re.compile(r'\x1B[@-_][0-?]*[ -/]*[@-~]')
-
-
-def strip_ansi_codes(text: str) -> str:
-    """
-    Strip ANSI escape codes from a string.
-    """
-    return ansi_escape.sub('', text)
-
-
-def plot_callable(
-        title: str,
-        func: Callable[[float], float],
-        width: Optional[float] = None,
-        height: float = 50.0,
-        scale_min: float = 0.0,
-        scale_max: float = 1.0,
-        num_points: Optional[int] = None
-) -> None:
-    """
-    Plot a curve generated by a callable function.
-
-    Parameters:
-    title (str): The title of the plot.
-    func (callable): A function that maps x values to y values.
-    width (float, optional): Width of the graph. Defaults to available content region width.
-    height (float): Height of the graph. Defaults to 50.
-    scale_min (float): Minimum y-axis scale.
-    scale_max (float): Maximum y-axis scale.
-    num_points (int, optional): Number of points to plot. If None, based on width.
-    """
-    if width is None:
-        width = imgui.get_content_region_avail().x
-
-    if num_points is None:
-        num_points = int(width)
-
-    x_data = np.linspace(0, 1, num_points)
-    y_data = [func(x) for x in x_data]
-    y_data = np.array(y_data, dtype=np.float32)
-    imgui.plot_lines(
-        title, y_data, graph_size=(
-            width,
-            height,
-        ), scale_min=scale_min, scale_max=scale_max
-    )

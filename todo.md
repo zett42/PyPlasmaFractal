@@ -12,4 +12,11 @@
 - [ ] investigate debug shader template output -- seems to be including every file
 - [ ] add "randomization control" tab
 - [ ] add general settings tab (e.g. turn on/off debug output?)
-- [ ] determine if "show only warp feedback" should be accessible if warp noise is off
+- [x] determine if "show only warp feedback" should be accessible if warp noise is off (no)
+- [ ] Fix:
+  - [x] global speed, noise speed, warp noise speed
+  - [x] blur
+  - [ ] the warp offset grid can be activated when you have a combobox over top of it
+  - [ ] the json presets show up twice
+- [ ] reimplement installing in some way, or maybe just packaging as a single binary
+- [ ] reimplement saving/loading parameters between runs

@@ -26,9 +26,6 @@ from .Managers import (
     WindowFadeManager,
 )
 from .Tabs import (
-    ColorTab,
-    FeedbackTab,
-    NoiseTab,
     PresetTab,
     RecordingTab,
 )
@@ -71,21 +68,11 @@ class PlasmaFractalGui:
         self.notifications = NotificationManager[GuiNotification]()
 
         # Initialize tab objects
-
-        noise_function_registry = function_registries[ShaderType.NOISE]
-        blend_function_registry = function_registries[ShaderType.BLEND]
-        warp_function_registry = function_registries[ShaderType.WARP]
-        color_function_registry = function_registries[ShaderType.COLOR]
-
-        self.noise_tab = NoiseTab(noise_function_registry)
-        self.feedback_tab = FeedbackTab(blend_function_registry, warp_function_registry, noise_function_registry)
-        self.color_tab = ColorTab(color_function_registry)
         self.preset_tab = PresetTab(path_manager, self.notifications)
         self.recording_tab = RecordingTab(recording_directory, default_recording_fps, self.notifications)
 
     def update(
         self,
-        params: PlasmaFractalParams,
         new_params: ShaderParameters,
         registry: ShaderRegistry
     ):
@@ -112,41 +99,32 @@ class PlasmaFractalGui:
                 imgui.get_window_size()
             )
 
-            #self.update_main_controls(params)
-            self.update_new_main_controls(new_params, registry)
+            self.update_main_controls(new_params, registry)
 
             with imgui_ctx.begin_tab_bar("Control Tabs") as tab_bar:
                 if tab_bar:
                     with imgui_ctx.begin_tab_item("Noise") as noise_tab:
                         if noise_tab:
-                            #noise_controls(new_params, registry)
                             parameter_control(new_params.noise, registry, "Noise")
-                            # imgui.text("Noise Tab")
-                            #self.noise_tab.update(params)
 
                     with imgui_ctx.begin_tab_item("Feedback") as feedback_tab:
                         if feedback_tab:
                             parameter_control(new_params.feedback, registry, "Feedback")
-                            # imgui.text("Feedback Tab")
-                            #self.feedback_tab.update(params)
 
                     with imgui_ctx.begin_tab_item("Color") as color_tab:
                         if color_tab:
-                            # imgui.text("Color Tab")
-                            #self.color_tab.update(params)
                             parameter_control(new_params.color, registry, "Color")
 
                     with imgui_ctx.begin_tab_item("Presets") as presets_tab:
                         if presets_tab:
-                            # imgui.text("Presets Tab")
-                            self.preset_tab.update(params)
+
+                            self.preset_tab.update(new_params)
 
                     with imgui_ctx.begin_tab_item("Recording") as recording_tab:
                         if recording_tab:
-                            # imgui.text("Recording Tab")
                             self.recording_tab.update()
 
-    def update_new_main_controls(
+    def update_main_controls(
         self,
         params: ShaderParameters,
         registry: ShaderRegistry
@@ -167,43 +145,6 @@ class PlasmaFractalGui:
 
         if imgui.button("Step"):
             print("STEP")
-
-    def update_main_controls(self, params: PlasmaFractalParams):
-        """
-        Draws the main controls that appear above the tabs.
-
-        Args:
-            params (PlasmaFractalParams): The current settings of the plasma fractal.
-        """
-
-        # line:
-        #   randomize button
-        if imgui.button("Randomize"):
-            params.randomize()
-
-        imgui.same_line()
-
-        self.show_reset_button_and_confirm_dialog(params)
-
-        #   fps
-        self.display_fps_same_line()
-
-        # speed slider
-        # width = imgui.get_content_region_available_width()
-        width = imgui.get_content_region_avail().x
-        imgui.set_next_item_width(width - 160)
-
-        ih.slider_float("Speed", params, 'speed', min_value=0.01, max_value=10.0, flags=imgui.SliderFlags_.logarithmic)
-
-        # line:
-        #   step frame button
-        if imgui.button("Step"):
-            print("Stepping")
-
-        imgui.same_line()
-        #   pause checkbox
-        ih.checkbox("Paused", self, attr='animation_paused')
-        imgui.spacing()
 
     def show_reset_button_and_confirm_dialog(self, params: PlasmaFractalParams):
         """

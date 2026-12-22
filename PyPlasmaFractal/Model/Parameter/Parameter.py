@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import random
+
 from abc import (
     ABC,
     abstractmethod,
@@ -18,14 +20,13 @@ from typing import (
     Tuple,
     TypeVar,
     assert_type,
+    Any,
 )
 
 from imgui_bundle import (
     ImVec2,
     ImVec4,
 )
-
-from Model.Parameter.Color import Color
 
 T = TypeVar("T")
 
@@ -79,6 +80,12 @@ class Parameter(ABC, Generic[T]):
     def __str__(self) -> str:
         pass
 
+    def reset(self):
+        self.value = self.default
+
+    @abstractmethod
+    def randomize(self, randomization_parameters):
+        pass
 
 class ParameterGroup(Parameter):
 
@@ -136,6 +143,13 @@ class ParameterGroup(Parameter):
 
         return value
 
+    def reset(self):
+        for param in self:
+            param.reset()
+
+    def randomize(self, randomization_parameters):
+        for param in self:
+            param.randomize(randomization_parameters)
 
 class AlgorithmParameter(Parameter):
 
@@ -186,6 +200,16 @@ class AlgorithmParameter(Parameter):
 
     def __str__(self) -> str:
         return str(self.value)
+
+    def reset(self):
+        for shader in self._cache.values():
+            shader.reset()
+
+        self.value = self.default
+
+    def randomize(self, randomization_parameters):
+        # the choice of which algorithm is selected has to be handled outside this class
+        self.value.randomize(randomization_parameters)
 
 
 class BoolParameter(Parameter):
@@ -239,6 +263,9 @@ class BoolParameter(Parameter):
     def __bool__(self):
         return self.value
 
+    def randomize(self, randomization_parameters):
+        self.value = random.choice([False, True])
+
 
 class IntParameter(Parameter, SupportsInt):
 
@@ -286,16 +313,19 @@ class IntParameter(Parameter, SupportsInt):
         self._value = value
 
     @property
-    def type_name(self, ) -> str:
+    def type_name(self) -> str:
         return "int"
 
     @property
-    def min(self, ):
+    def min(self):
         return self._minimum
 
     @property
-    def max(self, ):
+    def max(self):
         return self._maximum
+
+    def randomize(self, randomization_parameters):
+        self.value = random.randint(self.min, self.max)
 
 
 class FloatParameter(Parameter, SupportsFloat):
@@ -385,6 +415,9 @@ class FloatParameter(Parameter, SupportsFloat):
     @property
     def logarithmic(self):
         return self._logarithmic
+
+    def randomize(self, randomization_parameters):
+        self.value = random.uniform(self.min, self.max)
 
 
 class AngleParameter(FloatParameter):
@@ -483,6 +516,12 @@ class Vec2Parameter(Parameter):
     def __str__(self) -> str:
         return str(self.value)
 
+    def randomize(self, randomization_parameters):
+        x = random.uniform(self.min, self.max)
+        y = random.uniform(self.min, self.max)
+
+        self.value = (x, y)
+
 
 class ColorParameter(Parameter):
 
@@ -509,7 +548,6 @@ class ColorParameter(Parameter):
     @property
     def value(self) -> T:
         return self._value
-
 
     @value.setter
     def value(self, value):
@@ -542,3 +580,11 @@ class ColorParameter(Parameter):
 
     def __str__(self) -> str:
         return str(self.value)
+
+    def randomize(self, randomization_parameters):
+        r = random.uniform(0, 1)
+        g = random.uniform(0, 1)
+        b = random.uniform(0, 1)
+        a = random.uniform(0, 1)
+
+        self.value = (r, g, b, a)

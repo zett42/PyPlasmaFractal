@@ -68,24 +68,7 @@ class ShaderRegistry:
             with file.open("r") as fin:
                 new_data = json.load(fin)
 
-                # for k, v in new_data.items():
                 deep_update(data, new_data)
-
-                # handle updating descriptions
-                # for k, v in new_data["description"].items():  
-                #     key = k.upper()
-                #     if descriptions[ShaderType[key]] is None:
-                #         descriptions[ShaderType[key]] = v
-
-                # for k, v in new_data["functions"].items():
-                #     key = k.upper()
-                #     shader_type = ShaderType[key]
-                #     for shader_def in v:
-                #         new_shader = Shader[shader_type].from_dict(shader_def)
-                #         self._data[shader_type].insert(new_shader)
-
-        # for k, v in self._data.items():
-        #     v.description = descriptions[k]
 
         if len(data) == 0:
             raise FileNotFoundError(f"Error: found no files matching pattern {self._descr_pattern} in {self._path}")

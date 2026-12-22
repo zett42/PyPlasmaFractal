@@ -70,9 +70,6 @@ from Model.TypeModel import (
 )
 from Util import format_exception_ansi_colors
 
-# from imgui.integrations.glfw import GlfwRenderer
-
-# glfw = None  # Global variable to store the GLFW module reference, which is imported later in the code
 
 CONFIG_FILE_NAME = 'fractal_config.json'
 
@@ -88,7 +85,6 @@ class PyPlasmaFractalApp:
         self.setup_logging()
 
         self.app_name = 'PyPlasmaFractal'
-        self.app_author = 'zett42'
 
         # Initialize variables for window management and resizing
         self.last_resize_time = 0
@@ -103,7 +99,7 @@ class PyPlasmaFractalApp:
         # Setup paths
         self.ioman = IoManager()
 
-        self.path_manager = ConfigPathManager(self.app_name, self.app_author, app_specific_path=resource_path(''))
+        self.path_manager = ConfigPathManager(self.app_name, "author", app_specific_path=resource_path(''))
 
         # Setup video recording
         self.user_videos_directory = self.path_manager.user_specific_path / 'videos'
@@ -128,8 +124,8 @@ class PyPlasmaFractalApp:
         )
 
         # Initialized in run()
+        self.old_params = None
         self.params = None
-        self.new_params = None
 
     def setup_logging(self):
 
@@ -167,13 +163,13 @@ class PyPlasmaFractalApp:
             f'Loading configuration from {CONFIG_FILE_NAME} in directory "{self.path_manager.user_specific_path}"'
         )
 
-        self.params = PlasmaFractalParams(self.shader_function_registries)
-        self.new_params = ShaderParameters(self.ioman.shaders)
+        self.old_params = PlasmaFractalParams(self.shader_function_registries)
+        self.params = ShaderParameters(self.ioman.shaders)
 
         storage = JsonFileStorage(self.path_manager.user_specific_path)
         try:
             data = storage.load(CONFIG_FILE_NAME)
-            self.params.merge_dict(data)
+            self.old_params.merge_dict(data)
         except StorageItemNotFoundError:
             # No configuration file found, use default values
             logging.warning(f"No configuration file found. Using default values.")
@@ -184,7 +180,7 @@ class PyPlasmaFractalApp:
                 GuiNotification.LOAD_CONFIG_ERROR, f"Failed to load configuration: {e}"
             )
 
-        logging.debug(f"PlasmaFractalParams:\n{self.params.to_dict()}")
+        logging.debug(f"PlasmaFractalParams:\n{self.old_params.to_dict()}")
 
     def save_config(self):
 
@@ -212,7 +208,7 @@ class PyPlasmaFractalApp:
         if not glfw.init():
             raise Exception("Failed to initialize GLFW")
 
-        self.window_config_manager = WindowConfigManager(self.app_name, self.app_author)
+        self.window_config_manager = WindowConfigManager(self.app_name, "author")
 
         width, height, pos_x, pos_y = self.window_config_manager.get_config()
 
@@ -380,7 +376,7 @@ class PyPlasmaFractalApp:
             self.update_timers()
 
             # todo: this only pauses on the frame we choose, it doesn't actually stop the background render
-            if not self.new_params.paused:
+            if not self.params.paused:
                 self.render_frame(main_renderer, gaussian_blur)
 
             texture_to_screen.render(self.feedback_manager.current_texture, self.ctx.screen)
@@ -408,27 +404,17 @@ class PyPlasmaFractalApp:
             # Swap the textures so the previous frame will be used for feedback  
             self.feedback_manager.swap_textures()
 
-            if self.params.enable_feedback_blur:
+            if self.params.feedback.blur.enable:
                 # Apply Gaussian blur to the previous frame, utilizing the (yet unused) destination texture as intermediate storage
-                gaussian_blur.apply_blur(self.params.feedback_blur_radius, self.params.feedback_blur_radius_power)
+                gaussian_blur.apply_blur(self.params.feedback.blur.radius.value, self.params.feedback.blur.power.value)
 
         # Clear the feedback textures if a new preset has been loaded, to ensure we start with a clean state
         if self.gui.notifications.pull_notification(GuiNotification.NEW_PRESET_LOADED):
             self.feedback_manager.clear()
             self.first_frame = True
 
-        # Update the main renderer with the current parameters and render to the destination texture
-        # main_renderer.update_params(
-        #     self.params,
-        #     self.feedback_manager.previous_texture,
-        #     self.noise_timer.accumulated_time,
-        #     self.warp_timer.accumulated_time,
-        #     self.feedback_manager.aspect_ratio,
-        #     self.new_params
-        # )
-
         main_renderer.new_update_params(
-            self.new_params,
+            self.params,
             self.feedback_manager.previous_texture,
             self.noise_timer.accumulated_time,
             self.warp_timer.accumulated_time,
@@ -484,14 +470,14 @@ class PyPlasmaFractalApp:
         self.gui.desired_fps = self.desired_fps
 
         # Render GUI elements
-        self.gui.update(self.params, self.new_params, self.ioman.shaders)
+        self.gui.update(self.params, self.ioman.shaders)
 
     def update_timers(self):
         """Update all timers."""
 
-        self.timer.update(self.gui.animation_paused, self.params.speed)  # Pause state is propagated to child timers
-        self.noise_timer.update(speed=self.params.noise.speed)
-        self.warp_timer.update(speed=self.params.warp_noise.speed)
+        self.timer.update(self.gui.animation_paused, self.params.speed.value)  # Pause state is propagated to child timers
+        self.noise_timer.update(speed=self.params.noise.speed.value)
+        self.warp_timer.update(speed=self.params.feedback.noise.speed.value)
 
     def handle_recording(self):
         """

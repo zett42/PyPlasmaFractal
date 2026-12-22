@@ -13,7 +13,13 @@ class FormattedToolTip:
             else:
                 self.add_line(line)
 
+    def __bool__(self):
+        return any(any(part for part in line) for line in self.lines)
+
     def show(self):
+        if not self:
+            return
+
         _, item_min_y = imgui.get_item_rect_min()
         _, item_height = imgui.get_item_rect_size()
 
@@ -38,11 +44,8 @@ class FormattedToolTip:
 
     def add_text(self, *text):
         for x in text:
-            self.add_line(
-                [
-                    FormattedToolTip.text(x),
-                ]
-            )
+            if x:
+                self.add_line([FormattedToolTip.text(x)])
 
     def add_section(self, text):
         self.lines.append([FormattedToolTip.section(text)])

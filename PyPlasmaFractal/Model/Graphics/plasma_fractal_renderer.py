@@ -164,7 +164,7 @@ class PlasmaFractalRenderer:
             self.program["u_time"] = noise_time
 
             for attr in attributes:
-                self.program[f"u_{attr}"] = params.color.basic[attr].value
+                self.program[f"u_{attr}"] = params.color[attr].value
 
             for attr in noise_attributes:
                 self.program[f"u_{attr}"] = params.noise[attr].value

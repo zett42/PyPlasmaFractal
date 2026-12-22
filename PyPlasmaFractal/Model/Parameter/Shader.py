@@ -131,6 +131,13 @@ class Shader(ABC):
     def uniform_params(self):
         return self._collect_params(self.parameters)
 
+    def reset(self):
+        for param in self:
+            param.reset()
+
+    def randomize(self, randomization_parameters):
+        for param in self:
+            param.randomize(randomization_parameters)
 
 class NoiseShader(Shader):
 
