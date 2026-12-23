@@ -87,6 +87,9 @@ class Parameter(ABC, Generic[T]):
     def randomize(self, randomization_parameters):
         pass
 
+    def apply_preset(self, preset):
+        self.value = preset[self.name]
+
 class ParameterGroup(Parameter):
 
     def __init__(self, name, display_name):
@@ -151,6 +154,10 @@ class ParameterGroup(Parameter):
         for param in self:
             param.randomize(randomization_parameters)
 
+    def apply_preset(self, preset):
+        for param in self:
+            param.apply_preset(preset[self.name])
+
 class AlgorithmParameter(Parameter):
 
     def __init__(
@@ -210,6 +217,10 @@ class AlgorithmParameter(Parameter):
     def randomize(self, randomization_parameters):
         # the choice of which algorithm is selected has to be handled outside this class
         self.value.randomize(randomization_parameters)
+
+    def apply_preset(self, preset):
+        # the application of the correct algorithm has to be handled outside this class
+        self.value.apply_preset(preset)
 
 
 class BoolParameter(Parameter):

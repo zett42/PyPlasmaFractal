@@ -129,7 +129,7 @@ class PlasmaFractalRenderer:
             "COLOR_FUNC": color_function.name,
             "COLOR_FUNC_UNIFORMS": GlslGenerator.generate_function_params_uniforms(color_function),
             "COLOR_FUNC_ARGS": GlslGenerator.generate_function_args(color_function, initial_comma=True),
-            "FB_COLOR_ADJUST_ENABLED": "enabled" if params.color.feedback.enable_color_adjust else "disabled"
+            "FB_COLOR_ADJUST_ENABLED": "enabled" if params.color.feedback.enable else "disabled"
         }
 
         self.program, _ = self.shader_cache.get_or_create_program(fragment_template_params=fragment_template_params)
@@ -181,7 +181,7 @@ class PlasmaFractalRenderer:
 
                 feedback_texture.use(location=0)
 
-                if params.color.feedback.enable_color_adjust:
+                if params.color.feedback.enable:
                     self.program["u_feedback_hue_shift"] = params.color.feedback.hue_shift.value / 50
                     self.program["u_feedback_saturation"] = params.color.feedback.saturation.value / 50
 

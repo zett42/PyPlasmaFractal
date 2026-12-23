@@ -1,0 +1,226 @@
+{
+  "title": "Preset",
+  "type": "object",
+  "properties": {
+    "speed": {
+      "type": "number",
+      "description": "The global speed setting."
+    },
+    "noise": {
+      "$ref": "#/$defs/NoisePreset"
+    },
+    "feedback": {
+      "$ref": "#/$defs/FeedbackPreset"
+    },
+    "color": {
+      "$ref": "#/$defs/ColorPreset"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "ColorPreset": {
+      "type": "object",
+      "properties": {
+        "brightness": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "contrast_steepness": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "contrast_midpoint": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "algorithm": {
+          "$ref": "#/$defs/AlgorithmSetting"
+        },
+        "feedback": {
+          "$ref": "#/$defs/FeedbackColorPreset"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FeedbackColorPreset": {
+      "type": "object",
+      "properties": {
+        "enable": {
+          "$ref": "#/$defs/BooleanSetting"
+        },
+        "hue_shift": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "saturation": {
+          "$ref": "#/$defs/FloatSetting"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FeedbackPreset": {
+      "type": "object",
+      "properties": {
+        "enable": {
+          "$ref": "#/$defs/BooleanSetting"
+        },
+        "show_only_warp_noise": {
+          "$ref": "#/$defs/BooleanSetting"
+        },
+        "blend": {
+          "$ref": "#/$defs/BlendPreset"
+        },
+        "blur": {
+          "$ref": "#/$defs/BlurPreset"
+        },
+        "noise": {
+          "$ref": "#/$defs/NoisePreset"
+        },
+        "warp": {
+          "$ref": "#/$defs/WarpPreset"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BlendPreset": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "$ref": "#/$defs/AlgorithmSetting"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BlurPreset": {
+      "type": "object",
+      "properties": {
+        "enable": {
+          "$ref": "#/$defs/BooleanSetting"
+        },
+        "radius": {
+          "$ref": "#/$defs/IntegerSetting"
+        },
+        "power": {
+          "$ref": "#/$defs/FloatSetting"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WarpPreset": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "$ref": "#/$defs/AlgorithmSetting"
+        },
+        "offset": {
+          "$ref": "#/$defs/Vec2Setting"
+        }
+      },
+      "additionalProperties": false
+    },
+    "NoisePreset": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "$ref": "#/$defs/AlgorithmSetting"
+        },
+        "speed": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "scale": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "variance": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "octaves": {
+          "$ref": "#/$defs/IntegerSetting"
+        },
+        "gain": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "position_scale_factor": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "rotation_angle_increment": {
+          "$ref": "#/$defs/AngleSetting"
+        },
+        "time_scale_factor": {
+          "$ref": "#/$defs/FloatSetting"
+        },
+        "time_offset_increment": {
+          "$ref": "#/$defs/FloatSetting"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AlgorithmSetting": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the algorithm as it appears in the Shader Definition files."
+        },
+        "params": {
+          "$ref": "#/$defs/ParameterSettings"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ParameterSettings": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-zA-Z0-9_]+$": {
+          "any": [
+            {
+              "$ref": "#/$defs/ParameterSettings"
+            },
+            {
+              "$ref": "#/$defs/BooleanSetting"
+            },
+            {
+              "$ref": "#/$defs/IntegerSetting"
+            },
+            {
+              "$ref": "#/$defs/FloatSetting"
+            },
+            {
+              "$ref": "#/$defs/AngleSetting"
+            },
+            {
+              "$ref": "#/$defs/Vec2Setting"
+            },
+            {
+              "$ref": "#/$defs/ColorSetting"
+            }
+          ]
+        }
+      }
+    },
+    "BooleanSetting": {
+      "type": "boolean"
+    },
+    "IntegerSetting": {
+      "type": "integer"
+    },
+    "FloatSetting": {
+      "type": "number"
+    },
+    "AngleSetting": {
+      "type": "number",
+      "description": "The angle in radians."
+    },
+    "Vec2Setting": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "ColorSetting": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  }
+}

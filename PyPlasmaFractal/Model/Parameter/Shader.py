@@ -139,6 +139,10 @@ class Shader(ABC):
         for param in self:
             param.randomize(randomization_parameters)
 
+    def apply_preset(self, preset):
+        for param in self:
+            param.apply_preset(preset["algorithm"]["params"])
+
 class NoiseShader(Shader):
 
     @classmethod

@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from .PresetRegistry import PresetRegistry
 from .ShaderRegistry import ShaderRegistry
 
 
@@ -22,7 +23,11 @@ class IoManager:
 
         self.resources_dir = self.root_dir / "resources"
         self.fonts_dir = self.resources_dir / "fonts"
+
         self.builtin_presets_dir = self.resources_dir / "presets"
+        self.user_presets_dir = None
+
         self.shaders_dir = self.resources_dir / "shaders"
 
         self.shaders = ShaderRegistry(self.shaders_dir)
+        self.presets = PresetRegistry(self.builtin_presets_dir, self.user_presets_dir)

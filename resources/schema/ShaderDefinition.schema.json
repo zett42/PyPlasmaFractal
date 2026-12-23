@@ -47,24 +47,6 @@
         }
       ]
     },
-    "params": {
-      "type": "object",
-      "properties": {
-        "noise": {
-          "$ref": "#/$defs/GlobalParameters"
-        },
-        "warp": {
-          "$ref": "#/$defs/GlobalParameters"
-        },
-        "blend": {
-          "$ref": "#/$defs/GlobalParameters"
-        },
-        "color": {
-          "$ref": "#/$defs/GlobalParameters"
-        }
-      },
-      "additionalProperties": false
-    },
     "functions": {
       "type": "object",
       "properties": {
@@ -261,20 +243,6 @@
       "type": "string",
       "description": "The function's description."
     },
-    "GlobalParameters": {
-      "type": "array",
-      "description": "The (possibly empty) collection of parameters that apply to every function of a type (e.g. noise).  Used to create GUI controls.",
-      "items": {
-        "anyOf": [
-          {
-            "$ref": "#/$defs/GlobalParameter"
-          },
-          {
-            "$ref": "#/$defs/GlobalParameterGroup"
-          }
-        ]
-      }
-    },
     "FunctionParameters": {
       "type": "array",
       "description": "The (possibly empty) collection of parameters that the function takes.  Used to create GUI controls for the function.",
@@ -288,60 +256,6 @@
           }
         ]
       }
-    },
-    "GlobalParameterGroup": {
-      "type": "object",
-      "description": "A collection of parameters grouped under a collapsable header in the GUI.",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "The internal name of the group."
-        },
-        "display_name": {
-          "type": "string",
-          "description": "The name used for the collapsable header."
-        },
-        "params": {
-          "type": "array",
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/GlobalParameter"
-              }
-            },
-            {
-              "items": {
-                "$ref": "#/$defs/GlobalParameterGroup"
-              }
-            }
-          ],
-          "description": "The collection of parameters."
-        }
-      },
-      "required": [
-        "display_name",
-        "params"
-      ],
-      "additionalProperties": false
-    },
-    "GlobalParameter": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/IntParameter"
-        },
-        {
-          "$ref": "#/$defs/FloatParameter"
-        },
-        {
-          "$ref": "#/$defs/AngleParameter"
-        },
-        {
-          "$ref": "#/$defs/ColorParameter"
-        },
-        {
-          "$ref": "#/$defs/AlgorithmParameter"
-        }
-      ]
     },
     "FunctionParameterGroup": {
       "type": "object",

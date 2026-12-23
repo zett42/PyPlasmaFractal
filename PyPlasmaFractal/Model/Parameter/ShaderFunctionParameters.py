@@ -1,5 +1,7 @@
+import json
 import math
 import random
+from pathlib import Path
 
 from Model.Parameter.Parameter import (
     AlgorithmParameter,
@@ -41,6 +43,8 @@ class NoiseParameters(ParameterGroup):
         self.time_scale_factor: FloatParameter
         self.time_offset_increment: FloatParameter
 
+        # TODO: figure out what time_offset vs time_offset_increment are
+
         self.insert(AlgorithmParameter("algorithm", "Algorithm", noise_algorithm_desc, ShaderType.NOISE, noise_default))
         self.insert(FloatParameter("speed", "Speed", speed_desc, False, 0.01, 10.0, 1.0))
         self.insert(FloatParameter("scale", "Scale", scale_desc, True, 0.01, 100.0, 2.0))
@@ -52,11 +56,15 @@ class NoiseParameters(ParameterGroup):
         self.insert(FloatParameter("time_scale_factor", "Time Scale", time_scale_desc, False, 0.1, 2.0, 1.0))
         self.insert(FloatParameter("time_offset_increment", "Time Offset", time_offset_desc, False, 0.0, 20.0, 0.0))
 
-    def randomize(self, randomization_parameters=None):
+    def randomize(self, randomization_parameters):
         self.algorithm.value = random.choice(self._registry.functions)
 
         super().randomize(randomization_parameters)
 
+    def apply_preset(self, preset):
+        self.algorithm.value = self._registry[preset[self.name][self.algorithm.name]["name"]]
+
+        super().apply_preset(preset)
 
 class BlendParameters(ParameterGroup):
 
@@ -75,6 +83,11 @@ class BlendParameters(ParameterGroup):
 
         for param in self:
             param.randomize(randomization_parameters)
+
+    def apply_preset(self, preset):
+        self.algorithm.value = self._registry[preset[self.name][self.algorithm.name]["name"]]
+
+        super().apply_preset(preset)
 
 
 class BlurParameters(ParameterGroup):
@@ -110,6 +123,10 @@ class WarpParameters(ParameterGroup):
 
         super().randomize(randomization_parameters)
 
+    def apply_preset(self, preset):
+        self.algorithm.value = self._registry[preset[self.name][self.algorithm.name]["name"]]
+
+        super().apply_preset(preset)
 
 class FeedbackParameters(ParameterGroup):
     def __init__(self, name, display_name, registry):
@@ -149,7 +166,7 @@ class FeedbackColorParameters(ParameterGroup):
         self.hue_shift: FloatParameter
         self.saturation: FloatParameter
 
-        self.insert(BoolParameter("enable_color_adjust", "Enable Color Adjustment", "", False))
+        self.insert(BoolParameter("enable", "Enable", "", False))
         self.insert(FloatParameter("hue_shift", "Hue Shift", "", False, -1.0, 1.0, 0.0))
         self.insert(FloatParameter("saturation", "Saturation Adjust", "", False, -1.0, 1.0, 0.0))
 
@@ -176,13 +193,17 @@ class ColorParameters(ParameterGroup):
         # f(x) = brightness * (1.0 / (1.0 + math.exp(-contrast_steepness * (x - contrast_midpoint))))
         self.insert(AlgorithmParameter("algorithm", "Algorithm", "", ShaderType.COLOR, colorization_default))
 
-        self.insert(FeedbackColorParameters("feedback", "Feedback Color"))
+        self.insert(FeedbackColorParameters("feedback", "Feedback Color Adjust"))
 
     def randomize(self, randomization_parameters):
         self.algorithm.value = random.choice(self._registry.functions)
 
         super().randomize(randomization_parameters)
 
+    def apply_preset(self, preset):
+        self.algorithm.value = self._registry[preset[self.name][self.algorithm.name]["name"]]
+
+        super().apply_preset(preset)
 
 class RandomizationParameters:
 
@@ -216,15 +237,31 @@ class ShaderParameters:
     
     @property
     def randomization(self):
-        return 
+        return self._randomization
 
     def randomize(self):
-        self.noise.randomize(self.randomization)
-        self.feedback.randomize(self.randomization)
-        self.color.randomize(self.randomization)
+        self.apply_preset(None)
+        # self.noise.randomize(self.randomization)
+        # self.feedback.randomize(self.randomization)
+        # self.color.randomize(self.randomization)
 
     def reset(self):
         self.noise.reset()
         self.feedback.reset()
         self.color.reset()
         self.speed.reset()
+
+    def apply_preset(self, preset):
+        x = Path("./resources/presets/chemical reaction.json")
+
+        with x.open("r") as fin:
+            preset = json.load(fin)
+
+        self.reset()
+
+        self.speed.value = preset["speed"]
+
+        self.noise.apply_preset(preset)
+        self.feedback.apply_preset(preset)
+        self.color.apply_preset(preset)
+
