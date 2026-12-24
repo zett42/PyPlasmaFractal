@@ -1,22 +1,23 @@
 ﻿import random
 from pathlib import Path
-from typing import *
+
 
 from imgui_bundle import (
     imgui,
     imgui_ctx,
 )
 
-from Model.Config import ConfigPathManager
-from Model.Io.ShaderRegistry import ShaderRegistry
+
+from Model.Io import IoManager
+
 from Model.Parameter.ShaderFunctionParameters import ShaderParameters
-from Model.Params import PlasmaFractalParams
-from Model.Storage import FunctionRegistry
-from Model.TypeModel import ShaderType
+
+
+
 from .Common import (
     GuiNotification,
     confirm_dialog,
-    imgui_helper as ih,
+
 )
 from .Common.ParameterControl import (
     parameter_control,
@@ -26,9 +27,10 @@ from .Managers import (
     WindowFadeManager,
 )
 from .Tabs import (
-    PresetTab,
     RecordingTab,
 )
+
+from .PresetsTab import PresetsTab
 
 
 class PlasmaFractalGui:
@@ -46,14 +48,16 @@ class PlasmaFractalGui:
     # Notification types for the notification manager
 
     def __init__(
-            self,
-            path_manager: ConfigPathManager,
-            function_registries: Dict[ShaderType, FunctionRegistry],
-            recording_directory: Union[Path, str],
-            default_recording_fps: int
+        self,
+        ioman: IoManager,
+        params: ShaderParameters
     ):
-
         random.seed()
+
+        self.ioman = ioman
+        self.registry = self.ioman.shaders
+        self.presets = self.ioman.presets
+        self.params = params
 
         self.animation_paused = False
 
@@ -68,25 +72,15 @@ class PlasmaFractalGui:
         self.notifications = NotificationManager[GuiNotification]()
 
         # Initialize tab objects
-        self.preset_tab = PresetTab(path_manager, self.notifications)
-        self.recording_tab = RecordingTab(recording_directory, default_recording_fps, self.notifications)
+        self.presets_tab = PresetsTab(self.presets, self.params)
+        self.recording_tab = RecordingTab(Path("./recordings"), 60, self.notifications)
 
-    def update(
-        self,
-        new_params: ShaderParameters,
-        registry: ShaderRegistry
-    ):
+    def update(self):
         """
         Updates the UI elements in the control panel for managing plasma fractal visualization settings.
 
         This method handles the layout and interaction logic for the control panel, organizing settings into
         tabs. It allows users to modify plasma fractal parameters directly through graphical controls like sliders and checkboxes.
-
-        Args:
-            params (PlasmaFractalParams): The current settings of the plasma fractal that can be adjusted via the UI.
-            :param registry:
-            :param params:
-            :param new_params:
         """
         with imgui_ctx.begin("Control Panel"):
 
@@ -99,52 +93,52 @@ class PlasmaFractalGui:
                 imgui.get_window_size()
             )
 
-            self.update_main_controls(new_params, registry)
+            self.show_main_controls()
 
-            with imgui_ctx.begin_tab_bar("Control Tabs") as tab_bar:
-                if tab_bar:
-                    with imgui_ctx.begin_tab_item("Noise") as noise_tab:
-                        if noise_tab:
-                            parameter_control(new_params.noise, registry, "Noise")
+            self.show_tabs()
 
-                    with imgui_ctx.begin_tab_item("Feedback") as feedback_tab:
-                        if feedback_tab:
-                            parameter_control(new_params.feedback, registry, "Feedback")
-
-                    with imgui_ctx.begin_tab_item("Color") as color_tab:
-                        if color_tab:
-                            parameter_control(new_params.color, registry, "Color")
-
-                    with imgui_ctx.begin_tab_item("Presets") as presets_tab:
-                        if presets_tab:
-
-                            self.preset_tab.update(new_params)
-
-                    with imgui_ctx.begin_tab_item("Recording") as recording_tab:
-                        if recording_tab:
-                            self.recording_tab.update()
-
-    def update_main_controls(
-        self,
-        params: ShaderParameters,
-        registry: ShaderRegistry
-    ):
+    def show_main_controls(self):
         if imgui.button("Randomize"):
-            params.randomize()
+            self.params.randomize()
 
         imgui.same_line()
 
         # todo: confirm dialog
         if imgui.button("Reset"):
-            params.reset()
+            self.params.reset()
 
         # todo: FPS display
 
-        parameter_control(params.speed, registry, "main")
-        parameter_control(params.paused, registry, "main")
+        parameter_control(self.params.speed, self.registry, "main")
+        parameter_control(self.params.paused, self.registry, "main")
 
         if imgui.button("Step"):
             print("STEP")
+
+    def show_tabs(self):
+        with imgui_ctx.begin_tab_bar("Control Tabs") as tab_bar:
+            if tab_bar:
+                with imgui_ctx.begin_tab_item("Noise") as tab_item_noise:
+                    if tab_item_noise:
+                        parameter_control(self.params.noise, self.registry, "Noise")
+
+                with imgui_ctx.begin_tab_item("Feedback") as tab_item_feedback:
+                    if tab_item_feedback:
+                        parameter_control(self.params.feedback, self.registry, "Feedback")
+
+                with imgui_ctx.begin_tab_item("Color") as tab_item_color:
+                    if tab_item_color:
+                        parameter_control(self.params.color, self.registry, "Color")
+
+                with imgui_ctx.begin_tab_item("Presets") as tab_item_presets:
+                    if tab_item_presets:
+                        self.presets_tab.show()
+                        #self.preset_tab.update(self.presets)
+
+                with imgui_ctx.begin_tab_item("Recording") as tab_item_recording:
+                    if tab_item_recording:
+                        imgui.text("Recording Tab")
+                        # self.recording_tab.update()
 
     def show_reset_button_and_confirm_dialog(self, params: PlasmaFractalParams):
         """

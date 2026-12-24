@@ -30,7 +30,8 @@ class NoiseParameters(ParameterGroup):
         pos_scale_desc = "The position scale applied to each octave."
         rotation_desc = "The rotation applied to each octave."
         time_scale_desc = "The time scaling factor applied to each octave."
-        time_offset_desc = "The time offset applied to each octave."
+        time_offset_increment_desc = "The time offset applied to each octave."
+        time_offset_desc = "The initial offset applied to noise generation -- NOT IMPLEMENTED"
 
         self.algorithm:AlgorithmParameter
         self.speed: FloatParameter
@@ -42,8 +43,9 @@ class NoiseParameters(ParameterGroup):
         self.rotation_angle_increment: AngleParameter
         self.time_scale_factor: FloatParameter
         self.time_offset_increment: FloatParameter
+        self.time_offset: FloatParameter
 
-        # TODO: figure out what time_offset vs time_offset_increment are
+
 
         self.insert(AlgorithmParameter("algorithm", "Algorithm", noise_algorithm_desc, ShaderType.NOISE, noise_default))
         self.insert(FloatParameter("speed", "Speed", speed_desc, False, 0.01, 10.0, 1.0))
@@ -54,7 +56,8 @@ class NoiseParameters(ParameterGroup):
         self.insert(FloatParameter("position_scale_factor", "Position Scale", pos_scale_desc, False, 0.1, 10.0, 2.0))
         self.insert(AngleParameter("rotation_angle_increment", "Rotation", rotation_desc, True, -math.pi, math.pi, 0.0))
         self.insert(FloatParameter("time_scale_factor", "Time Scale", time_scale_desc, False, 0.1, 2.0, 1.0))
-        self.insert(FloatParameter("time_offset_increment", "Time Offset", time_offset_desc, False, 0.0, 20.0, 0.0))
+        self.insert(FloatParameter("time_offset_increment", "Time Offset Increment", time_offset_increment_desc, False, 0.0, 20.0, 0.0))
+        self.insert(FloatParameter("time_offset", "Time Offset", time_offset_desc, False, 0.0, 100.0, 0.0))
 
     def randomize(self, randomization_parameters):
         self.algorithm.value = random.choice(self._registry.functions)
@@ -240,10 +243,9 @@ class ShaderParameters:
         return self._randomization
 
     def randomize(self):
-        self.apply_preset(None)
-        # self.noise.randomize(self.randomization)
-        # self.feedback.randomize(self.randomization)
-        # self.color.randomize(self.randomization)
+        self.noise.randomize(self.randomization)
+        self.feedback.randomize(self.randomization)
+        self.color.randomize(self.randomization)
 
     def reset(self):
         self.noise.reset()
@@ -251,17 +253,16 @@ class ShaderParameters:
         self.color.reset()
         self.speed.reset()
 
-    def apply_preset(self, preset):
-        x = Path("./resources/presets/chemical reaction.json")
 
-        with x.open("r") as fin:
-            preset = json.load(fin)
-
+    def apply_preset(self, preset: dict):
         self.reset()
 
+        # todo: exception handling
         self.speed.value = preset["speed"]
 
         self.noise.apply_preset(preset)
         self.feedback.apply_preset(preset)
         self.color.apply_preset(preset)
+
+
 

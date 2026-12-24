@@ -53,13 +53,8 @@ from Model.Parameter.ShaderFunctionParameters import (
     NoiseParameters,
     ShaderParameters,
 )
-from Model.Params import (
-    FractalNoiseParamsType,
-    NoiseAlgorithmType,
-    PlasmaFractalParams,
-)
+
 from Model.Storage import (
-    FunctionRegistry,
     JsonFileStorage,
     StorageItemNotFoundError,
     resource_path,
@@ -98,7 +93,7 @@ class PyPlasmaFractalApp:
 
         # Setup paths
         self.ioman = IoManager()
-
+        self.params = ShaderParameters(self.ioman.shaders)
         self.path_manager = ConfigPathManager(self.app_name, "author", app_specific_path=resource_path(''))
 
         # Setup video recording
@@ -118,14 +113,10 @@ class PyPlasmaFractalApp:
         self.shader_function_registries = self.ioman.shaders
 
         # Setup GUI
-        self.gui = PlasmaFractalGui(
-            # self.path_manager, self.shader_function_registries, self.user_videos_directory, self.desired_fps
-            self.path_manager, self.ioman.shaders, self.user_videos_directory, self.desired_fps
-        )
+        self.gui = PlasmaFractalGui(self.ioman, self.params)
 
         # Initialized in run()
         self.old_params = None
-        self.params = None
 
     def setup_logging(self):
 
@@ -163,9 +154,6 @@ class PyPlasmaFractalApp:
             f'Loading configuration from {CONFIG_FILE_NAME} in directory "{self.path_manager.user_specific_path}"'
         )
 
-        self.old_params = PlasmaFractalParams(self.shader_function_registries)
-        self.params = ShaderParameters(self.ioman.shaders)
-
         storage = JsonFileStorage(self.path_manager.user_specific_path)
         try:
             data = storage.load(CONFIG_FILE_NAME)
@@ -180,7 +168,7 @@ class PyPlasmaFractalApp:
                 GuiNotification.LOAD_CONFIG_ERROR, f"Failed to load configuration: {e}"
             )
 
-        logging.debug(f"PlasmaFractalParams:\n{self.old_params.to_dict()}")
+
 
     def save_config(self):
 
@@ -248,7 +236,7 @@ class PyPlasmaFractalApp:
 
     def mouse_button_callback(self, window, button, action, mods):
         """
-        Handles mouse button events outside of the IMGUI window to detect double-clicks and toggle fullscreen.
+        Handles mouse button events outside the IMGUI window to detect double-clicks and toggle fullscreen.
         """
         io = imgui.get_io()
         if not io.want_capture_mouse:
@@ -315,38 +303,6 @@ class PyPlasmaFractalApp:
 
         # Merge icon font
         Icons.merge_font(fonts_dir, font_file_name='MaterialDesignIconsDesktop.ttf', font_size=28)
-
-
-
-    def register_selectable_shader_functions(self):
-        """
-        Registers user-selectable shader functions.
-        """
-        shaders_path = resource_path('./resources/shaders')
-        descriptor_filter = '*.descr.json'
-
-        function_dirs = {
-            ShaderType.NOISE: 'noise_functions',
-            ShaderType.BLEND: 'blend_functions',
-            ShaderType.WARP: 'warp_functions',
-            ShaderType.COLOR: 'color_functions',
-        }
-
-        custom_param_types = [
-            NoiseAlgorithmType(),
-            FractalNoiseParamsType(),
-        ]
-
-        self.shader_function_registries = {}
-
-        for func_type, dir_name in function_dirs.items():
-            try:
-                storage = JsonFileStorage(shaders_path / dir_name)
-                self.shader_function_registries[func_type] = FunctionRegistry(
-                    storage, descriptor_filter, custom_param_types, category=func_type.value
-                )
-            except Exception as e:
-                raise RuntimeError(f"Failed to register shader functions for type {func_type}: {str(e)}") from e
 
     def main_loop(self):
         """
@@ -470,7 +426,7 @@ class PyPlasmaFractalApp:
         self.gui.desired_fps = self.desired_fps
 
         # Render GUI elements
-        self.gui.update(self.params, self.ioman.shaders)
+        self.gui.update()
 
     def update_timers(self):
         """Update all timers."""

@@ -1,0 +1,83 @@
+{
+  "speed": 1.0,
+  "noise": {
+    "algorithm": {
+      "name": "perlin_3d",
+      "params": {}
+    },
+    "speed": 1.0,
+    "scale": 1.0,
+    "variance": 0.0,
+    "octaves": 1,
+    "gain": 0.5,
+    "position_scale_factor": 2.0,
+    "rotation_angle_increment": 0.0,
+    "time_scale_factor": 1.0,
+    "time_offset_increment": 12.0,
+    "time_offset": 0
+  },
+  "feedback": {
+    "enable": false,
+    "show_only_warp_noise": false,
+    "blend": {
+      "algorithm": {
+        "name": "linear",
+        "params": {
+          "alpha": 0.01
+        }
+      }
+    },
+    "blur": {
+      "enable": false,
+      "radius": 2,
+      "power": 1.0
+    },
+    "warp": {
+      "offset": [
+        0.0,
+        0.0
+      ],
+      "algorithm": {
+        "name": "offset_deriv",
+        "params": {
+          "amplitude": 0.02,
+          "isolation_factor": 1.0,
+          "isolation_midpoint": 0.5,
+          "angle": 1.570796326795,
+          "angle_modulation": 0.0
+        }
+      }
+    },
+    "noise": {
+      "algorithm": {
+        "name": "perlin_3d",
+        "params": {}
+      },
+      "speed": 1.0,
+      "scale": 1.0,
+      "variance": 0.0,
+      "octaves": 1,
+      "gain": 0.3,
+      "position_scale_factor": 2.0,
+      "rotation_angle_increment": 0.0,
+      "time_scale_factor": 1.0,
+      "time_offset_increment": 12.0,
+      "time_offset": 42.0
+    }
+  },
+  "color": {
+    "brightness": 1.0,
+    "contrast_steepness": 10.0,
+    "contrast_midpoint": 0.5,
+    "algorithm": {
+      "name": "grayscale",
+      "params": {
+      }
+    },
+    "feedback": {
+      "enable": false,
+      "hue_shift": 0.0,
+      "saturation": 0.0
+    }
+  }
+}

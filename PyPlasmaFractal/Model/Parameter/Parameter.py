@@ -14,13 +14,11 @@ from math import (
 )
 from typing import (
     Generic,
-    NamedTuple,
     SupportsFloat,
     SupportsInt,
     Tuple,
     TypeVar,
     assert_type,
-    Any,
 )
 
 from imgui_bundle import (
@@ -376,7 +374,7 @@ class FloatParameter(Parameter, SupportsFloat):
         self._value = default
 
     def __float__(self) -> float:
-        return self._value
+        return float(self._value)
 
     def __repr__(self) -> str:
         name = self.name

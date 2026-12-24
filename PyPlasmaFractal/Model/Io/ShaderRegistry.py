@@ -18,7 +18,6 @@ from Model.Parameter.Shader import (
     Shader,
 )
 from Model.TypeModel import (
-    ParamRange,
     ShaderType,
 )
 

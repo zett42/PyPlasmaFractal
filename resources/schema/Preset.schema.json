@@ -17,6 +17,12 @@
     }
   },
   "additionalProperties": false,
+  "required": [
+    "speed",
+    "noise",
+    "feedback",
+    "color"
+  ],
   "$defs": {
     "ColorPreset": {
       "type": "object",
@@ -37,7 +43,14 @@
           "$ref": "#/$defs/FeedbackColorPreset"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "brightness",
+        "contrast_steepness",
+        "contrast_midpoint",
+        "algorithm",
+        "feedback"
+      ]
     },
     "FeedbackColorPreset": {
       "type": "object",
@@ -52,7 +65,12 @@
           "$ref": "#/$defs/FloatSetting"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "enable",
+        "hue_shift",
+        "saturation"
+      ]
     },
     "FeedbackPreset": {
       "type": "object",
@@ -76,7 +94,15 @@
           "$ref": "#/$defs/WarpPreset"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "enable",
+        "show_only_warp_noise",
+        "blend",
+        "blur",
+        "noise",
+        "warp"
+      ]
     },
     "BlendPreset": {
       "type": "object",
@@ -85,7 +111,10 @@
           "$ref": "#/$defs/AlgorithmSetting"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "algorithm"
+      ]
     },
     "BlurPreset": {
       "type": "object",
@@ -100,7 +129,12 @@
           "$ref": "#/$defs/FloatSetting"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "enable",
+        "radius",
+        "power"
+      ]
     },
     "WarpPreset": {
       "type": "object",
@@ -112,7 +146,11 @@
           "$ref": "#/$defs/Vec2Setting"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "offset"
+      ]
     },
     "NoisePreset": {
       "type": "object",
@@ -146,9 +184,25 @@
         },
         "time_offset_increment": {
           "$ref": "#/$defs/FloatSetting"
+        },
+        "time_offset": {
+          "$ref": "#/$defs/FloatSetting"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "speed",
+        "scale",
+        "variance",
+        "octaves",
+        "gain",
+        "position_scale_factor",
+        "rotation_angle_increment",
+        "time_scale_factor",
+        "time_offset_increment",
+        "time_offset"
+      ]
     },
     "AlgorithmSetting": {
       "type": "object",
@@ -161,7 +215,11 @@
           "$ref": "#/$defs/ParameterSettings"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "params"
+      ]
     },
     "ParameterSettings": {
       "type": "object",

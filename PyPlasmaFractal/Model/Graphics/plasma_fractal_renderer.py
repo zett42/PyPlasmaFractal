@@ -4,12 +4,13 @@ import moderngl
 import numpy as np
 
 from ..Config import GlslGenerator
+from ..Parameter.Shader import Shader
 from ..Parameter.ShaderFunctionParameters import ShaderParameters
-from ..Params import PlasmaFractalParams
+
 from ..Storage import (
     DictTextFileStorage,
-    FunctionInfo,
-    FunctionRegistry,
+
+
     VariantShaderCache,
     resource_path,
 )
@@ -378,7 +379,7 @@ class PlasmaFractalRenderer:
         self.program['u_warp_time'] = warp_time
 
     def set_function_uniforms(
-            self, function_info: FunctionInfo, values: List[Any], uniform_prefix: str | None = None
+            self, function_info: Shader, values: List[Any], uniform_prefix: str | None = None
     ) -> None:
         """Sets shader uniforms for function parameters."""
 

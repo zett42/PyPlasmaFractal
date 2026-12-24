@@ -12,7 +12,9 @@
     "rotation_angle_increment": 0.0,
     "time_offset_increment": 12.0,
     "scale": 0.9509999752044678,
-    "speed": 1.0
+    "speed": 1.0,
+    "time_offset": 0.0,
+    "variance": 0.0
   },
   "feedback": {
     "enable": true,
@@ -29,7 +31,9 @@
       "rotation_angle_increment": 0.0,
       "time_offset_increment": 12.0,
       "scale": 0.4020000100135803,
-      "speed": 0.25
+      "speed": 0.25,
+      "time_offset": 0.0,
+      "variance": 0.0
     },
     "blend": {
       "algorithm": {
